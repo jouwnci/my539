@@ -16,66 +16,129 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Fetch latest 10 draws from Taiwan Lottery API
+      - name: Fetch latest 10 draws from public 539 archive
         run: |
           node -e '
           const https = require("https");
+          const http = require("http");
           const fs = require("fs");
 
-          function getJson(url) {
+          function fetchText(url) {
             return new Promise((resolve, reject) => {
-              https.get(url, { headers: { "User-Agent": "Mozilla/5.0" } }, (res) => {
-                let raw = "";
-                res.on("data", chunk => raw += chunk);
+              const client = url.startsWith("https") ? https : http;
+              client.get(url, {
+                headers: {
+                  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+                  "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                  "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8"
+                }
+              }, (res) => {
+                if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                  return resolve(fetchText(new URL(res.headers.location, url).href));
+                }
+                if (res.statusCode !== 200) {
+                  return reject(new Error(`HTTP ${res.statusCode}`));
+                }
+                const chunks = [];
+                res.on("data", c => chunks.push(c));
                 res.on("end", () => {
-                  try { resolve(JSON.parse(raw)); } catch (e) { reject(e); }
+                  const buf = Buffer.concat(chunks);
+                  resolve(buf.toString("utf8"));
                 });
               }).on("error", reject);
             });
           }
 
+          function parseDrawsFromHtml(html) {
+            const clean = html.replace(/<script[\s\S]*?<\/script>/gi, "")
+                              .replace(/<style[\s\S]*?<\/style>/gi, "");
+            const trMatches = clean.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+            const results = [];
+            const seenDates = new Set();
+
+            for (const tr of trMatches) {
+              const text = tr.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+              // 匹配 YYYY/MM/DD 或 YYYY-MM-DD 或 MM/DD
+              const fullDateMatch = text.match(/20\d{2}[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+              const shortDateMatch = text.match(/\b(\d{1,2})\/(\d{1,2})\b/);
+              let dateStr = "";
+              if (fullDateMatch) {
+                dateStr = `${fullDateMatch[1].padStart(2, "0")}/${fullDateMatch[2].padStart(2, "0")}`;
+              } else if (shortDateMatch) {
+                const m = Number(shortDateMatch[1]);
+                const d = Number(shortDateMatch[2]);
+                if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+                  dateStr = `${String(m).padStart(2, "0")}/${String(d).padStart(2, "0")}`;
+                }
+              }
+              if (!dateStr) continue;
+
+              // 抓取 01~39 的兩位數號碼（或 1~39 數字）
+              const twoDigitMatches = text.match(/\b(0[1-9]|[12]\d|3[0-9])\b/g) || [];
+              const uniqueNums = [];
+              for (const token of twoDigitMatches) {
+                const n = Number(token);
+                if (n >= 1 && n <= 39 && !uniqueNums.includes(n)) {
+                  uniqueNums.push(n);
+                }
+              }
+
+              if (uniqueNums.length >= 5) {
+                // 取開獎號碼（排除日期數字干擾，取後5個或前5個有效獎號）
+                const candidates = uniqueNums.slice(-5).sort((a, b) => a - b);
+                const key = `${dateStr}-${candidates.join(",")}`;
+                if (!seenDates.has(key)) {
+                  seenDates.add(key);
+                  results.push({
+                    period: "",
+                    date: dateStr,
+                    nums: candidates
+                  });
+                }
+              }
+              if (results.length >= 10) break;
+            }
+            return results;
+          }
+
           (async () => {
-            const now = new Date(Date.now() + 8 * 3600 * 1000);
-            const y = now.getUTCFullYear();
-            const m = now.getUTCMonth() + 1;
-            const prevY = m === 1 ? y - 1 : y;
-            const prevM = m === 1 ? 12 : m - 1;
+            const sources = [
+              { name: "樂透堂今彩539開獎紀錄", url: "https://www.pilio.idv.tw/lto539/list.asp" },
+              { name: "奧索樂透網今彩539", url: "https://lotto.auzonet.com/daily539/" }
+            ];
 
-            const curMonthStr = `${y}-${String(m).padStart(2, "0")}`;
-            const prevMonthStr = `${prevY}-${String(prevM).padStart(2, "0")}`;
+            let finalDraws = [];
+            let usedSource = "";
 
-            const url1 = `https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?period&month=${curMonthStr}&pageNum=1&pageSize=20`;
-            const url2 = `https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?period&month=${prevMonthStr}&pageNum=1&pageSize=20`;
-
-            const [r1, r2] = await Promise.all([getJson(url1), getJson(url2).catch(() => null)]);
-            const list1 = r1?.content?.daily539Res || [];
-            const list2 = r2?.content?.daily539Res || [];
-            const combined = [...list1, ...list2];
-
-            if (!combined.length) {
-              throw new Error("無法從台彩官方 API 取得資料");
+            for (const src of sources) {
+              try {
+                console.log("嘗試連線:", src.url);
+                const html = await fetchText(src.url);
+                const parsed = parseDrawsFromHtml(html);
+                console.log(`${src.name} 解析筆數:`, parsed.length);
+                if (parsed.length >= 10) {
+                  finalDraws = parsed.slice(0, 10);
+                  usedSource = src.name;
+                  break;
+                }
+              } catch (err) {
+                console.error(`${src.name} 失敗:`, err.message);
+              }
             }
 
-            const latest10 = combined.slice(0, 10).map(item => {
-              const d = (item.lotteryDate || "").split("T")[0];
-              const parts = d.split("-");
-              const shortDate = parts.length === 3 ? `${parts[1]}/${parts[2]}` : d;
-              const nums = (item.drawNumberSize || []).map(Number).sort((a, b) => a - b);
-              return {
-                period: String(item.period || ""),
-                date: shortDate,
-                nums
-              };
-            });
+            if (finalDraws.length < 10) {
+              throw new Error("所有公開來源皆無法解析出滿 10 期獎號");
+            }
 
+            const now = new Date(Date.now() + 8 * 3600 * 1000);
             const payload = {
               updatedAt: now.toISOString().replace("T", " ").slice(0, 19) + " (台灣時間)",
-              source: "台灣彩券官方 API",
-              draws: latest10
+              source: usedSource,
+              draws: finalDraws
             };
 
             fs.writeFileSync("draws.json", JSON.stringify(payload, null, 2));
-            console.log("成功更新最新 10 期:", JSON.stringify(latest10));
+            console.log("成功寫入 draws.json:", JSON.stringify(payload, null, 2));
           })();
           '
 
