@@ -52,16 +52,16 @@
       font-size: 13px;
       font-weight: 600;
     }
-    input[type="date"] {
+    input[type="date"], input[type="password"] {
       width: 100%;
-      padding: 14px;
+      padding: 13px 14px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.15);
       background: #0f172a;
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       margin-top: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       outline: none;
     }
     button.primary {
@@ -108,13 +108,23 @@
       0% { transform: scale(0.5); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
+    .ai-tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde047;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
     .ai-note {
-      background: rgba(15, 23, 42, 0.7);
+      background: rgba(15, 23, 42, 0.75);
       border-left: 3px solid var(--accent);
-      padding: 12px 14px;
+      padding: 13px 14px;
       border-radius: 10px;
-      font-size: 13.5px;
-      line-height: 1.6;
+      font-size: 14px;
+      line-height: 1.65;
       color: #e2e8f0;
     }
     .sub-actions { display: flex; gap: 10px; margin-top: 14px; }
@@ -124,6 +134,10 @@
       background: rgba(255, 255, 255, 0.05);
       color: var(--text); font-size: 13px; cursor: pointer;
     }
+    .key-box summary {
+      font-size: 13px; color: var(--accent2); cursor: pointer; list-style: none;
+    }
+    .key-status { font-size: 12px; color: #4ade80; margin-top: 4px; }
     .history-title { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
     .history-item {
       display: flex; justify-content: space-between; align-items: center;
@@ -139,7 +153,7 @@
   <div class="container">
     <header>
       <h1>✨ AI 生日幸運 539</h1>
-      <p>結合出生磁場與今日流日演算法</p>
+      <p>Gemini 真實 AI 連線版・星座與流日深度推演</p>
     </header>
 
     <div class="card">
@@ -149,7 +163,15 @@
       </div>
       <label class="label" for="birthday">請選擇或輸入你的西元生日：</label>
       <input type="date" id="birthday" />
-      <button class="primary" id="calcBtn" onclick="calculateLucky()">🔮 啟動 AI 演算今日幸運號碼</button>
+
+      <details class="key-box" id="keyDetails">
+        <summary>⚙️ 設定 Gemini API 金鑰（點此展開 / 收合）</summary>
+        <input type="password" id="apiKeyInput" placeholder="貼上 AIza 開頭的 Gemini API Key" onchange="saveApiKey()" />
+        <div class="key-status" id="keyStatus"></div>
+      </details>
+
+      <div style="height: 14px;"></div>
+      <button class="primary" id="calcBtn" onclick="calculateLucky()">🔮 連線 Gemini AI 演算今日號碼</button>
     </div>
 
     <div class="card">
@@ -165,11 +187,11 @@
         <div class="ball empty">?</div>
       </div>
       <div class="ai-note" id="aiReason">
-        輸入生日後點擊上方按鈕，系統將結合你的生命靈數、出生月日與今日時間參數進行演算。
+        設定好 Gemini API 金鑰並輸入生日後，AI 將即時結合你的星座特質、生命靈數與今日流日磁場，為你挑選 5 顆號碼並撰寫專屬分析。
       </div>
       <div class="sub-actions" id="actionRow" style="display:none;">
         <button class="btn-sub" onclick="copyNumbers()">📋 複製號碼</button>
-        <button class="btn-sub" onclick="calculateLucky(true)">🔄 重新微調磁場</button>
+        <button class="btn-sub" onclick="calculateLucky(true)">🔄 請 AI 重新換一組靈感</button>
       </div>
     </div>
 
@@ -192,80 +214,124 @@
     document.getElementById('todayText').textContent = `${yyyy}/${mm}/${dd}`;
 
     const bdayInput = document.getElementById('birthday');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const keyStatus = document.getElementById('keyStatus');
+
     const savedBday = localStorage.getItem('user_bday_539');
     if (savedBday) bdayInput.value = savedBday;
 
-    let currentNums = [];
-    let rerollCount = 0;
-
-    function seededRandom(seed) {
-      let x = Math.sin(seed++) * 10000;
-      return x - Math.floor(x);
+    const savedKey = localStorage.getItem('gemini_api_key_539');
+    if (savedKey) {
+      apiKeyInput.value = savedKey;
+      keyStatus.textContent = '✅ 已儲存金鑰（僅存於本機手機）';
+    } else {
+      document.getElementById('keyDetails').open = true;
+      keyStatus.textContent = '⚠️ 尚未輸入金鑰，請貼上後即可啟用真實 AI';
+      keyStatus.style.color = '#fbbf24';
     }
 
-    function getLifePath(dateStr) {
-      let sum = dateStr.replace(/-/g, '').split('').reduce((a, b) => a + Number(b), 0);
-      while (sum > 9) {
-        sum = String(sum).split('').reduce((a, b) => a + Number(b), 0);
+    function saveApiKey() {
+      const val = apiKeyInput.value.trim();
+      localStorage.setItem('gemini_api_key_539', val);
+      if (val) {
+        keyStatus.textContent = '✅ 金鑰已自動儲存！';
+        keyStatus.style.color = '#4ade80';
+      } else {
+        keyStatus.textContent = '⚠️ 金鑰已清除';
+        keyStatus.style.color = '#fbbf24';
       }
-      return sum;
     }
 
-    function calculateLucky(isReroll = false) {
+    let currentNums = [];
+    let attemptCount = 0;
+
+    async function calculateLucky(isReroll = false) {
       const bday = bdayInput.value;
+      const apiKey = apiKeyInput.value.trim();
       if (!bday) {
         alert('請先選擇你的出生年月日喔！');
         return;
       }
+      if (!apiKey) {
+        document.getElementById('keyDetails').open = true;
+        alert('請先在上方貼上你的 Gemini API 金鑰！');
+        return;
+      }
+
       localStorage.setItem('user_bday_539', bday);
-      if (isReroll) rerollCount++;
-      else rerollCount = 0;
+      localStorage.setItem('gemini_api_key_539', apiKey);
+      attemptCount = isReroll ? attemptCount + 1 : 1;
 
       const btn = document.getElementById('calcBtn');
       btn.disabled = true;
-      btn.textContent = '✨ AI 正在解析生日與流日磁場...';
+      btn.textContent = '🧠 Gemini AI 正在推演星座與流日...';
 
-      setTimeout(() => {
-        const lifeNum = getLifePath(bday);
-        const todayLife = getLifePath(todayStr);
-        const rawSeed = Number(bday.replace(/-/g, '')) + Number(todayStr.replace(/-/g, '')) * 7 + rerollCount * 39;
+      const prompt = `你是一位精通台灣今彩539數字學、西洋星座與東方流日能量分析的趣味選號顧問。
+使用者的西元生日是：${bday}
+今天的日期是：${todayStr}
+這是今天的第 ${attemptCount} 次請求（若大於1次，請給出一組不同靈感方向的號碼）。
 
-        const pool = Array.from({ length: 39 }, (_, i) => i + 1);
-        const picked = [];
-        let s = rawSeed;
-        while (picked.length < 5) {
-          const idx = Math.floor(seededRandom(s) * pool.length);
-          picked.push(pool.splice(idx, 1)[0]);
-          s += 13;
+請根據使用者的星座、生命靈數，結合今天日期的五行/流日磁場，從 1 到 39 之間挑選出 5 個「不重複」的整數，並寫一段約 80～110 字、溫暖且有洞察力的專屬繁體中文解析（說明為什麼今天這幾個尾數或區間特別契合他）。
+
+請嚴格只回傳 JSON 格式，不要有任何多餘文字，格式如下：
+{
+  "numbers": [3, 12, 19, 28, 35],
+  "score": 92,
+  "analysis": "你的專屬解析文字..."
+}`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.9
+            }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error?.message || 'API 連線失敗，請檢查金鑰是否正確');
         }
-        picked.sort((a, b) => a - b);
-        currentNums = picked.map(n => String(n).padStart(2, '0'));
+
+        const rawText = data.candidates[0].content.parts[0].text;
+        const result = JSON.parse(rawText);
+
+        let nums = Array.isArray(result.numbers) ? result.numbers.map(Number).filter(n => n >= 1 && n <= 39) : [];
+        nums = [...new Set(nums)];
+        while (nums.length < 5) {
+          const r = Math.floor(Math.random() * 39) + 1;
+          if (!nums.includes(r)) nums.push(r);
+        }
+        nums = nums.slice(0, 5).sort((a, b) => a - b);
+        currentNums = nums.map(n => String(n).padStart(2, '0'));
 
         const ballsBox = document.getElementById('ballsBox');
         ballsBox.innerHTML = currentNums
           .map((n, i) => `<div class="ball" style="animation-delay:${i * 0.08}s">${n}</div>`)
           .join('');
 
-        const score = 86 + ((rawSeed % 13));
-        document.getElementById('luckScore').textContent = `契合度 ${score}%`;
-
-        const themes = [
-          `你的生命靈數為「${lifeNum}」，與今日流日數「${todayLife}」形成互補能量。AI 特別強化了尾數「${currentNums[2][1]}」與中區段號碼的共振權重。`,
-          `偵測到你的出生月日與 ${mm}/${dd} 產生吉星相位，演算法優先保留了具備「連號潛力」與「奇偶平衡」的組合，建議可作為今日主軸參考。`,
-          `結合你的本命數「${lifeNum}」與今日星象參數，AI 過濾掉近期過熱區間，為你鎖定這組偏財穩健型 5 碼配置。`
-        ];
-        document.getElementById('aiReason').textContent = themes[(rawSeed + rerollCount) % themes.length];
+        const score = result.score || 90;
+        document.getElementById('luckScore').textContent = `AI 契合度 ${score}%`;
+        document.getElementById('aiReason').innerHTML = `<span class="ai-tag">✨ Gemini 2.5 即時推演</span><br>${result.analysis}`;
         document.getElementById('actionRow').style.display = 'flex';
 
         saveHistory(bday, currentNums.join(' · '));
+      } catch (err) {
+        alert('AI 連線發生錯誤：' + err.message);
+      } finally {
         btn.disabled = false;
-        btn.textContent = '🔮 啟動 AI 演算今日幸運號碼';
-      }, 650);
+        btn.textContent = '🔮 連線 Gemini AI 演算今日號碼';
+      }
     }
 
     function copyNumbers() {
       if (!currentNums.length) return;
-      navigator.clipboard.writeText(`今日幸運 539：${currentNums.join(', ')}`);
+      navigator.clipboard.writeText(`今日 AI 幸運 539：${currentNums.join(', ')}`);
       alert('已複製今日幸運號碼到剪貼簿！');
     }
 
