@@ -34,7 +34,6 @@
     }
     header p { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
 
-    /* 分頁導覽列 */
     .tabs {
       display: flex;
       background: rgba(15, 23, 42, 0.85);
@@ -159,7 +158,7 @@
     }
     .sub-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .btn-sub {
-      flex: 1; min-width: 110px; padding: 10px 8px; border-radius: 10px;
+      flex: 1; min-width: 105px; padding: 10px 8px; border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.15);
       background: rgba(255, 255, 255, 0.05);
       color: var(--text); font-size: 13px; cursor: pointer;
@@ -169,7 +168,6 @@
     }
     .key-status { font-size: 12px; color: #4ade80; margin-top: 4px; }
 
-    /* 近10期分頁專屬樣式 */
     .pool-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -204,7 +202,7 @@
       margin-top: 2px;
     }
     .draw-list {
-      max-height: 230px;
+      max-height: 250px;
       overflow-y: auto;
       margin-top: 8px;
     }
@@ -214,7 +212,7 @@
       align-items: center;
       padding: 8px 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 12.5px;
+      font-size: 12px;
     }
     .draw-row:last-child { border-bottom: none; }
     .draw-date { color: var(--muted); }
@@ -227,8 +225,12 @@
       font-weight: 700;
       font-size: 12px;
     }
+    .sync-meta {
+      font-size: 11.5px;
+      color: #4ade80;
+      margin-bottom: 8px;
+    }
 
-    /* 歷史紀錄 */
     .history-header {
       display: flex;
       justify-content: space-between;
@@ -281,16 +283,15 @@
   <div class="container">
     <header>
       <h1>✨ AI 幸運 539 助手</h1>
-      <p>生日靈感推演 × 近10期熱門獎號選號</p>
+      <p>生日靈感推演 × 台彩官方近10期選號</p>
     </header>
 
-    <!-- 頂部分頁切換 -->
     <div class="tabs">
       <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">🔮 生日 AI 算號</button>
       <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">📊 近10期選 5 號</button>
     </div>
 
-    <!-- ==================== 分頁 1：生日 AI 算號 ==================== -->
+    <!-- 分頁 1：生日 AI 算號 -->
     <div id="page1">
       <div class="card">
         <div class="row">
@@ -332,7 +333,7 @@
       </div>
     </div>
 
-    <!-- ==================== 分頁 2：近 10 期選 5 號 ==================== -->
+    <!-- 分頁 2：官方近 10 期選 5 號 -->
     <div id="page2" style="display:none;">
       <div class="card">
         <div class="row">
@@ -349,7 +350,7 @@
         </div>
 
         <div class="ai-note" id="recentAiNote">
-          下方為近 10 期開出過的號碼池（數字下方為出現次數）。你可以直接點擊號碼球湊滿 5 碼，或讓 AI 從中精選！
+          下方為台灣彩券官方近 10 期開出過的真實號碼池（數字下方為出現次數）。你可以直接點擊號碼球湊滿 5 碼，或讓 AI 從中精選！
         </div>
 
         <div class="pool-grid" id="poolGrid"></div>
@@ -365,21 +366,22 @@
       </div>
 
       <div class="card">
-        <div class="row">
-          <span class="label" id="recentSyncStatus">近 10 期開獎獎號明細</span>
-          <button class="btn-clear-all" style="background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.35);color:#7dd3fc;" onclick="fetchRecent10Draws(true)">🔄 同步最新</button>
+        <div class="row" style="margin-bottom:6px;">
+          <span class="label">台彩官方近 10 期開獎明細</span>
+          <button class="btn-clear-all" style="background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.35);color:#7dd3fc;" onclick="loadOfficialDraws(true)">🔄 重新讀取</button>
         </div>
+        <div class="sync-meta" id="officialMetaText">⏳ 正在載入台彩官方資料...</div>
         <div class="draw-list" id="drawList"></div>
 
         <details style="margin-top:12px;">
-          <summary style="font-size:12.5px;color:#94a3b8;cursor:pointer;">✏️ 手動補登最新一期開獎號碼</summary>
+          <summary style="font-size:12.5px;color:#94a3b8;cursor:pointer;">✏️ 若剛開獎尚未排程同步，可手動補登最新一期</summary>
           <input type="text" id="manualDrawInput" placeholder="輸入5個號碼，例如：04 11 19 27 35" />
           <button class="btn-sub" style="width:100%;" onclick="addManualDraw()">➕ 加入為最新一期</button>
         </details>
       </div>
     </div>
 
-    <!-- 共用：最近運算紀錄（可單筆刪除與全部清空） -->
+    <!-- 共用：最近運算紀錄 -->
     <div class="card" id="historyCard" style="display:none;">
       <div class="history-header">
         <p class="history-title">最近運算紀錄</p>
@@ -401,21 +403,7 @@
     const todayStr = `${yyyy}-${mm}-${dd}`;
     document.getElementById('todayText').textContent = `${yyyy}/${mm}/${dd}`;
 
-    // 預設近 10 期今彩 539 獎號資料（會自動嘗試從網路更新並快取於本機）
-    const DEFAULT_RECENT_10 = [
-      { period: '第 115000298 期', date: '12/15', nums: [4, 12, 19, 27, 36] },
-      { period: '第 115000297 期', date: '12/14', nums: [2, 9, 18, 25, 33] },
-      { period: '第 115000296 期', date: '12/12', nums: [7, 14, 19, 28, 39] },
-      { period: '第 115000295 期', date: '12/11', nums: [1, 12, 21, 30, 34] },
-      { period: '第 115000294 期', date: '12/10', nums: [5, 16, 23, 27, 38] },
-      { period: '第 115000293 期', date: '12/09', nums: [4, 11, 20, 29, 35] },
-      { period: '第 115000292 期', date: '12/08', nums: [8, 14, 22, 31, 36] },
-      { period: '第 115000291 期', date: '12/07', nums: [3, 12, 17, 26, 39] },
-      { period: '第 115000290 期', date: '12/05', nums: [6, 15, 19, 24, 33] },
-      { period: '第 115000289 期', date: '12/04', nums: [2, 10, 21, 27, 37] }
-    ];
-
-    let recentDraws = JSON.parse(localStorage.getItem('recent_10_draws_539') || 'null') || DEFAULT_RECENT_10;
+    let recentDraws = [];
     let selectedPoolNums = [];
 
     function switchTab(tabNum) {
@@ -423,70 +411,58 @@
       document.getElementById('page2').style.display = tabNum === 2 ? 'block' : 'none';
       document.getElementById('tabBtn1').classList.toggle('active', tabNum === 1);
       document.getElementById('tabBtn2').classList.toggle('active', tabNum === 2);
-      if (tabNum === 2) {
-        renderRecentDrawsAndPool();
+      if (tabNum === 2 && recentDraws.length === 0) {
+        loadOfficialDraws(false);
       }
     }
 
-    // 自動嘗試從公開代理抓取最新近10期開獎紀錄
-    async function fetchRecent10Draws(manualClick = false) {
-      const statusEl = document.getElementById('recentSyncStatus');
-      statusEl.textContent = '⏳ 正在同步近 10 期開獎資料...';
+    async function loadOfficialDraws(manualRefresh = false) {
+      const metaEl = document.getElementById('officialMetaText');
+      metaEl.textContent = '⏳ 正在載入台彩官方資料...';
+      metaEl.style.color = '#38bdf8';
+
       try {
-        const targetUrl = encodeURIComponent('https://www.pilio.idv.tw/lto539/list.asp');
-        const res = await fetch(`https://api.allorigins.win/get?url=${targetUrl}`);
-        if (!res.ok) throw new Error('網路代理暫時無回應');
-        const data = await res.json();
-        const html = data.contents || '';
-
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(html, 'text/html');
-        const rows = Array.from(doc.querySelectorAll('tr'));
-        const parsed = [];
-
-        for (const tr of rows) {
-          const text = tr.textContent.replace(/\s+/g, ' ').trim();
-          const dateMatch = text.match(/(\d{2}\/\d{2})/);
-          const numsMatches = text.match(/\b(0[1-9]|[12]\d|3[0-9])\b/g);
-          if (dateMatch && numsMatches && numsMatches.length >= 5) {
-            const five = [...new Set(numsMatches.slice(-5).map(Number))];
-            if (five.length === 5) {
-              parsed.push({
-                period: `開獎日`,
-                date: dateMatch[1],
-                nums: five.sort((a, b) => a - b)
-              });
-            }
-          }
-          if (parsed.length >= 10) break;
+        // 加上時間戳避免瀏覽器快取舊檔案
+        const res = await fetch(`./draws.json?t=${Date.now()}`);
+        if (!res.ok) {
+          throw new Error('尚未執行 GitHub Actions 抓取腳本（找不到 draws.json）');
+        }
+        const payload = await res.json();
+        if (!Array.isArray(payload.draws) || payload.draws.length === 0) {
+          throw new Error('官方資料格式異常');
         }
 
-        if (parsed.length >= 5) {
-          recentDraws = parsed.slice(0, 10);
-          localStorage.setItem('recent_10_draws_539', JSON.stringify(recentDraws));
-          statusEl.textContent = `✅ 已同步最新 ${recentDraws.length} 期獎號`;
+        recentDraws = payload.draws.slice(0, 10);
+        localStorage.setItem('official_10_draws_539', JSON.stringify(payload));
+        metaEl.textContent = `✅ 資料來源：${payload.source || '台彩官方'}（更新：${payload.updatedAt || '最新'}）`;
+        metaEl.style.color = '#4ade80';
+        renderRecentDrawsAndPool();
+      } catch (err) {
+        const cached = JSON.parse(localStorage.getItem('official_10_draws_539') || 'null');
+        if (cached && Array.isArray(cached.draws) && cached.draws.length > 0) {
+          recentDraws = cached.draws.slice(0, 10);
+          metaEl.textContent = `⚠️ 使用本機快取（上次更新：${cached.updatedAt}）`;
+          metaEl.style.color = '#fbbf24';
+          renderRecentDrawsAndPool();
         } else {
-          throw new Error('使用內建最新獎號庫');
+          metaEl.textContent = `❌ 尚未載入真實獎號：${err.message}`;
+          metaEl.style.color = '#f87171';
+          document.getElementById('drawList').innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:10px 0;">請先到 GitHub 的 Actions 分頁執行一次「Fetch Official 539 Draws」，或使用下方手動補登。</div>';
         }
-      } catch (e) {
-        statusEl.textContent = manualClick ? '⚠️ 已載入目前最新 10 期獎號庫' : '近 10 期開獎獎號明細';
       }
-      renderRecentDrawsAndPool();
     }
 
     function renderRecentDrawsAndPool() {
-      // 1. 渲染近 10 期明細
       const drawList = document.getElementById('drawList');
-      drawList.innerHTML = recentDraws.map((d, idx) => `
+      drawList.innerHTML = recentDraws.map(d => `
         <div class="draw-row">
-          <span class="draw-date">#${idx + 1}（${d.date}）</span>
+          <span class="draw-date">${d.period ? `第${d.period}期 ` : ''}（${d.date}）</span>
           <div class="draw-nums">
             ${d.nums.map(n => `<span class="draw-chip">${String(n).padStart(2, '0')}</span>`).join('')}
           </div>
         </div>
       `).join('');
 
-      // 2. 統計近 10 期出現過的號碼與次數
       const freqMap = {};
       recentDraws.forEach(d => {
         d.nums.forEach(n => {
@@ -539,6 +515,10 @@
     }
 
     function randomPickFromPool() {
+      if (!recentDraws.length) {
+        alert('目前尚未載入近 10 期獎號資料！');
+        return;
+      }
       const freqMap = {};
       recentDraws.forEach(d => d.nums.forEach(n => freqMap[n] = true));
       const pool = Object.keys(freqMap).map(Number);
@@ -549,7 +529,7 @@
         picked.push(copy.splice(idx, 1)[0]);
       }
       selectedPoolNums = picked.sort((a, b) => a - b);
-      document.getElementById('recentAiNote').textContent = '🎲 已從近 10 期開出過的獎號池中隨機為你挑出 5 顆號碼！';
+      document.getElementById('recentAiNote').textContent = '🎲 已從台彩官方近 10 期開出過的獎號池中隨機為你挑出 5 顆號碼！';
       renderRecentDrawsAndPool();
     }
 
@@ -584,13 +564,21 @@
       }
       recentDraws.unshift({ period: '手動補登', date: `${mm}/${dd}`, nums });
       recentDraws = recentDraws.slice(0, 10);
-      localStorage.setItem('recent_10_draws_539', JSON.stringify(recentDraws));
+      localStorage.setItem('official_10_draws_539', JSON.stringify({
+        updatedAt: `${yyyy}-${mm}-${dd} (手動補登)`,
+        source: '手動補登',
+        draws: recentDraws
+      }));
       document.getElementById('manualDrawInput').value = '';
       renderRecentDrawsAndPool();
       alert('已更新為最新一期開獎號碼！');
     }
 
     async function pickFromRecentWithAI() {
+      if (!recentDraws.length) {
+        alert('目前尚未載入近 10 期真實獎號資料！');
+        return;
+      }
       const apiKey = apiKeyInput.value.trim();
       if (!apiKey) {
         switchTab(1);
@@ -609,7 +597,7 @@
       const summaryText = recentDraws.map((d, i) => `第${i+1}新(${d.date}): ${d.nums.join(',')}`).join(' | ');
 
       const prompt = `你是一位精通台灣今彩539走勢統計的分析師。
-以下是最近 10 期的開獎號碼（由新到舊）：
+以下是台灣彩券官方最近 10 期的真實開獎號碼（由新到舊）：
 ${summaryText}
 
 這 10 期有開出過的號碼池只有這些：${JSON.stringify(poolList)}
@@ -647,7 +635,7 @@ ${summaryText}
       }
     }
 
-    // ==================== 分頁 1：生日 AI 算號邏輯 ====================
+    // 分頁 1：生日 AI 算號邏輯
     const bdayInput = document.getElementById('birthday');
     const apiKeyInput = document.getElementById('apiKeyInput');
     const keyStatus = document.getElementById('keyStatus');
@@ -781,7 +769,6 @@ ${summaryText}
       alert('已複製號碼到剪貼簿！');
     }
 
-    // ==================== 共用歷史紀錄（支援單筆刪除與全部清空） ====================
     function saveHistory(tag, numsText) {
       const list = JSON.parse(localStorage.getItem('hist_539') || '[]');
       list.unshift({ date: `${mm}/${dd}`, bday: tag, nums: numsText });
@@ -825,7 +812,7 @@ ${summaryText}
     }
 
     renderHistory();
-    fetchRecent10Draws(false);
+    loadOfficialDraws(false);
   </script>
 </body>
 </html>
