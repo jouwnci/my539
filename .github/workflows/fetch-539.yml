@@ -1,0 +1,87 @@
+name: Fetch Official 539 Draws
+
+on:
+  schedule:
+    # 台灣時間每天晚上 21:05 與 21:30 自動抓取（UTC 13:05 / 13:30）
+    - cron: '5,30 13 * * 1-6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-draws:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Fetch latest 10 draws from Taiwan Lottery API
+        run: |
+          node -e '
+          const https = require("https");
+          const fs = require("fs");
+
+          function getJson(url) {
+            return new Promise((resolve, reject) => {
+              https.get(url, { headers: { "User-Agent": "Mozilla/5.0" } }, (res) => {
+                let raw = "";
+                res.on("data", chunk => raw += chunk);
+                res.on("end", () => {
+                  try { resolve(JSON.parse(raw)); } catch (e) { reject(e); }
+                });
+              }).on("error", reject);
+            });
+          }
+
+          (async () => {
+            const now = new Date(Date.now() + 8 * 3600 * 1000);
+            const y = now.getUTCFullYear();
+            const m = now.getUTCMonth() + 1;
+            const prevY = m === 1 ? y - 1 : y;
+            const prevM = m === 1 ? 12 : m - 1;
+
+            const curMonthStr = `${y}-${String(m).padStart(2, "0")}`;
+            const prevMonthStr = `${prevY}-${String(prevM).padStart(2, "0")}`;
+
+            const url1 = `https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?period&month=${curMonthStr}&pageNum=1&pageSize=20`;
+            const url2 = `https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?period&month=${prevMonthStr}&pageNum=1&pageSize=20`;
+
+            const [r1, r2] = await Promise.all([getJson(url1), getJson(url2).catch(() => null)]);
+            const list1 = r1?.content?.daily539Res || [];
+            const list2 = r2?.content?.daily539Res || [];
+            const combined = [...list1, ...list2];
+
+            if (!combined.length) {
+              throw new Error("無法從台彩官方 API 取得資料");
+            }
+
+            const latest10 = combined.slice(0, 10).map(item => {
+              const d = (item.lotteryDate || "").split("T")[0];
+              const parts = d.split("-");
+              const shortDate = parts.length === 3 ? `${parts[1]}/${parts[2]}` : d;
+              const nums = (item.drawNumberSize || []).map(Number).sort((a, b) => a - b);
+              return {
+                period: String(item.period || ""),
+                date: shortDate,
+                nums
+              };
+            });
+
+            const payload = {
+              updatedAt: now.toISOString().replace("T", " ").slice(0, 19) + " (台灣時間)",
+              source: "台灣彩券官方 API",
+              draws: latest10
+            };
+
+            fs.writeFileSync("draws.json", JSON.stringify(payload, null, 2));
+            console.log("成功更新最新 10 期:", JSON.stringify(latest10));
+          })();
+          '
+
+      - name: Commit and push draws.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add draws.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update official 539 draws" && git push)
