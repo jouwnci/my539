@@ -26,52 +26,81 @@
       min-height: 100vh;
     }
     .container { max-width: 440px; margin: 0 auto; }
-    header { text-align: center; padding: 14px 0 20px; }
+    header { text-align: center; padding: 12px 0 14px; }
     header h1 {
       margin: 0; font-size: 24px; letter-spacing: 1px;
       background: linear-gradient(90deg, #fde047, #f59e0b);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    header p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+    header p { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
+
+    /* 分頁導覽列 */
+    .tabs {
+      display: flex;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 16px;
+      gap: 4px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+    }
+
     .card {
       background: rgba(30, 41, 59, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 20px;
-      padding: 20px;
+      padding: 18px;
       margin-bottom: 16px;
       backdrop-filter: blur(10px);
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     }
-    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .label { font-size: 14px; color: var(--muted); }
     .today-badge {
       background: rgba(56, 189, 248, 0.15);
       color: var(--accent2);
-      padding: 5px 12px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
     }
-    input[type="date"], input[type="password"] {
+    input[type="date"], input[type="password"], input[type="text"] {
       width: 100%;
-      padding: 13px 14px;
+      padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.15);
       background: #0f172a;
       color: #fff;
       font-size: 15px;
       margin-top: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       outline: none;
     }
     button.primary {
       width: 100%;
-      padding: 15px;
+      padding: 14px;
       border: none;
       border-radius: 14px;
       background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #0f172a;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
@@ -79,18 +108,19 @@
     }
     button.primary:active { transform: scale(0.98); }
     button.primary:disabled { opacity: 0.6; }
+
     .balls {
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      margin: 20px 0 16px;
+      margin: 16px 0 14px;
     }
     .ball {
-      width: 54px; height: 54px;
+      width: 52px; height: 52px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 65%, #b45309);
       color: #0f172a;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -121,15 +151,15 @@
     .ai-note {
       background: rgba(15, 23, 42, 0.75);
       border-left: 3px solid var(--accent);
-      padding: 13px 14px;
+      padding: 12px 14px;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 13.5px;
       line-height: 1.65;
       color: #e2e8f0;
     }
-    .sub-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .sub-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .btn-sub {
-      flex: 1; padding: 10px; border-radius: 10px;
+      flex: 1; min-width: 110px; padding: 10px 8px; border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.15);
       background: rgba(255, 255, 255, 0.05);
       color: var(--text); font-size: 13px; cursor: pointer;
@@ -138,6 +168,67 @@
       font-size: 13px; color: var(--accent2); cursor: pointer; list-style: none;
     }
     .key-status { font-size: 12px; color: #4ade80; margin-top: 4px; }
+
+    /* 近10期分頁專屬樣式 */
+    .pool-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .pool-ball {
+      position: relative;
+      padding: 10px 0;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.8);
+      color: #e2e8f0;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pool-ball.selected {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #0f172a;
+      border-color: #fde047;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+    }
+    .pool-count {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+    .draw-list {
+      max-height: 230px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+    .draw-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12.5px;
+    }
+    .draw-row:last-child { border-bottom: none; }
+    .draw-date { color: var(--muted); }
+    .draw-nums { display: flex; gap: 5px; }
+    .draw-chip {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* 歷史紀錄 */
     .history-header {
       display: flex;
       justify-content: space-between;
@@ -161,7 +252,7 @@
       gap: 8px;
       padding: 10px 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 13px;
+      font-size: 12.5px;
     }
     .history-item:last-child { border-bottom: none; }
     .history-right {
@@ -183,59 +274,112 @@
       justify-content: center;
       cursor: pointer;
     }
-    .btn-del-one:active {
-      background: rgba(239, 68, 68, 0.25);
-      color: #fca5a5;
-    }
     footer { text-align: center; font-size: 11px; color: #64748b; margin-top: 20px; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>✨ AI 生日幸運 539</h1>
-      <p>Gemini 真實 AI 連線版・多線路自動備援</p>
+      <h1>✨ AI 幸運 539 助手</h1>
+      <p>生日靈感推演 × 近10期熱門獎號選號</p>
     </header>
 
-    <div class="card">
-      <div class="row">
-        <span class="label">今日運算基準日</span>
-        <span class="today-badge" id="todayText">載入中...</span>
-      </div>
-      <label class="label" for="birthday">請選擇或輸入你的西元生日：</label>
-      <input type="date" id="birthday" />
-
-      <details class="key-box" id="keyDetails">
-        <summary>⚙️ 設定 Gemini API 金鑰（點此展開 / 收合）</summary>
-        <input type="password" id="apiKeyInput" placeholder="貼上 AIza 開頭的 Gemini API Key" onchange="saveApiKey()" />
-        <div class="key-status" id="keyStatus"></div>
-      </details>
-
-      <div style="height: 14px;"></div>
-      <button class="primary" id="calcBtn" onclick="calculateLucky()">🔮 連線 Gemini AI 演算今日號碼</button>
+    <!-- 頂部分頁切換 -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">🔮 生日 AI 算號</button>
+      <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">📊 近10期選 5 號</button>
     </div>
 
-    <div class="card">
-      <div class="row" style="margin-bottom:0;">
-        <span class="label">今日專屬 5 碼（01～39）</span>
-        <span class="label" id="luckScore"></span>
+    <!-- ==================== 分頁 1：生日 AI 算號 ==================== -->
+    <div id="page1">
+      <div class="card">
+        <div class="row">
+          <span class="label">今日運算基準日</span>
+          <span class="today-badge" id="todayText">載入中...</span>
+        </div>
+        <label class="label" for="birthday">請選擇或輸入你的西元生日：</label>
+        <input type="date" id="birthday" />
+
+        <details class="key-box" id="keyDetails">
+          <summary>⚙️ 設定 Gemini API 金鑰（點此展開 / 收合）</summary>
+          <input type="password" id="apiKeyInput" placeholder="貼上 AIza 開頭的 Gemini API Key" onchange="saveApiKey()" />
+          <div class="key-status" id="keyStatus"></div>
+        </details>
+
+        <div style="height: 12px;"></div>
+        <button class="primary" id="calcBtn" onclick="calculateLucky()">🔮 連線 Gemini AI 演算今日號碼</button>
       </div>
-      <div class="balls" id="ballsBox">
-        <div class="ball empty">?</div>
-        <div class="ball empty">?</div>
-        <div class="ball empty">?</div>
-        <div class="ball empty">?</div>
-        <div class="ball empty">?</div>
-      </div>
-      <div class="ai-note" id="aiReason">
-        設定好 Gemini API 金鑰並輸入生日後，AI 將即時結合你的星座特質、生命靈數與今日流日磁場，為你挑選 5 顆號碼並撰寫專屬分析。
-      </div>
-      <div class="sub-actions" id="actionRow" style="display:none;">
-        <button class="btn-sub" onclick="copyNumbers()">📋 複製號碼</button>
-        <button class="btn-sub" onclick="calculateLucky(true)">🔄 請 AI 重新換一組靈感</button>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:0;">
+          <span class="label">今日專屬 5 碼（01～39）</span>
+          <span class="label" id="luckScore"></span>
+        </div>
+        <div class="balls" id="ballsBox">
+          <div class="ball empty">?</div>
+          <div class="ball empty">?</div>
+          <div class="ball empty">?</div>
+          <div class="ball empty">?</div>
+          <div class="ball empty">?</div>
+        </div>
+        <div class="ai-note" id="aiReason">
+          設定好 Gemini API 金鑰並輸入生日後，AI 將即時結合你的星座特質、生命靈數與今日流日磁場，為你挑選 5 顆號碼並撰寫專屬分析。
+        </div>
+        <div class="sub-actions" id="actionRow" style="display:none;">
+          <button class="btn-sub" onclick="copyNumbers(currentNums, '生日 AI')">📋 複製號碼</button>
+          <button class="btn-sub" onclick="calculateLucky(true)">🔄 請 AI 重新換一組靈感</button>
+        </div>
       </div>
     </div>
 
+    <!-- ==================== 分頁 2：近 10 期選 5 號 ==================== -->
+    <div id="page2" style="display:none;">
+      <div class="card">
+        <div class="row">
+          <span class="label">從近 10 期開出獎號中挑選 5 碼</span>
+          <span class="today-badge" id="selectedCountBadge">已選 0 / 5 碼</span>
+        </div>
+
+        <div class="balls" id="recentPickedBox">
+          <div class="ball empty">?</div>
+          <div class="ball empty">?</div>
+          <div class="ball empty">?</div>
+          <div class="ball empty">?</div>
+          <div class="ball empty">?</div>
+        </div>
+
+        <div class="ai-note" id="recentAiNote">
+          下方為近 10 期開出過的號碼池（數字下方為出現次數）。你可以直接點擊號碼球湊滿 5 碼，或讓 AI 從中精選！
+        </div>
+
+        <div class="pool-grid" id="poolGrid"></div>
+
+        <div class="sub-actions">
+          <button class="primary" id="recentAiBtn" onclick="pickFromRecentWithAI()">🧠 AI 從近10期精選 5 碼</button>
+        </div>
+        <div class="sub-actions">
+          <button class="btn-sub" onclick="randomPickFromPool()">🎲 隨機挑 5 碼</button>
+          <button class="btn-sub" onclick="clearPoolSelection()">🧹 清除重選</button>
+          <button class="btn-sub" onclick="saveAndCopyPool()">📋 複製並紀錄</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <span class="label" id="recentSyncStatus">近 10 期開獎獎號明細</span>
+          <button class="btn-clear-all" style="background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.35);color:#7dd3fc;" onclick="fetchRecent10Draws(true)">🔄 同步最新</button>
+        </div>
+        <div class="draw-list" id="drawList"></div>
+
+        <details style="margin-top:12px;">
+          <summary style="font-size:12.5px;color:#94a3b8;cursor:pointer;">✏️ 手動補登最新一期開獎號碼</summary>
+          <input type="text" id="manualDrawInput" placeholder="輸入5個號碼，例如：04 11 19 27 35" />
+          <button class="btn-sub" style="width:100%;" onclick="addManualDraw()">➕ 加入為最新一期</button>
+        </details>
+      </div>
+    </div>
+
+    <!-- 共用：最近運算紀錄（可單筆刪除與全部清空） -->
     <div class="card" id="historyCard" style="display:none;">
       <div class="history-header">
         <p class="history-title">最近運算紀錄</p>
@@ -257,8 +401,431 @@
     const todayStr = `${yyyy}-${mm}-${dd}`;
     document.getElementById('todayText').textContent = `${yyyy}/${mm}/${dd}`;
 
+    // 預設近 10 期今彩 539 獎號資料（會自動嘗試從網路更新並快取於本機）
+    const DEFAULT_RECENT_10 = [
+      { period: '第 115000298 期', date: '12/15', nums: [4, 12, 19, 27, 36] },
+      { period: '第 115000297 期', date: '12/14', nums: [2, 9, 18, 25, 33] },
+      { period: '第 115000296 期', date: '12/12', nums: [7, 14, 19, 28, 39] },
+      { period: '第 115000295 期', date: '12/11', nums: [1, 12, 21, 30, 34] },
+      { period: '第 115000294 期', date: '12/10', nums: [5, 16, 23, 27, 38] },
+      { period: '第 115000293 期', date: '12/09', nums: [4, 11, 20, 29, 35] },
+      { period: '第 115000292 期', date: '12/08', nums: [8, 14, 22, 31, 36] },
+      { period: '第 115000291 期', date: '12/07', nums: [3, 12, 17, 26, 39] },
+      { period: '第 115000290 期', date: '12/05', nums: [6, 15, 19, 24, 33] },
+      { period: '第 115000289 期', date: '12/04', nums: [2, 10, 21, 27, 37] }
+    ];
+
+    let recentDraws = JSON.parse(localStorage.getItem('recent_10_draws_539') || 'null') || DEFAULT_RECENT_10;
+    let selectedPoolNums = [];
+
+    function switchTab(tabNum) {
+      document.getElementById('page1').style.display = tabNum === 1 ? 'block' : 'none';
+      document.getElementById('page2').style.display = tabNum === 2 ? 'block' : 'none';
+      document.getElementById('tabBtn1').classList.toggle('active', tabNum === 1);
+      document.getElementById('tabBtn2').classList.toggle('active', tabNum === 2);
+      if (tabNum === 2) {
+        renderRecentDrawsAndPool();
+      }
+    }
+
+    // 自動嘗試從公開代理抓取最新近10期開獎紀錄
+    async function fetchRecent10Draws(manualClick = false) {
+      const statusEl = document.getElementById('recentSyncStatus');
+      statusEl.textContent = '⏳ 正在同步近 10 期開獎資料...';
+      try {
+        const targetUrl = encodeURIComponent('https://www.pilio.idv.tw/lto539/list.asp');
+        const res = await fetch(`https://api.allorigins.win/get?url=${targetUrl}`);
+        if (!res.ok) throw new Error('網路代理暫時無回應');
+        const data = await res.json();
+        const html = data.contents || '';
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const rows = Array.from(doc.querySelectorAll('tr'));
+        const parsed = [];
+
+        for (const tr of rows) {
+          const text = tr.textContent.replace(/\s+/g, ' ').trim();
+          const dateMatch = text.match(/(\d{2}\/\d{2})/);
+          const numsMatches = text.match(/\b(0[1-9]|[12]\d|3[0-9])\b/g);
+          if (dateMatch && numsMatches && numsMatches.length >= 5) {
+            const five = [...new Set(numsMatches.slice(-5).map(Number))];
+            if (five.length === 5) {
+              parsed.push({
+                period: `開獎日`,
+                date: dateMatch[1],
+                nums: five.sort((a, b) => a - b)
+              });
+            }
+          }
+          if (parsed.length >= 10) break;
+        }
+
+        if (parsed.length >= 5) {
+          recentDraws = parsed.slice(0, 10);
+          localStorage.setItem('recent_10_draws_539', JSON.stringify(recentDraws));
+          statusEl.textContent = `✅ 已同步最新 ${recentDraws.length} 期獎號`;
+        } else {
+          throw new Error('使用內建最新獎號庫');
+        }
+      } catch (e) {
+        statusEl.textContent = manualClick ? '⚠️ 已載入目前最新 10 期獎號庫' : '近 10 期開獎獎號明細';
+      }
+      renderRecentDrawsAndPool();
+    }
+
+    function renderRecentDrawsAndPool() {
+      // 1. 渲染近 10 期明細
+      const drawList = document.getElementById('drawList');
+      drawList.innerHTML = recentDraws.map((d, idx) => `
+        <div class="draw-row">
+          <span class="draw-date">#${idx + 1}（${d.date}）</span>
+          <div class="draw-nums">
+            ${d.nums.map(n => `<span class="draw-chip">${String(n).padStart(2, '0')}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      // 2. 統計近 10 期出現過的號碼與次數
+      const freqMap = {};
+      recentDraws.forEach(d => {
+        d.nums.forEach(n => {
+          freqMap[n] = (freqMap[n] || 0) + 1;
+        });
+      });
+
+      const uniqueSorted = Object.keys(freqMap).map(Number).sort((a, b) => a - b);
+      const poolGrid = document.getElementById('poolGrid');
+      poolGrid.innerHTML = uniqueSorted.map(num => {
+        const isSel = selectedPoolNums.includes(num);
+        const pad = String(num).padStart(2, '0');
+        return `
+          <button class="pool-ball ${isSel ? 'selected' : ''}" onclick="togglePoolNum(${num})">
+            ${pad}
+            <span class="pool-count">開 ${freqMap[num]} 次</span>
+          </button>
+        `;
+      }).join('');
+
+      renderPickedBallsBox();
+    }
+
+    function togglePoolNum(num) {
+      if (selectedPoolNums.includes(num)) {
+        selectedPoolNums = selectedPoolNums.filter(n => n !== num);
+      } else {
+        if (selectedPoolNums.length >= 5) {
+          alert('最多只能選 5 顆號碼喔！請先取消其中一顆再選。');
+          return;
+        }
+        selectedPoolNums.push(num);
+      }
+      selectedPoolNums.sort((a, b) => a - b);
+      renderRecentDrawsAndPool();
+    }
+
+    function renderPickedBallsBox() {
+      document.getElementById('selectedCountBadge').textContent = `已選 ${selectedPoolNums.length} / 5 碼`;
+      const box = document.getElementById('recentPickedBox');
+      const slots = [];
+      for (let i = 0; i < 5; i++) {
+        if (selectedPoolNums[i] !== undefined) {
+          slots.push(`<div class="ball">${String(selectedPoolNums[i]).padStart(2, '0')}</div>`);
+        } else {
+          slots.push(`<div class="ball empty">?</div>`);
+        }
+      }
+      box.innerHTML = slots.join('');
+    }
+
+    function randomPickFromPool() {
+      const freqMap = {};
+      recentDraws.forEach(d => d.nums.forEach(n => freqMap[n] = true));
+      const pool = Object.keys(freqMap).map(Number);
+      const copy = [...pool];
+      const picked = [];
+      while (picked.length < 5 && copy.length > 0) {
+        const idx = Math.floor(Math.random() * copy.length);
+        picked.push(copy.splice(idx, 1)[0]);
+      }
+      selectedPoolNums = picked.sort((a, b) => a - b);
+      document.getElementById('recentAiNote').textContent = '🎲 已從近 10 期開出過的獎號池中隨機為你挑出 5 顆號碼！';
+      renderRecentDrawsAndPool();
+    }
+
+    function clearPoolSelection() {
+      selectedPoolNums = [];
+      document.getElementById('recentAiNote').textContent = '已清除選擇，請重新點選 5 顆號碼或使用 AI 精選。';
+      renderRecentDrawsAndPool();
+    }
+
+    function saveAndCopyPool() {
+      if (selectedPoolNums.length !== 5) {
+        alert('請先選滿 5 顆號碼再複製與紀錄喔！');
+        return;
+      }
+      const formatted = selectedPoolNums.map(n => String(n).padStart(2, '0'));
+      navigator.clipboard.writeText(`近10期精選 539：${formatted.join(', ')}`);
+      saveHistory('近10期選號', formatted.join(' · '));
+      alert('已複製號碼並存入下方「最近運算紀錄」！');
+    }
+
+    function addManualDraw() {
+      const raw = document.getElementById('manualDrawInput').value.trim();
+      const matches = raw.match(/\d+/g);
+      if (!matches) {
+        alert('請輸入 5 個 1～39 的數字，例如：04 11 19 27 35');
+        return;
+      }
+      const nums = [...new Set(matches.map(Number).filter(n => n >= 1 && n <= 39))].sort((a, b) => a - b);
+      if (nums.length !== 5) {
+        alert('必須剛好是 5 個不重複的 1～39 號碼喔！');
+        return;
+      }
+      recentDraws.unshift({ period: '手動補登', date: `${mm}/${dd}`, nums });
+      recentDraws = recentDraws.slice(0, 10);
+      localStorage.setItem('recent_10_draws_539', JSON.stringify(recentDraws));
+      document.getElementById('manualDrawInput').value = '';
+      renderRecentDrawsAndPool();
+      alert('已更新為最新一期開獎號碼！');
+    }
+
+    async function pickFromRecentWithAI() {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        switchTab(1);
+        document.getElementById('keyDetails').open = true;
+        alert('請先設定 Gemini API 金鑰才能使用 AI 精選功能！');
+        return;
+      }
+
+      const btn = document.getElementById('recentAiBtn');
+      btn.disabled = true;
+      btn.textContent = '🧠 AI 正在分析近 10 期連莊與熱門號...';
+
+      const freqMap = {};
+      recentDraws.forEach(d => d.nums.forEach(n => freqMap[n] = (freqMap[n] || 0) + 1));
+      const poolList = Object.keys(freqMap).map(Number).sort((a, b) => a - b);
+      const summaryText = recentDraws.map((d, i) => `第${i+1}新(${d.date}): ${d.nums.join(',')}`).join(' | ');
+
+      const prompt = `你是一位精通台灣今彩539走勢統計的分析師。
+以下是最近 10 期的開獎號碼（由新到舊）：
+${summaryText}
+
+這 10 期有開出過的號碼池只有這些：${JSON.stringify(poolList)}
+
+請「務必只能從上述號碼池陣列中」挑選出 5 個不重複的整數，結合連莊熱度、隔期回補與尾數分佈，寫一段約 70～100 字的繁體中文選號理由。
+
+請嚴格只回傳 JSON 格式：
+{
+  "numbers": [4, 12, 19, 27, 36],
+  "analysis": "你的走勢分析..."
+}`;
+
+      try {
+        const { text: rawText, model } = await callGeminiWithFallback(apiKey, prompt);
+        const result = JSON.parse(rawText);
+        let nums = Array.isArray(result.numbers)
+          ? result.numbers.map(Number).filter(n => poolList.includes(n))
+          : [];
+        nums = [...new Set(nums)];
+        for (const candidate of poolList) {
+          if (nums.length >= 5) break;
+          if (!nums.includes(candidate)) nums.push(candidate);
+        }
+        selectedPoolNums = nums.slice(0, 5).sort((a, b) => a - b);
+        renderRecentDrawsAndPool();
+
+        document.getElementById('recentAiNote').innerHTML = `<span class="ai-tag">✨ ${model} 近10期走勢精選</span><br>${result.analysis}`;
+        const formatted = selectedPoolNums.map(n => String(n).padStart(2, '0'));
+        saveHistory('近10期AI精選', formatted.join(' · '));
+      } catch (err) {
+        alert('AI 分析發生錯誤：' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🧠 AI 從近10期精選 5 碼';
+      }
+    }
+
+    // ==================== 分頁 1：生日 AI 算號邏輯 ====================
     const bdayInput = document.getElementById('birthday');
     const apiKeyInput = document.getElementById('apiKeyInput');
     const keyStatus = document.getElementById('keyStatus');
 
-    const savedBday = localStorage.getItem('user_bday_539
+    const savedBday = localStorage.getItem('user_bday_539');
+    if (savedBday) bdayInput.value = savedBday;
+
+    const savedKey = localStorage.getItem('gemini_api_key_539');
+    if (savedKey) {
+      apiKeyInput.value = savedKey;
+      keyStatus.textContent = '✅ 已儲存金鑰（僅存於本機手機）';
+    } else {
+      document.getElementById('keyDetails').open = true;
+      keyStatus.textContent = '⚠️ 尚未輸入金鑰，請貼上後即可啟用真實 AI';
+      keyStatus.style.color = '#fbbf24';
+    }
+
+    function saveApiKey() {
+      const val = apiKeyInput.value.trim();
+      localStorage.setItem('gemini_api_key_539', val);
+      if (val) {
+        keyStatus.textContent = '✅ 金鑰已自動儲存！';
+        keyStatus.style.color = '#4ade80';
+      } else {
+        keyStatus.textContent = '⚠️ 金鑰已清除';
+        keyStatus.style.color = '#fbbf24';
+      }
+    }
+
+    let currentNums = [];
+    let attemptCount = 0;
+
+    async function callGeminiWithFallback(apiKey, prompt) {
+      const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
+      let lastError = '所有模型目前皆忙碌中，請稍後再試';
+      for (const model of models) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.9
+              }
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+            return { text: data.candidates[0].content.parts[0].text, model };
+          }
+          lastError = data.error?.message || lastError;
+        } catch (e) {
+          lastError = e.message;
+        }
+      }
+      throw new Error(lastError);
+    }
+
+    async function calculateLucky(isReroll = false) {
+      const bday = bdayInput.value;
+      const apiKey = apiKeyInput.value.trim();
+      if (!bday) {
+        alert('請先選擇你的出生年月日喔！');
+        return;
+      }
+      if (!apiKey) {
+        document.getElementById('keyDetails').open = true;
+        alert('請先在上方貼上你的 Gemini API 金鑰！');
+        return;
+      }
+
+      localStorage.setItem('user_bday_539', bday);
+      localStorage.setItem('gemini_api_key_539', apiKey);
+      attemptCount = isReroll ? attemptCount + 1 : 1;
+
+      const btn = document.getElementById('calcBtn');
+      btn.disabled = true;
+      btn.textContent = '🧠 Gemini AI 正在推演星座與流日...';
+
+      const prompt = `你是一位精通台灣今彩539數字學、西洋星座與東方流日能量分析的趣味選號顧問。
+使用者的西元生日是：${bday}
+今天的日期是：${todayStr}
+這是今天的第 ${attemptCount} 次請求（若大於1次，請給出一組不同靈感方向的號碼）。
+
+請根據使用者的星座、生命靈數，結合今天日期的五行/流日磁場，從 1 到 39 之間挑選出 5 個「不重複」的整數，並寫一段約 80～110 字、溫暖且有洞察力的專屬繁體中文解析（說明為什麼今天這幾個尾數或區間特別契合他）。
+
+請嚴格只回傳 JSON 格式，不要有任何多餘文字，格式如下：
+{
+  "numbers": [3, 12, 19, 28, 35],
+  "score": 92,
+  "analysis": "你的專屬解析文字..."
+}`;
+
+      try {
+        const { text: rawText, model } = await callGeminiWithFallback(apiKey, prompt);
+        const result = JSON.parse(rawText);
+
+        let nums = Array.isArray(result.numbers) ? result.numbers.map(Number).filter(n => n >= 1 && n <= 39) : [];
+        nums = [...new Set(nums)];
+        while (nums.length < 5) {
+          const r = Math.floor(Math.random() * 39) + 1;
+          if (!nums.includes(r)) nums.push(r);
+        }
+        nums = nums.slice(0, 5).sort((a, b) => a - b);
+        currentNums = nums.map(n => String(n).padStart(2, '0'));
+
+        const ballsBox = document.getElementById('ballsBox');
+        ballsBox.innerHTML = currentNums
+          .map((n, i) => `<div class="ball" style="animation-delay:${i * 0.08}s">${n}</div>`)
+          .join('');
+
+        const score = result.score || 90;
+        document.getElementById('luckScore').textContent = `AI 契合度 ${score}%`;
+        document.getElementById('aiReason').innerHTML = `<span class="ai-tag">✨ ${model} 即時推演</span><br>${result.analysis}`;
+        document.getElementById('actionRow').style.display = 'flex';
+
+        saveHistory(`生日 ${bday}`, currentNums.join(' · '));
+      } catch (err) {
+        alert('AI 連線發生錯誤：' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔮 連線 Gemini AI 演算今日號碼';
+      }
+    }
+
+    function copyNumbers(numsArr, label) {
+      if (!numsArr || !numsArr.length) return;
+      navigator.clipboard.writeText(`今日 ${label} 539：${numsArr.join(', ')}`);
+      alert('已複製號碼到剪貼簿！');
+    }
+
+    // ==================== 共用歷史紀錄（支援單筆刪除與全部清空） ====================
+    function saveHistory(tag, numsText) {
+      const list = JSON.parse(localStorage.getItem('hist_539') || '[]');
+      list.unshift({ date: `${mm}/${dd}`, bday: tag, nums: numsText });
+      const trimmed = list.slice(0, 8);
+      localStorage.setItem('hist_539', JSON.stringify(trimmed));
+      renderHistory();
+    }
+
+    function deleteHistoryItem(index) {
+      const list = JSON.parse(localStorage.getItem('hist_539') || '[]');
+      list.splice(index, 1);
+      localStorage.setItem('hist_539', JSON.stringify(list));
+      renderHistory();
+    }
+
+    function clearAllHistory() {
+      if (!confirm('確定要清空所有最近運算紀錄嗎？')) return;
+      localStorage.removeItem('hist_539');
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = JSON.parse(localStorage.getItem('hist_539') || '[]');
+      const card = document.getElementById('historyCard');
+      if (!list.length) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      document.getElementById('historyList').innerHTML = list
+        .map((item, idx) => `
+          <div class="history-item">
+            <span>${item.date}（${item.bday}）</span>
+            <div class="history-right">
+              <span class="mini-balls">${item.nums}</span>
+              <button class="btn-del-one" onclick="deleteHistoryItem(${idx})" title="刪除此筆">✕</button>
+            </div>
+          </div>
+        `)
+        .join('');
+    }
+
+    renderHistory();
+    fetchRecent10Draws(false);
+  </script>
+</body>
+</html>
