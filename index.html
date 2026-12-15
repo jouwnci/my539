@@ -138,14 +138,55 @@
       font-size: 13px; color: var(--accent2); cursor: pointer; list-style: none;
     }
     .key-status { font-size: 12px; color: #4ade80; margin-top: 4px; }
-    .history-title { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .history-title { font-size: 14px; color: var(--muted); margin: 0; }
+    .btn-clear-all {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
     .history-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 13px;
     }
     .history-item:last-child { border-bottom: none; }
-    .mini-balls { font-weight: 700; color: #fde047; letter-spacing: 1px; }
+    .history-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mini-balls { font-weight: 700; color: #fde047; letter-spacing: 0.5px; }
+    .btn-del-one {
+      background: rgba(255, 255, 255, 0.07);
+      border: none;
+      color: #94a3b8;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-del-one:active {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
     footer { text-align: center; font-size: 11px; color: #64748b; margin-top: 20px; line-height: 1.5; }
   </style>
 </head>
@@ -196,7 +237,10 @@
     </div>
 
     <div class="card" id="historyCard" style="display:none;">
-      <p class="history-title">最近運算紀錄</p>
+      <div class="history-header">
+        <p class="history-title">最近運算紀錄</p>
+        <button class="btn-clear-all" onclick="clearAllHistory()">🗑️ 清空全部</button>
+      </div>
       <div id="historyList"></div>
     </div>
 
@@ -217,152 +261,4 @@
     const apiKeyInput = document.getElementById('apiKeyInput');
     const keyStatus = document.getElementById('keyStatus');
 
-    const savedBday = localStorage.getItem('user_bday_539');
-    if (savedBday) bdayInput.value = savedBday;
-
-    const savedKey = localStorage.getItem('gemini_api_key_539');
-    if (savedKey) {
-      apiKeyInput.value = savedKey;
-      keyStatus.textContent = '✅ 已儲存金鑰（僅存於本機手機）';
-    } else {
-      document.getElementById('keyDetails').open = true;
-      keyStatus.textContent = '⚠️ 尚未輸入金鑰，請貼上後即可啟用真實 AI';
-      keyStatus.style.color = '#fbbf24';
-    }
-
-    function saveApiKey() {
-      const val = apiKeyInput.value.trim();
-      localStorage.setItem('gemini_api_key_539', val);
-      if (val) {
-        keyStatus.textContent = '✅ 金鑰已自動儲存！';
-        keyStatus.style.color = '#4ade80';
-      } else {
-        keyStatus.textContent = '⚠️ 金鑰已清除';
-        keyStatus.style.color = '#fbbf24';
-      }
-    }
-
-    let currentNums = [];
-    let attemptCount = 0;
-
-    async function callGeminiWithFallback(apiKey, prompt) {
-      const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
-      let lastError = '所有模型目前皆忙碌中，請稍後再試';
-      for (const model of models) {
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: {
-                responseMimeType: 'application/json',
-                temperature: 0.9
-              }
-            })
-          });
-          const data = await res.json();
-          if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-            return { text: data.candidates[0].content.parts[0].text, model };
-          }
-          lastError = data.error?.message || lastError;
-        } catch (e) {
-          lastError = e.message;
-        }
-      }
-      throw new Error(lastError);
-    }
-
-    async function calculateLucky(isReroll = false) {
-      const bday = bdayInput.value;
-      const apiKey = apiKeyInput.value.trim();
-      if (!bday) {
-        alert('請先選擇你的出生年月日喔！');
-        return;
-      }
-      if (!apiKey) {
-        document.getElementById('keyDetails').open = true;
-        alert('請先在上方貼上你的 Gemini API 金鑰！');
-        return;
-      }
-
-      localStorage.setItem('user_bday_539', bday);
-      localStorage.setItem('gemini_api_key_539', apiKey);
-      attemptCount = isReroll ? attemptCount + 1 : 1;
-
-      const btn = document.getElementById('calcBtn');
-      btn.disabled = true;
-      btn.textContent = '🧠 Gemini AI 正在推演星座與流日...';
-
-      const prompt = `你是一位精通台灣今彩539數字學、西洋星座與東方流日能量分析的趣味選號顧問。
-使用者的西元生日是：${bday}
-今天的日期是：${todayStr}
-這是今天的第 ${attemptCount} 次請求（若大於1次，請給出一組不同靈感方向的號碼）。
-
-請根據使用者的星座、生命靈數，結合今天日期的五行/流日磁場，從 1 到 39 之間挑選出 5 個「不重複」的整數，並寫一段約 80～110 字、溫暖且有洞察力的專屬繁體中文解析（說明為什麼今天這幾個尾數或區間特別契合他）。
-
-請嚴格只回傳 JSON 格式，不要有任何多餘文字，格式如下：
-{
-  "numbers": [3, 12, 19, 28, 35],
-  "score": 92,
-  "analysis": "你的專屬解析文字..."
-}`;
-
-      try {
-        const { text: rawText, model } = await callGeminiWithFallback(apiKey, prompt);
-        const result = JSON.parse(rawText);
-
-        let nums = Array.isArray(result.numbers) ? result.numbers.map(Number).filter(n => n >= 1 && n <= 39) : [];
-        nums = [...new Set(nums)];
-        while (nums.length < 5) {
-          const r = Math.floor(Math.random() * 39) + 1;
-          if (!nums.includes(r)) nums.push(r);
-        }
-        nums = nums.slice(0, 5).sort((a, b) => a - b);
-        currentNums = nums.map(n => String(n).padStart(2, '0'));
-
-        const ballsBox = document.getElementById('ballsBox');
-        ballsBox.innerHTML = currentNums
-          .map((n, i) => `<div class="ball" style="animation-delay:${i * 0.08}s">${n}</div>`)
-          .join('');
-
-        const score = result.score || 90;
-        document.getElementById('luckScore').textContent = `AI 契合度 ${score}%`;
-        document.getElementById('aiReason').innerHTML = `<span class="ai-tag">✨ ${model} 即時推演</span><br>${result.analysis}`;
-        document.getElementById('actionRow').style.display = 'flex';
-
-        saveHistory(bday, currentNums.join(' · '));
-      } catch (err) {
-        alert('AI 連線發生錯誤：' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '🔮 連線 Gemini AI 演算今日號碼';
-      }
-    }
-
-    function copyNumbers() {
-      if (!currentNums.length) return;
-      navigator.clipboard.writeText(`今日 AI 幸運 539：${currentNums.join(', ')}`);
-      alert('已複製今日幸運號碼到剪貼簿！');
-    }
-
-    function saveHistory(bday, numsText) {
-      const list = JSON.parse(localStorage.getItem('hist_539') || '[]');
-      list.unshift({ date: `${mm}/${dd}`, bday, nums: numsText });
-      const trimmed = list.slice(0, 5);
-      localStorage.setItem('hist_539', JSON.stringify(trimmed));
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const list = JSON.parse(localStorage.getItem('hist_539') || '[]');
-      if (!list.length) return;
-      document.getElementById('historyCard').style.display = 'block';
-      document.getElementById('historyList').innerHTML = list
-        .map(item => `<div class="history-item"><span>${item.date}（生日 ${item.bday}）</span><span class="mini-balls">${item.nums}</span></div>`)
-        .join('');
-    }
-    renderHistory();
-  </script>
-</body>
-</html>
+    const savedBday = localStorage.getItem('user_bday_539
