@@ -19,7 +19,7 @@
     .tab-btn { flex:1; padding:10px 4px; border:none; border-radius:10px; background:transparent; color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; }
     .tab-btn.active { background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; }
     .card { background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:18px; margin-bottom:16px; }
-    .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:6px; }
     .label { font-size:14px; color:var(--muted); }
     .badge { background:rgba(56,189,248,0.15); color:var(--accent2); padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:600; }
     input { width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.15); background:#0f172a; color:#fff; font-size:15px; margin:8px 0 12px; outline:none; }
@@ -102,7 +102,13 @@
 
     <div id="p3" style="display:none;">
       <div class="card" style="padding:14px;">
-        <div class="row"><span class="label">精工推桿攪珠機（<strong id="shakeCount" style="color:#fde047;">0</strong> / 5 碼）</span><button type="button" class="btn-del" style="color:#7dd3fc;border-color:#38bdf8;" id="motionBtn">📱 搖手機感應</button></div>
+        <div class="row">
+          <span class="label">精工攪珠機（<strong id="shakeCount" style="color:#fde047;">0</strong> / 5）</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn">🔊 音效開</button>
+            <button type="button" class="btn-del" style="color:#7dd3fc;border-color:#38bdf8;" id="motionBtn">📱 搖手機</button>
+          </div>
+        </div>
         <canvas id="lotteryCanvas" width="740" height="890"></canvas>
         <div class="status-bar" id="gateStatus">💡 搖手機或按「攪拌滾球」，按「推桿頂升抽 1 碼」從下面推球上來！</div>
         <div class="sub-actions">
@@ -129,6 +135,150 @@
     const todayStr = `${yyyy}-${mm}-${dd}`;
     document.getElementById('todayText').textContent = `${yyyy}/${mm}/${dd}`;
 
+    // ===== Web Audio API 擬真開獎機音效合成器 =====
+    let audioCtx = null, soundEnabled = true, lastClickTime = 0, liftOsc = null, liftGain = null;
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    // 1. 彩球互撞 / 撞壁清脆壓克力聲
+    function playBallClack(intensity = 0.5) {
+      const ctxA = ensureAudio();
+      if (!ctxA) return;
+      const now = performance.now();
+      if (now - lastClickTime < 45) return; // 節流避免同時多球碰撞破音
+      lastClickTime = now;
+
+      const t = ctxA.currentTime;
+      const osc = ctxA.createOscillator();
+      const gain = ctxA.createGain();
+      osc.type = 'triangle';
+      const baseFreq = 950 + Math.random() * 550;
+      osc.frequency.setValueAtTime(baseFreq, t);
+      osc.frequency.exponentialRampToValueAtTime(280, t + 0.045);
+
+      const vol = Math.min(0.22, Math.max(0.03, intensity * 0.18));
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+
+      osc.connect(gain); gain.connect(ctxA.destination);
+      osc.start(t); osc.stop(t + 0.05);
+    }
+
+    // 2. 氣流攪拌渦輪風聲
+    function playAirWhoosh() {
+      const ctxA = ensureAudio();
+      if (!ctxA) return;
+      const t = ctxA.currentTime;
+      const bufferSize = ctxA.sampleRate * 0.45;
+      const buffer = ctxA.createBuffer(1, bufferSize, ctxA.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+      const noise = ctxA.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctxA.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(240, t);
+      filter.frequency.exponentialRampToValueAtTime(520, t + 0.18);
+      filter.frequency.exponentialRampToValueAtTime(180, t + 0.45);
+      filter.Q.value = 1.8;
+
+      const gain = ctxA.createGain();
+      gain.gain.setValueAtTime(0.01, t);
+      gain.gain.linearRampToValueAtTime(0.22, t + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+
+      noise.connect(filter); filter.connect(gain); gain.connect(ctxA.destination);
+      noise.start(t);
+    }
+
+    // 3. 推桿頂升機械馬達伺服音（持續至推到頂端）
+    function startLiftServoSound() {
+      const ctxA = ensureAudio();
+      if (!ctxA || liftOsc) return;
+      const t = ctxA.currentTime;
+      liftOsc = ctxA.createOscillator();
+      liftGain = ctxA.createGain();
+      liftOsc.type = 'sawtooth';
+      liftOsc.frequency.setValueAtTime(135, t);
+      liftOsc.frequency.linearRampToValueAtTime(220, t + 1.8);
+
+      const filter = ctxA.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 420;
+
+      liftGain.gain.setValueAtTime(0.001, t);
+      liftGain.gain.linearRampToValueAtTime(0.07, t + 0.15);
+
+      liftOsc.connect(filter); filter.connect(liftGain); liftGain.connect(ctxA.destination);
+      liftOsc.start(t);
+    }
+
+    function stopLiftServoSound() {
+      if (liftOsc && audioCtx) {
+        try {
+          const t = audioCtx.currentTime;
+          liftGain.gain.setValueAtTime(liftGain.gain.value, t);
+          liftGain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+          liftOsc.stop(t + 0.09);
+        } catch (e) {}
+      }
+      liftOsc = null; liftGain = null;
+    }
+
+    // 4. 彩球掉進中獎艙清脆「噹！」提示音 & 第 5 顆大獎和弦
+    function playTrayDropDing(slotIndex) {
+      const ctxA = ensureAudio();
+      if (!ctxA) return;
+      const t = ctxA.currentTime;
+      const notes = [523.25, 587.33, 659.25, 783.99, 1046.50]; // C5 D5 E5 G5 C6
+      const freq = notes[slotIndex] || 659.25;
+
+      const osc = ctxA.createOscillator();
+      const gain = ctxA.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+
+      gain.gain.setValueAtTime(0.28, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+
+      osc.connect(gain); gain.connect(ctxA.destination);
+      osc.start(t); osc.stop(t + 0.45);
+
+      // 第 5 顆球落定時追加勝利和弦
+      if (slotIndex === 4) {
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+          const o = ctxA.createOscillator();
+          const g = ctxA.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f, t + 0.12 + idx * 0.07);
+          g.gain.setValueAtTime(0.16, t + 0.12 + idx * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.75 + idx * 0.07);
+          o.connect(g); g.connect(ctxA.destination);
+          o.start(t + 0.12 + idx * 0.07);
+          o.stop(t + 0.8 + idx * 0.07);
+        });
+      }
+    }
+
+    document.getElementById('soundBtn').onclick = () => {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundBtn');
+      btn.textContent = soundEnabled ? '🔊 音效開' : '🔇 靜音';
+      btn.style.color = soundEnabled ? '#fde047' : '#94a3b8';
+      if (soundEnabled) { ensureAudio(); playTrayDropDing(2); }
+      else stopLiftServoSound();
+    };
+
     const bdayEl = document.getElementById('birthday'), keyEl = document.getElementById('apiKeyInput'), keyStat = document.getElementById('keyStatus');
     bdayEl.value = localStorage.getItem('user_bday_539') || '';
     keyEl.value = localStorage.getItem('gemini_api_key_539') || '';
@@ -142,7 +292,7 @@
         document.getElementById('t' + i).classList.toggle('active', i === n);
       });
       if (n === 2 && !draws.length) loadDraws();
-      if (n === 3) { startDrum(); boost(18); } else stopDrum();
+      if (n === 3) { startDrum(); boost(18, false); } else { stopDrum(); stopLiftServoSound(); }
     }
     document.getElementById('t1').onclick = () => setTab(1);
     document.getElementById('t2').onclick = () => setTab(2);
@@ -267,20 +417,20 @@
       finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
     };
 
-    // ===== 分頁 3：精工大球版六合彩推桿攪珠機 (740 x 890 高解析畫布) =====
+    // ===== 分頁 3：精工大球版六合彩推桿攪珠機（含完整物理同步音效） =====
     const cvs = document.getElementById('lotteryCanvas'), ctx = cvs.getContext('2d');
-    const CX = 305, CY = 375, DR = 250, BR = 25; // 球半徑放大至 25px，球艙放大至 250px
+    const CX = 305, CY = 375, DR = 250, BR = 25;
     const PIPE_HALF_W = 30;
-    const DRUM_BOTTOM = CY + DR; // 625
+    const DRUM_BOTTOM = CY + DR;
     const TOP_ARC_Y = 54;
     const DROP_X = 665;
-    const TL = 55, TR = 695, TT = 740, TB = 845, TBR = 40, TF = 796; // 中獎球半徑放大至 40px
+    const TL = 55, TR = 695, TT = 740, TB = 845, TBR = 40, TF = 796;
     const COLS = [
-      ['#fef08a', '#f59e0b', '#92400e'], // 琥珀金
-      ['#bae6fd', '#0284c7', '#075985'], // 寶石藍
-      ['#fecdd3', '#e11d48', '#881337'], // 珊瑚紅
-      ['#bbf7d0', '#16a34a', '#14532d'], // 翡翠綠
-      ['#e9d5ff', '#9333ea', '#581c87']  // 紫水晶
+      ['#fef08a', '#f59e0b', '#92400e'],
+      ['#bae6fd', '#0284c7', '#075985'],
+      ['#fecdd3', '#e11d48', '#881337'],
+      ['#bbf7d0', '#16a34a', '#14532d'],
+      ['#e9d5ff', '#9333ea', '#581c87']
     ];
 
     let balls = [], activeLiftedBall = null, slidingBalls = [], tray = [];
@@ -288,6 +438,7 @@
     let rodState = 'idle', rodTopY = DRUM_BOTTOM, targetCount = 0;
 
     function initDrum() {
+      stopLiftServoSound();
       balls = []; activeLiftedBall = null; slidingBalls = []; tray = [];
       rodState = 'idle'; rodTopY = DRUM_BOTTOM; targetCount = 0;
       const s = performance.now() % 1000;
@@ -324,7 +475,8 @@
       }
     }
 
-    function boost(p = 22) {
+    function boost(p = 22, withSound = true) {
+      if (withSound) playAirWhoosh();
       turb = Math.min(38, turb + p);
       balls.forEach((b, i) => {
         const a = ((i * 53 + performance.now()) % 360) * Math.PI / 180;
@@ -335,12 +487,10 @@
 
     function drawB(x, y, r, num, c1, c2, c3, glow = false) {
       ctx.save();
-      // 立體投影與外發光
       ctx.shadowColor = glow ? 'rgba(253, 224, 71, 0.85)' : 'rgba(0, 0, 0, 0.55)';
       ctx.shadowBlur = glow ? 22 : 8;
       ctx.shadowOffsetY = glow ? 0 : 4;
 
-      // 三段式立體球面漸層
       const g = ctx.createRadialGradient(x - r * 0.34, y - r * 0.34, r * 0.08, x, y, r);
       g.addColorStop(0, c1);
       g.addColorStop(0.65, c2);
@@ -349,22 +499,18 @@
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
 
       ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-
-      // 白色號碼標示圈（帶內陰影邊框）
       ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
       ctx.beginPath(); ctx.arc(x, y, r * 0.58, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // 粗體清晰號碼
       ctx.fillStyle = '#0f172a';
       ctx.font = `900 ${Math.round(r * 0.84)}px -apple-system, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(num).padStart(2, '0'), x, y + 1.5);
 
-      // 球面左上角玻璃高光點
       ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
       ctx.beginPath();
       ctx.ellipse(x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.11, -Math.PI / 4, 0, Math.PI * 2);
@@ -376,7 +522,7 @@
       ctx.clearRect(0, 0, 740, 890);
       const tot = (activeLiftedBall ? 1 : 0) + slidingBalls.length + tray.length;
 
-      // 1. 底部拉絲金屬中獎號碼艙
+      // 1. 中獎號碼艙
       ctx.save();
       const trayBg = ctx.createLinearGradient(0, TT, 0, TB);
       trayBg.addColorStop(0, '#1e293b');
@@ -384,7 +530,6 @@
       ctx.fillStyle = trayBg;
       ctx.fillRect(TL, TT, TR - TL, TB - TT);
 
-      // 外框雙層香檳金邊線
       ctx.strokeStyle = '#d97706';
       ctx.lineWidth = 5;
       ctx.strokeRect(TL, TT, TR - TL, TB - TT);
@@ -406,7 +551,7 @@
       ctx.fillText('🏆 中獎號碼展示艙', 375, TB + 28);
       ctx.restore();
 
-      // 2. 圓形透明球艙底部機械底座與雙螺旋攪拌葉片（背景機械層）
+      // 2. 底座與透明球艙
       ctx.save();
       const baseGrad = ctx.createLinearGradient(CX - 160, 0, CX + 160, 0);
       baseGrad.addColorStop(0, '#78350f');
@@ -419,7 +564,6 @@
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(CX - 170, DRUM_BOTTOM + 24, 340, 22);
 
-      // 球艙玻璃腔體背景
       const drumGrad = ctx.createRadialGradient(CX - 70, CY - 90, 30, CX, CY, DR);
       drumGrad.addColorStop(0, 'rgba(56, 189, 248, 0.12)');
       drumGrad.addColorStop(0.75, 'rgba(15, 23, 42, 0.86)');
@@ -427,7 +571,6 @@
       ctx.fillStyle = drumGrad;
       ctx.beginPath(); ctx.arc(CX, CY, DR, 0, Math.PI * 2); ctx.fill();
 
-      // 旋轉金屬攪拌葉片（視覺裝飾，轉速隨氣流變化）
       bladeAngle += (0.015 + turb * 0.008);
       ctx.strokeStyle = 'rgba(245, 158, 11, 0.14)';
       ctx.lineWidth = 14;
@@ -441,7 +584,7 @@
       }
       ctx.restore();
 
-      // 3. 貫穿球艙中央的透明玻璃升球管＋頂部彎管滑道
+      // 3. 透明垂直升球管＋頂部彎管
       ctx.save();
       const pipeGrad = ctx.createLinearGradient(CX - PIPE_HALF_W, 0, CX + PIPE_HALF_W, 0);
       pipeGrad.addColorStop(0, 'rgba(125, 211, 252, 0.25)');
@@ -458,7 +601,6 @@
       ctx.lineTo(DROP_X, TT + 6);
       ctx.stroke();
 
-      // 雙層玻璃管壁線條
       ctx.strokeStyle = (rodState === 'waiting' || rodState === 'lifting') ? 'rgba(74, 222, 128, 0.75)' : 'rgba(186, 230, 253, 0.48)';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -473,13 +615,12 @@
       ctx.lineTo(DROP_X - PIPE_HALF_W, TT);
       ctx.stroke();
 
-      // 球艙頂部與底部的黃銅法蘭固定環
       ctx.fillStyle = '#d97706';
       ctx.fillRect(CX - PIPE_HALF_W - 6, CY - DR - 8, (PIPE_HALF_W + 6) * 2, 14);
       ctx.fillRect(CX - PIPE_HALF_W - 6, DRUM_BOTTOM - 4, (PIPE_HALF_W + 6) * 2, 14);
       ctx.restore();
 
-      // 4. 更新推桿位置與狀態
+      // 4. 推桿狀態機
       const WELL_BOTTOM_Y = DRUM_BOTTOM + 54;
       if (rodState === 'waiting') {
         if (rodTopY < WELL_BOTTOM_Y) rodTopY = Math.min(WELL_BOTTOM_Y, rodTopY + 5.5);
@@ -488,6 +629,8 @@
         activeLiftedBall.x = CX;
         activeLiftedBall.y = rodTopY - BR;
         if (activeLiftedBall.y <= TOP_ARC_Y) {
+          stopLiftServoSound();
+          playBallClack(0.9);
           activeLiftedBall.y = TOP_ARC_Y;
           slidingBalls.push({
             num: activeLiftedBall.num, x: CX, y: TOP_ARC_Y, r: BR,
@@ -504,7 +647,7 @@
           rodTopY = DRUM_BOTTOM;
           if (tot < targetCount && tot < 5) {
             rodState = 'waiting';
-            boost(12);
+            boost(12, false);
           } else {
             rodState = 'idle';
           }
@@ -512,7 +655,7 @@
         }
       }
 
-      // 5. 更新艙內大球物理碰撞
+      // 5. 艙內大球物理碰撞＋撞擊音效
       const wellOpen = (rodState === 'waiting' && rodTopY >= WELL_BOTTOM_Y - 5 && !activeLiftedBall);
 
       for (let i = balls.length - 1; i >= 0; i--) {
@@ -536,6 +679,8 @@
             slot: tot, c1: cap.c1, c2: cap.c2, c3: cap.c3
           };
           rodState = 'lifting';
+          playBallClack(0.8);
+          startLiftServoSound();
           updUI();
           continue;
         }
@@ -549,6 +694,7 @@
           const nx = dx / dist, ny = dy / dist;
           b.x = CX + nx * maxD; b.y = CY + ny * maxD;
           const dot = b.vx * nx + b.vy * ny;
+          if (Math.abs(dot) > 4.5 && turb > 2) playBallClack(Math.abs(dot) / 16);
           b.vx = (b.vx - 2 * dot * nx) * 0.85;
           b.vy = (b.vy - 2 * dot * ny) * 0.85;
           if (wellOpen && dy > 150 && Math.abs(dx) < 160) {
@@ -567,7 +713,7 @@
         }
       }
 
-      // 大球之間彈性碰撞
+      // 大球互撞＋清脆碰撞聲
       for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
         const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = BR * 2;
         if (dist > 0 && dist < minD) {
@@ -575,6 +721,7 @@
           a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
           const imp = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
           if (imp < 0) {
+            if (Math.abs(imp) > 4.0) playBallClack(Math.abs(imp) / 15);
             a.vx += imp * nx * 0.82; a.vy += imp * ny * 0.82;
             b.vx -= imp * nx * 0.82; b.vy -= imp * ny * 0.82;
           }
@@ -583,7 +730,7 @@
 
       balls.forEach(b => drawB(b.x, b.y, BR, b.num, b.c1, b.c2, b.c3, false));
 
-      // 6. 金色機械推桿＋弧形托碗
+      // 6. 金色機械推桿
       ctx.save();
       const rodGrad = ctx.createLinearGradient(CX - 14, 0, CX + 14, 0);
       rodGrad.addColorStop(0, '#92400e');
@@ -593,7 +740,6 @@
       ctx.fillStyle = rodGrad;
       ctx.fillRect(CX - 11, rodTopY + 8, 22, (DRUM_BOTTOM + 75) - rodTopY);
 
-      // 托碗造型
       ctx.fillStyle = '#f59e0b';
       ctx.beginPath();
       ctx.arc(CX, rodTopY - 2, PIPE_HALF_W - 2, 0.1 * Math.PI, 0.9 * Math.PI);
@@ -608,7 +754,7 @@
         drawB(activeLiftedBall.x, activeLiftedBall.y, BR + 2, activeLiftedBall.num, activeLiftedBall.c1, activeLiftedBall.c2, activeLiftedBall.c3, true);
       }
 
-      // 8. 頂部滑道橫移 -> 落入中獎艙
+      // 8. 頂部滑道橫移 -> 落入中獎艙（發出噹聲）
       for (let i = slidingBalls.length - 1; i >= 0; i--) {
         const p = slidingBalls[i];
         if (p.stage === 'right') {
@@ -619,6 +765,7 @@
           p.y += p.vy;
           p.r += (TBR - p.r) * 0.14;
           if (p.y >= TF) {
+            playTrayDropDing(p.slot);
             const tx = 132 + p.slot * 108;
             tray.push({
               num: p.num, x: p.x, y: TF,
@@ -648,7 +795,7 @@
         drawB(t.x, t.y, t.r, t.num, t.c1, t.c2, t.c3, false);
       });
 
-      // 10. 球艙外圈香檳金金屬環與玻璃弧形反光（最上層前景）
+      // 10. 前景玻璃光澤環
       ctx.save();
       ctx.strokeStyle = (rodState === 'waiting' || rodState === 'lifting') ? '#4ade80' : '#f59e0b';
       ctx.lineWidth = 7;
@@ -669,24 +816,27 @@
     function startDrum() { if (!aid) aid = requestAnimationFrame(tick); }
     function stopDrum() { if (aid) { cancelAnimationFrame(aid); aid = null; } }
 
-    document.getElementById('spinBtn').onclick = () => boost(24);
+    document.getElementById('spinBtn').onclick = () => { ensureAudio(); boost(24, true); };
     document.getElementById('drawOneBtn').onclick = () => {
+      ensureAudio();
       const tot = (activeLiftedBall ? 1 : 0) + slidingBalls.length + tray.length;
       if (tot >= 5) return alert('已抽滿 5 顆號碼！按「🔄 重置」可重新再抽。');
       if (rodState !== 'idle') return;
       targetCount = tot + 1;
       rodState = 'waiting';
+      playBallClack(0.5);
       updUI();
     };
     document.getElementById('drawAllBtn').onclick = () => {
+      ensureAudio();
       const tot = (activeLiftedBall ? 1 : 0) + slidingBalls.length + tray.length;
       if (tot >= 5) initDrum();
       targetCount = 5;
       if (rodState === 'idle') rodState = 'waiting';
-      boost(20);
+      boost(20, true);
       updUI();
     };
-    document.getElementById('resetBtn').onclick = () => { initDrum(); boost(18); };
+    document.getElementById('resetBtn').onclick = () => { ensureAudio(); initDrum(); boost(18, true); };
     document.getElementById('copyShakeBtn').onclick = () => {
       if (tray.length !== 5) return alert('請先讓 5 顆號碼球都進中獎艙再複製！');
       const f = tray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0'));
@@ -694,7 +844,8 @@
       alert(`已複製（由小到大）：${f.join(', ')}`);
     };
     document.getElementById('motionBtn').onclick = async () => {
-      if (shakeOk) return boost(24);
+      ensureAudio();
+      if (shakeOk) return boost(24, true);
       try {
         if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
           if (await DeviceMotionEvent.requestPermission() !== 'granted') return alert('未允許動作感應');
@@ -703,9 +854,9 @@
         window.addEventListener('devicemotion', e => {
           if (document.getElementById('p3').style.display === 'none') return;
           const a = e.accelerationIncludingGravity || e.acceleration;
-          if (a && Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0) > 26 && Date.now() - last > 220) { last = Date.now(); boost(22); }
+          if (a && Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0) > 26 && Date.now() - last > 240) { last = Date.now(); boost(22, true); }
         });
-        shakeOk = true; document.getElementById('motionBtn').textContent = '✅ 搖手機已啟用'; boost(20);
+        shakeOk = true; document.getElementById('motionBtn').textContent = '✅ 搖手機已啟用'; boost(20, true);
       } catch (e) { alert('不支援動作感應'); }
     };
   </script>
