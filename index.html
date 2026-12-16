@@ -48,38 +48,39 @@
   <div class="container">
     <header>
       <h1>✨ AI 幸運 539 助手</h1>
-      <p>生日推演 × 官方近10期 × 精工機械攪珠機</p>
+      <p>精工機械攪珠機 × 官方近10期 × 生日推演</p>
     </header>
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="t1">🔮 生日算號</button>
+      <button type="button" class="tab-btn active" id="t1">🎱 手搖開獎機</button>
       <button type="button" class="tab-btn" id="t2">📊 近10期選號</button>
-      <button type="button" class="tab-btn" id="t3">🎱 手搖開獎機</button>
+      <button type="button" class="tab-btn" id="t3">🔮 生日算號</button>
     </div>
 
+    <!-- 第 1 頁（首頁）：手搖開獎機 -->
     <div id="p1">
-      <div class="card">
-        <div class="row"><span class="label">今日運算基準日</span><span class="badge" id="todayText">載入中...</span></div>
-        <label class="label">請選擇西元生日：</label>
-        <input type="date" id="birthday" />
-        <details id="keyBox">
-          <summary style="font-size:13px;color:#38bdf8;cursor:pointer;">⚙️ 設定 Gemini API 金鑰（展開/收合）</summary>
-          <input type="password" id="apiKeyInput" placeholder="貼上 AIza 開頭的 Gemini API Key" />
-          <div id="keyStatus" style="font-size:12px;color:#4ade80;"></div>
-        </details>
-        <div style="height:12px;"></div>
-        <button type="button" class="primary" id="calcBtn">🔮 連線 Gemini AI 演算今日號碼</button>
-      </div>
-      <div class="card">
-        <div class="row" style="margin-bottom:0;"><span class="label">今日專屬 5 碼（01～39）</span><span class="label" id="luckScore"></span></div>
-        <div class="balls" id="ballsBox"><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div></div>
-        <div class="ai-note" id="aiReason">設定好金鑰並輸入生日後，點擊上方按鈕即可演算。</div>
-        <div class="sub-actions" id="actionRow" style="display:none;">
-          <button type="button" class="btn-sub" id="copyBdayBtn">📋 複製號碼</button>
-          <button type="button" class="btn-sub" id="rerollBtn">🔄 換一組靈感</button>
+      <div class="card" style="padding:14px;">
+        <div class="row">
+          <span class="label">精工攪珠機（<strong id="shakeCount" style="color:#fde047;">0</strong> / 5）</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn">🔊 音效開</button>
+            <button type="button" class="btn-del" style="color:#7dd3fc;border-color:#38bdf8;" id="motionBtn">📱 搖手機</button>
+          </div>
+        </div>
+        <canvas id="lotteryCanvas" width="740" height="890"></canvas>
+        <div class="status-bar" id="gateStatus">💡 搖手機或按「攪拌滾球」，按「推桿頂升抽 1 碼」從下面推球上來！</div>
+        <div class="sub-actions">
+          <button type="button" class="btn-sub" style="color:#7dd3fc;font-weight:700;" id="spinBtn">🌪️ 攪拌滾球</button>
+          <button type="button" class="primary" style="flex:1.5;" id="drawOneBtn">⬆️ 推桿頂升抽 1 碼</button>
+        </div>
+        <div class="sub-actions">
+          <button type="button" class="btn-sub" id="drawAllBtn">⚡ 連續頂升 5 球</button>
+          <button type="button" class="btn-sub" id="resetBtn">🔄 重置</button>
+          <button type="button" class="btn-sub" id="copyShakeBtn">📋 複製紀錄</button>
         </div>
       </div>
     </div>
 
+    <!-- 第 2 頁：近10期選號 -->
     <div id="p2" style="display:none;">
       <div class="card">
         <div class="row"><span class="label">近 10 期獎號池選 5 碼</span><span class="badge" id="selBadge">已選 0 / 5</span></div>
@@ -100,25 +101,27 @@
       </div>
     </div>
 
+    <!-- 第 3 頁（最後）：生日算號 -->
     <div id="p3" style="display:none;">
-      <div class="card" style="padding:14px;">
-        <div class="row">
-          <span class="label">精工攪珠機（<strong id="shakeCount" style="color:#fde047;">0</strong> / 5）</span>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn">🔊 音效開</button>
-            <button type="button" class="btn-del" style="color:#7dd3fc;border-color:#38bdf8;" id="motionBtn">📱 搖手機</button>
-          </div>
-        </div>
-        <canvas id="lotteryCanvas" width="740" height="890"></canvas>
-        <div class="status-bar" id="gateStatus">💡 搖手機或按「攪拌滾球」，按「推桿頂升抽 1 碼」從下面推球上來！</div>
-        <div class="sub-actions">
-          <button type="button" class="btn-sub" style="color:#7dd3fc;font-weight:700;" id="spinBtn">🌪️ 攪拌滾球</button>
-          <button type="button" class="primary" style="flex:1.5;" id="drawOneBtn">⬆️ 推桿頂升抽 1 碼</button>
-        </div>
-        <div class="sub-actions">
-          <button type="button" class="btn-sub" id="drawAllBtn">⚡ 連續頂升 5 球</button>
-          <button type="button" class="btn-sub" id="resetBtn">🔄 重置</button>
-          <button type="button" class="btn-sub" id="copyShakeBtn">📋 複製紀錄</button>
+      <div class="card">
+        <div class="row"><span class="label">今日運算基準日</span><span class="badge" id="todayText">載入中...</span></div>
+        <label class="label">請選擇西元生日：</label>
+        <input type="date" id="birthday" />
+        <details id="keyBox">
+          <summary style="font-size:13px;color:#38bdf8;cursor:pointer;">⚙️ 設定 Gemini API 金鑰（展開/收合）</summary>
+          <input type="password" id="apiKeyInput" placeholder="貼上 AIza 開頭的 Gemini API Key" />
+          <div id="keyStatus" style="font-size:12px;color:#4ade80;"></div>
+        </details>
+        <div style="height:12px;"></div>
+        <button type="button" class="primary" id="calcBtn">🔮 連線 Gemini AI 演算今日號碼</button>
+      </div>
+      <div class="card">
+        <div class="row" style="margin-bottom:0;"><span class="label">今日專屬 5 碼（01～39）</span><span class="label" id="luckScore"></span></div>
+        <div class="balls" id="ballsBox"><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div></div>
+        <div class="ai-note" id="aiReason">設定好金鑰並輸入生日後，點擊上方按鈕即可演算。</div>
+        <div class="sub-actions" id="actionRow" style="display:none;">
+          <button type="button" class="btn-sub" id="copyBdayBtn">📋 複製號碼</button>
+          <button type="button" class="btn-sub" id="rerollBtn">🔄 換一組靈感</button>
         </div>
       </div>
     </div>
@@ -148,12 +151,11 @@
       return audioCtx;
     }
 
-    // 1. 彩球互撞 / 撞壁清脆壓克力聲
     function playBallClack(intensity = 0.5) {
       const ctxA = ensureAudio();
       if (!ctxA) return;
       const now = performance.now();
-      if (now - lastClickTime < 45) return; // 節流避免同時多球碰撞破音
+      if (now - lastClickTime < 45) return;
       lastClickTime = now;
 
       const t = ctxA.currentTime;
@@ -172,7 +174,6 @@
       osc.start(t); osc.stop(t + 0.05);
     }
 
-    // 2. 氣流攪拌渦輪風聲
     function playAirWhoosh() {
       const ctxA = ensureAudio();
       if (!ctxA) return;
@@ -201,7 +202,6 @@
       noise.start(t);
     }
 
-    // 3. 推桿頂升機械馬達伺服音（持續至推到頂端）
     function startLiftServoSound() {
       const ctxA = ensureAudio();
       if (!ctxA || liftOsc) return;
@@ -235,12 +235,11 @@
       liftOsc = null; liftGain = null;
     }
 
-    // 4. 彩球掉進中獎艙清脆「噹！」提示音 & 第 5 顆大獎和弦
     function playTrayDropDing(slotIndex) {
       const ctxA = ensureAudio();
       if (!ctxA) return;
       const t = ctxA.currentTime;
-      const notes = [523.25, 587.33, 659.25, 783.99, 1046.50]; // C5 D5 E5 G5 C6
+      const notes = [523.25, 587.33, 659.25, 783.99, 1046.50];
       const freq = notes[slotIndex] || 659.25;
 
       const osc = ctxA.createOscillator();
@@ -254,7 +253,6 @@
       osc.connect(gain); gain.connect(ctxA.destination);
       osc.start(t); osc.stop(t + 0.45);
 
-      // 第 5 顆球落定時追加勝利和弦
       if (slotIndex === 4) {
         [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
           const o = ctxA.createOscillator();
@@ -286,13 +284,14 @@
     if (!keyEl.value) document.getElementById('keyBox').open = true;
     keyEl.onchange = () => { localStorage.setItem('gemini_api_key_539', keyEl.value.trim()); keyStat.textContent = keyEl.value.trim() ? '✅ 金鑰已儲存' : '⚠️ 已清除'; };
 
+    // 分頁切換：1=手搖開獎機(首頁), 2=近10期選號, 3=生日算號
     function setTab(n) {
       [1,2,3].forEach(i => {
         document.getElementById('p' + i).style.display = i === n ? 'block' : 'none';
         document.getElementById('t' + i).classList.toggle('active', i === n);
       });
+      if (n === 1) { startDrum(); boost(18, false); } else { stopDrum(); stopLiftServoSound(); }
       if (n === 2 && !draws.length) loadDraws();
-      if (n === 3) { startDrum(); boost(18, false); } else { stopDrum(); stopLiftServoSound(); }
     }
     document.getElementById('t1').onclick = () => setTab(1);
     document.getElementById('t2').onclick = () => setTab(2);
@@ -319,7 +318,7 @@
 
     async function askAI(prompt) {
       const key = keyEl.value.trim();
-      if (!key) { setTab(1); document.getElementById('keyBox').open = true; throw new Error('請先貼上 Gemini API 金鑰'); }
+      if (!key) { setTab(3); document.getElementById('keyBox').open = true; throw new Error('請先貼上 Gemini API 金鑰'); }
       for (const m of ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview']) {
         try {
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, {
@@ -333,6 +332,7 @@
       throw new Error('AI 伺服器忙碌中，請稍後再試');
     }
 
+    // ===== 生日算號邏輯（位於第 3 頁） =====
     let curNums = [], tries = 0;
     async function runBday(reroll) {
       if (!bdayEl.value) return alert('請先選擇生日！');
@@ -358,6 +358,7 @@
     document.getElementById('rerollBtn').onclick = () => runBday(true);
     document.getElementById('copyBdayBtn').onclick = () => { navigator.clipboard.writeText(`生日 AI 539：${curNums.join(', ')}`); alert('已複製！'); };
 
+    // ===== 近 10 期選號邏輯（位於第 2 頁） =====
     let draws = [], selPool = [];
     async function loadDraws() {
       const meta = document.getElementById('metaText');
@@ -417,7 +418,7 @@
       finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
     };
 
-    // ===== 分頁 3：精工大球版六合彩推桿攪珠機（含完整物理同步音效） =====
+    // ===== 精工大球版六合彩推桿攪珠機（預設首頁） =====
     const cvs = document.getElementById('lotteryCanvas'), ctx = cvs.getContext('2d');
     const CX = 305, CY = 375, DR = 250, BR = 25;
     const PIPE_HALF_W = 30;
@@ -522,7 +523,6 @@
       ctx.clearRect(0, 0, 740, 890);
       const tot = (activeLiftedBall ? 1 : 0) + slidingBalls.length + tray.length;
 
-      // 1. 中獎號碼艙
       ctx.save();
       const trayBg = ctx.createLinearGradient(0, TT, 0, TB);
       trayBg.addColorStop(0, '#1e293b');
@@ -551,7 +551,6 @@
       ctx.fillText('🏆 中獎號碼展示艙', 375, TB + 28);
       ctx.restore();
 
-      // 2. 底座與透明球艙
       ctx.save();
       const baseGrad = ctx.createLinearGradient(CX - 160, 0, CX + 160, 0);
       baseGrad.addColorStop(0, '#78350f');
@@ -584,7 +583,6 @@
       }
       ctx.restore();
 
-      // 3. 透明垂直升球管＋頂部彎管
       ctx.save();
       const pipeGrad = ctx.createLinearGradient(CX - PIPE_HALF_W, 0, CX + PIPE_HALF_W, 0);
       pipeGrad.addColorStop(0, 'rgba(125, 211, 252, 0.25)');
@@ -620,7 +618,6 @@
       ctx.fillRect(CX - PIPE_HALF_W - 6, DRUM_BOTTOM - 4, (PIPE_HALF_W + 6) * 2, 14);
       ctx.restore();
 
-      // 4. 推桿狀態機
       const WELL_BOTTOM_Y = DRUM_BOTTOM + 54;
       if (rodState === 'waiting') {
         if (rodTopY < WELL_BOTTOM_Y) rodTopY = Math.min(WELL_BOTTOM_Y, rodTopY + 5.5);
@@ -655,7 +652,6 @@
         }
       }
 
-      // 5. 艙內大球物理碰撞＋撞擊音效
       const wellOpen = (rodState === 'waiting' && rodTopY >= WELL_BOTTOM_Y - 5 && !activeLiftedBall);
 
       for (let i = balls.length - 1; i >= 0; i--) {
@@ -713,7 +709,6 @@
         }
       }
 
-      // 大球互撞＋清脆碰撞聲
       for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
         const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = BR * 2;
         if (dist > 0 && dist < minD) {
@@ -730,7 +725,6 @@
 
       balls.forEach(b => drawB(b.x, b.y, BR, b.num, b.c1, b.c2, b.c3, false));
 
-      // 6. 金色機械推桿
       ctx.save();
       const rodGrad = ctx.createLinearGradient(CX - 14, 0, CX + 14, 0);
       rodGrad.addColorStop(0, '#92400e');
@@ -749,12 +743,10 @@
       ctx.fill();
       ctx.restore();
 
-      // 7. 頂升中的彩球
       if (activeLiftedBall) {
         drawB(activeLiftedBall.x, activeLiftedBall.y, BR + 2, activeLiftedBall.num, activeLiftedBall.c1, activeLiftedBall.c2, activeLiftedBall.c3, true);
       }
 
-      // 8. 頂部滑道橫移 -> 落入中獎艙（發出噹聲）
       for (let i = slidingBalls.length - 1; i >= 0; i--) {
         const p = slidingBalls[i];
         if (p.stage === 'right') {
@@ -784,7 +776,6 @@
         drawB(p.x, p.y, p.r, p.num, p.c1, p.c2, p.c3, true);
       }
 
-      // 9. 中獎艙大球排隊
       tray.forEach(t => {
         if (t.y < TF || t.vy !== 0) {
           t.vy += 0.95; t.y += t.vy;
@@ -795,7 +786,6 @@
         drawB(t.x, t.y, t.r, t.num, t.c1, t.c2, t.c3, false);
       });
 
-      // 10. 前景玻璃光澤環
       ctx.save();
       ctx.strokeStyle = (rodState === 'waiting' || rodState === 'lifting') ? '#4ade80' : '#f59e0b';
       ctx.lineWidth = 7;
@@ -852,13 +842,16 @@
         }
         let last = 0;
         window.addEventListener('devicemotion', e => {
-          if (document.getElementById('p3').style.display === 'none') return;
+          if (document.getElementById('p1').style.display === 'none') return;
           const a = e.accelerationIncludingGravity || e.acceleration;
           if (a && Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0) > 26 && Date.now() - last > 240) { last = Date.now(); boost(22, true); }
         });
         shakeOk = true; document.getElementById('motionBtn').textContent = '✅ 搖手機已啟用'; boost(20, true);
       } catch (e) { alert('不支援動作感應'); }
     };
+
+    // 預設啟動首頁手搖開獎機動畫
+    setTab(1);
   </script>
 </body>
 </html>
