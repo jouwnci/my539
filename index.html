@@ -8,321 +8,51 @@
   <meta name="apple-mobile-web-app-title" content="幸運539" />
   <title>AI 生日幸運 539</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --accent: #f59e0b;
-      --accent2: #38bdf8;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      padding: env(safe-area-inset-top, 20px) 16px 40px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(160deg, #090d16 0%, #162038 100%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    .container { max-width: 440px; margin: 0 auto; }
-    header { text-align: center; padding: 12px 0 14px; }
-    header h1 {
-      margin: 0; font-size: 24px; letter-spacing: 1px;
-      background: linear-gradient(90deg, #fde047, #f59e0b);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    header p { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
-
-    .tabs {
-      display: flex;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 14px;
-      padding: 4px;
-      margin-bottom: 16px;
-      gap: 4px;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 10px 4px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #0f172a;
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
-    }
-
-    .card {
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 16px;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-    }
-    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .label { font-size: 14px; color: var(--muted); }
-    .today-badge {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent2);
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-    input[type="date"], input[type="password"], input[type="text"] {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: #0f172a;
-      color: #fff;
-      font-size: 15px;
-      margin-top: 8px;
-      margin-bottom: 12px;
-      outline: none;
-    }
-    button.primary {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #0f172a;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
-      transition: transform 0.12s;
-    }
-    button.primary:active { transform: scale(0.98); }
-    button.primary:disabled { opacity: 0.6; }
-
-    .balls {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 16px 0 14px;
-    }
-    .ball {
-      width: 52px; height: 52px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 65%, #b45309);
-      color: #0f172a;
-      font-size: 21px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.7);
-      animation: pop 0.35s ease backwards;
-    }
-    .ball.empty {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--muted);
-      box-shadow: none;
-      border: 1px dashed rgba(255, 255, 255, 0.2);
-    }
-    @keyframes pop {
-      0% { transform: scale(0.4) translateY(-20px); opacity: 0; }
-      70% { transform: scale(1.1); }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
-    }
-    .ai-tag {
-      display: inline-block;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(245, 158, 11, 0.2);
-      color: #fde047;
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-    .ai-note {
-      background: rgba(15, 23, 42, 0.75);
-      border-left: 3px solid var(--accent);
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      line-height: 1.65;
-      color: #e2e8f0;
-    }
-    .sub-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-    .btn-sub {
-      flex: 1; min-width: 100px; padding: 10px 8px; border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text); font-size: 13px; cursor: pointer;
-    }
-    .btn-sub:active { background: rgba(255, 255, 255, 0.12); }
-    .key-box summary {
-      font-size: 13px; color: var(--accent2); cursor: pointer; list-style: none;
-    }
-    .key-status { font-size: 12px; color: #4ade80; margin-top: 4px; }
-
-    .pool-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-    .pool-ball {
-      position: relative;
-      padding: 10px 0;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(15, 23, 42, 0.8);
-      color: #e2e8f0;
-      font-size: 16px;
-      font-weight: 700;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .pool-ball.selected {
-      background: linear-gradient(135deg, #fde047, #f59e0b);
-      color: #0f172a;
-      border-color: #fde047;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
-    }
-    .pool-count {
-      display: block;
-      font-size: 10px;
-      font-weight: 600;
-      opacity: 0.75;
-      margin-top: 2px;
-    }
-    .draw-list {
-      max-height: 250px;
-      overflow-y: auto;
-      margin-top: 8px;
-    }
-    .draw-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 12px;
-    }
-    .draw-row:last-child { border-bottom: none; }
-    .draw-date { color: var(--muted); }
-    .draw-nums { display: flex; gap: 5px; }
-    .draw-chip {
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      padding: 3px 7px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 12px;
-    }
-    .sync-meta {
-      font-size: 11.5px;
-      color: #4ade80;
-      margin-bottom: 8px;
-    }
-
-    .machine-stage {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 4px 0 10px;
-    }
-    #lotteryCanvas {
-      width: 100%;
-      max-width: 340px;
-      height: auto;
-      aspect-ratio: 340 / 410;
-      display: block;
-      border-radius: 18px;
-      background: radial-gradient(circle at 50% 34%, rgba(30, 41, 59, 0.65), rgba(9, 13, 22, 0.95));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .gate-status-bar {
-      width: 100%;
-      text-align: center;
-      font-size: 12.5px;
-      color: #7dd3fc;
-      margin-top: 6px;
-      min-height: 18px;
-    }
-    .motion-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.12);
-      color: #7dd3fc;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .motion-pill.active {
-      border-color: rgba(74, 222, 128, 0.45);
-      background: rgba(74, 222, 128, 0.15);
-      color: #4ade80;
-    }
-
-    .history-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .history-title { font-size: 14px; color: var(--muted); margin: 0; }
-    .btn-clear-all {
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 12.5px;
-    }
-    .history-item:last-child { border-bottom: none; }
-    .history-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .mini-balls { font-weight: 700; color: #fde047; letter-spacing: 0.5px; }
-    .btn-del-one {
-      background: rgba(255, 255, 255, 0.07);
-      border: none;
-      color: #94a3b8;
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    footer { text-align: center; font-size: 11px; color: #64748b; margin-top: 20px; line-height: 1.5; }
+    :root { --bg:#0f172a; --card:#1e293b; --accent:#f59e0b; --accent2:#38bdf8; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; padding:env(safe-area-inset-top,20px) 16px 40px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:linear-gradient(160deg,#090d16 0%,#162038 100%); color:var(--text); min-height:100vh; }
+    .container { max-width:440px; margin:0 auto; }
+    header { text-align:center; padding:12px 0 14px; }
+    header h1 { margin:0; font-size:24px; letter-spacing:1px; background:linear-gradient(90deg,#fde047,#f59e0b); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    header p { margin:5px 0 0; font-size:13px; color:var(--muted); }
+    .tabs { display:flex; background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:4px; margin-bottom:16px; gap:4px; }
+    .tab-btn { flex:1; padding:10px 4px; border:none; border-radius:10px; background:transparent; color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; }
+    .tab-btn.active { background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; }
+    .card { background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:18px; margin-bottom:16px; box-shadow:0 10px 25px rgba(0,0,0,0.35); }
+    .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .label { font-size:14px; color:var(--muted); }
+    .today-badge { background:rgba(56,189,248,0.15); color:var(--accent2); padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:600; }
+    input[type="date"], input[type="password"], input[type="text"] { width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.15); background:#0f172a; color:#fff; font-size:15px; margin-top:8px; margin-bottom:12px; outline:none; }
+    button.primary { width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; font-size:16px; font-weight:700; cursor:pointer; }
+    button.primary:disabled { opacity:0.6; }
+    .balls { display:flex; justify-content:space-between; gap:8px; margin:16px 0 14px; }
+    .ball { width:52px; height:52px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#fef08a,#f59e0b 65%,#b45309); color:#0f172a; font-size:21px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 14px rgba(0,0,0,0.4); }
+    .ball.empty { background:rgba(255,255,255,0.06); color:var(--muted); box-shadow:none; border:1px dashed rgba(255,255,255,0.2); }
+    .ai-tag { display:inline-block; font-size:11px; padding:3px 8px; border-radius:6px; background:rgba(245,158,11,0.2); color:#fde047; margin-bottom:8px; font-weight:600; }
+    .ai-note { background:rgba(15,23,42,0.75); border-left:3px solid var(--accent); padding:12px 14px; border-radius:10px; font-size:13.5px; line-height:1.65; color:#e2e8f0; }
+    .sub-actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+    .btn-sub { flex:1; min-width:95px; padding:10px 8px; border-radius:10px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.05); color:var(--text); font-size:13px; cursor:pointer; }
+    .key-box summary { font-size:13px; color:var(--accent2); cursor:pointer; list-style:none; }
+    .key-status { font-size:12px; color:#4ade80; margin-top:4px; }
+    .pool-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:12px 0; }
+    .pool-ball { padding:10px 0; border-radius:12px; border:1px solid rgba(255,255,255,0.14); background:rgba(15,23,42,0.8); color:#e2e8f0; font-size:16px; font-weight:700; text-align:center; cursor:pointer; }
+    .pool-ball.selected { background:linear-gradient(135deg,#fde047,#f59e0b); color:#0f172a; border-color:#fde047; }
+    .pool-count { display:block; font-size:10px; opacity:0.75; margin-top:2px; }
+    .draw-list { max-height:240px; overflow-y:auto; margin-top:8px; }
+    .draw-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12px; }
+    .draw-nums { display:flex; gap:5px; }
+    .draw-chip { background:rgba(56,189,248,0.14); color:#7dd3fc; padding:3px 7px; border-radius:6px; font-weight:700; }
+    .sync-meta { font-size:11.5px; color:#4ade80; margin-bottom:8px; }
+    #lotteryCanvas { width:100%; max-width:340px; height:auto; display:block; margin:0 auto; border-radius:18px; background:radial-gradient(circle at 50% 34%,rgba(30,41,59,0.65),rgba(9,13,22,0.95)); border:1px solid rgba(255,255,255,0.08); }
+    .gate-status-bar { text-align:center; font-size:12.5px; color:#7dd3fc; margin-top:8px; min-height:20px; }
+    .motion-pill { padding:6px 12px; border-radius:999px; border:1px solid rgba(56,189,248,0.35); background:rgba(56,189,248,0.12); color:#7dd3fc; font-size:12px; cursor:pointer; }
+    .motion-pill.active { border-color:rgba(74,222,128,0.45); background:rgba(74,222,128,0.15); color:#4ade80; }
+    .history-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+    .btn-clear-all { background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; font-size:12px; padding:4px 10px; border-radius:8px; cursor:pointer; }
+    .history-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12.5px; }
+    .mini-balls { font-weight:700; color:#fde047; }
+    .btn-del-one { background:rgba(255,255,255,0.07); border:none; color:#94a3b8; width:24px; height:24px; border-radius:6px; cursor:pointer; }
+    footer { text-align:center; font-size:11px; color:#64748b; margin-top:20px; }
   </style>
 </head>
 <body>
@@ -333,9 +63,9 @@
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">🔮 生日算號</button>
-      <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">📊 近10期選號</button>
-      <button class="tab-btn" id="tabBtn3" onclick="switchTab(3)">🎱 手搖開獎機</button>
+      <button type="button" class="tab-btn active" id="tabBtn1">🔮 生日算號</button>
+      <button type="button" class="tab-btn" id="tabBtn2">📊 近10期選號</button>
+      <button type="button" class="tab-btn" id="tabBtn3">🎱 手搖開獎機</button>
     </div>
 
     <div id="page1">
@@ -346,35 +76,26 @@
         </div>
         <label class="label" for="birthday">請選擇或輸入你的西元生日：</label>
         <input type="date" id="birthday" />
-
         <details class="key-box" id="keyDetails">
           <summary>⚙️ 設定 Gemini API 金鑰（點此展開 / 收合）</summary>
-          <input type="password" id="apiKeyInput" placeholder="貼上 AIza 開頭的 Gemini API Key" onchange="saveApiKey()" />
+          <input type="password" id="apiKeyInput" placeholder="貼上 AIza 開頭的 Gemini API Key" />
           <div class="key-status" id="keyStatus"></div>
         </details>
-
-        <div style="height: 12px;"></div>
-        <button class="primary" id="calcBtn" onclick="calculateLucky()">🔮 連線 Gemini AI 演算今日號碼</button>
+        <div style="height:12px;"></div>
+        <button type="button" class="primary" id="calcBtn">🔮 連線 Gemini AI 演算今日號碼</button>
       </div>
-
       <div class="card">
         <div class="row" style="margin-bottom:0;">
           <span class="label">今日專屬 5 碼（01～39）</span>
           <span class="label" id="luckScore"></span>
         </div>
         <div class="balls" id="ballsBox">
-          <div class="ball empty">?</div>
-          <div class="ball empty">?</div>
-          <div class="ball empty">?</div>
-          <div class="ball empty">?</div>
-          <div class="ball empty">?</div>
+          <div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div>
         </div>
-        <div class="ai-note" id="aiReason">
-          設定好 Gemini API 金鑰並輸入生日後，AI 將即時結合你的星座特質、生命靈數與今日流日磁場，為你挑選 5 顆號碼並撰寫專屬分析。
-        </div>
+        <div class="ai-note" id="aiReason">設定好 Gemini API 金鑰並輸入生日後，AI 將即時結合你的星座特質、生命靈數與今日流日磁場，為你挑選 5 顆號碼並撰寫專屬分析。</div>
         <div class="sub-actions" id="actionRow" style="display:none;">
-          <button class="btn-sub" onclick="copyNumbers(currentNums, '生日 AI')">📋 複製號碼</button>
-          <button class="btn-sub" onclick="calculateLucky(true)">🔄 請 AI 重新換一組靈感</button>
+          <button type="button" class="btn-sub" id="copyBdayBtn">📋 複製號碼</button>
+          <button type="button" class="btn-sub" id="rerollBtn">🔄 請 AI 重新換一組靈感</button>
         </div>
       </div>
     </div>
@@ -385,43 +106,31 @@
           <span class="label">從近 10 期開出獎號中挑選 5 碼</span>
           <span class="today-badge" id="selectedCountBadge">已選 0 / 5 碼</span>
         </div>
-
         <div class="balls" id="recentPickedBox">
-          <div class="ball empty">?</div>
-          <div class="ball empty">?</div>
-          <div class="ball empty">?</div>
-          <div class="ball empty">?</div>
-          <div class="ball empty">?</div>
+          <div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div>
         </div>
-
-        <div class="ai-note" id="recentAiNote">
-          下方為台灣彩券官方近 10 期開出過的真實號碼池（數字下方為出現次數）。你可以直接點擊號碼球湊滿 5 碼，或讓 AI 從中精選！
-        </div>
-
+        <div class="ai-note" id="recentAiNote">下方為近 10 期開出過的真實號碼池（數字下方為出現次數）。點擊號碼球湊滿 5 碼，或讓 AI 從中精選！</div>
         <div class="pool-grid" id="poolGrid"></div>
-
         <div class="sub-actions">
-          <button class="primary" id="recentAiBtn" onclick="pickFromRecentWithAI()">🧠 AI 從近10期精選 5 碼</button>
+          <button type="button" class="primary" id="recentAiBtn">🧠 AI 從近10期精選 5 碼</button>
         </div>
         <div class="sub-actions">
-          <button class="btn-sub" onclick="randomPickFromPool()">🎲 隨機挑 5 碼</button>
-          <button class="btn-sub" onclick="clearPoolSelection()">🧹 清除重選</button>
-          <button class="btn-sub" onclick="saveAndCopyPool()">📋 複製並紀錄</button>
+          <button type="button" class="btn-sub" id="randPoolBtn">🎲 隨機挑 5 碼</button>
+          <button type="button" class="btn-sub" id="clearPoolBtn">🧹 清除重選</button>
+          <button type="button" class="btn-sub" id="copyPoolBtn">📋 複製並紀錄</button>
         </div>
       </div>
-
       <div class="card">
         <div class="row" style="margin-bottom:6px;">
-          <span class="label">台彩官方近 10 期開獎明細</span>
-          <button class="btn-clear-all" style="background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.35);color:#7dd3fc;" onclick="loadOfficialDraws(true)">🔄 重新讀取</button>
+          <span class="label">近 10 期開獎明細</span>
+          <button type="button" class="btn-clear-all" style="background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.35);color:#7dd3fc;" id="reloadDrawsBtn">🔄 重新讀取</button>
         </div>
-        <div class="sync-meta" id="officialMetaText">⏳ 正在載入台彩官方資料...</div>
+        <div class="sync-meta" id="officialMetaText">⏳ 正在載入資料...</div>
         <div class="draw-list" id="drawList"></div>
-
         <details style="margin-top:12px;">
-          <summary style="font-size:12.5px;color:#94a3b8;cursor:pointer;">✏️ 若剛開獎尚未排程同步，可手動補登最新一期</summary>
+          <summary style="font-size:12.5px;color:#94a3b8;cursor:pointer;">✏️ 手動補登最新一期開獎號碼</summary>
           <input type="text" id="manualDrawInput" placeholder="輸入5個號碼，例如：04 11 19 27 35" />
-          <button class="btn-sub" style="width:100%;" onclick="addManualDraw()">➕ 加入為最新一期</button>
+          <button type="button" class="btn-sub" style="width:100%;" id="addManualBtn">➕ 加入為最新一期</button>
         </details>
       </div>
     </div>
@@ -429,10 +138,331 @@
     <div id="page3" style="display:none;">
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
-          <span class="label">純物理碰撞落球（<strong id="shakeCountText" style="color:#fde047;">0</strong> / 5 碼）</span>
-          <button class="motion-pill" id="motionBtn" onclick="enableShakeSensor()">📱 啟用搖手機感應</button>
+          <span class="label">純物理落球（<strong id="shakeCountText" style="color:#fde047;">0</strong> / 5 碼）</span>
+          <button type="button" class="motion-pill" id="motionBtn">📱 啟用搖手機感應</button>
         </div>
+        <canvas id="lotteryCanvas" width="680" height="820"></canvas>
+        <div class="gate-status-bar" id="gateStatusText">💡 搖動手機或按「攪拌吹球」，按「開閘門物理落球」讓彩球自然滾進洞口！</div>
+        <div class="sub-actions">
+          <button type="button" class="btn-sub" style="background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.4);color:#7dd3fc;font-weight:700;" id="spinBtn">🌪️ 攪拌吹球</button>
+          <button type="button" class="primary" style="flex:1.45;" id="drawOneBtn">🚪 開閘門物理落球</button>
+        </div>
+        <div class="sub-actions">
+          <button type="button" class="btn-sub" id="drawAllBtn">⚡ 連續物理落 5 球</button>
+          <button type="button" class="btn-sub" id="resetDrumBtn">🔄 重置球艙</button>
+          <button type="button" class="btn-sub" id="copyShakeBtn">📋 複製並紀錄</button>
+        </div>
+      </div>
+    </div>
 
-        <div class="machine-stage">
-          <canvas id="lotteryCanvas" width="680" height="820"></canvas>
-          <div class="gate-status
+    <div class="card" id="historyCard" style="display:none;">
+      <div class="history-header">
+        <span class="label">最近運算紀錄</span>
+        <button type="button" class="btn-clear-all" id="clearAllHistBtn">🗑️ 清空全部</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+
+    <footer>本工具僅供個人娛樂與選號靈感參考，不涉及任何投注功能。</footer>
+  </div>
+
+  <script>
+    window.onerror = function(msg, url, line) {
+      alert('程式執行提示（第' + line + '行）：' + msg);
+    };
+
+    (function() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+      document.getElementById('todayText').textContent = `${yyyy}/${mm}/${dd}`;
+
+      const bdayInput = document.getElementById('birthday');
+      const apiKeyInput = document.getElementById('apiKeyInput');
+      const keyStatus = document.getElementById('keyStatus');
+
+      const savedBday = localStorage.getItem('user_bday_539');
+      if (savedBday) bdayInput.value = savedBday;
+
+      const savedKey = localStorage.getItem('gemini_api_key_539');
+      if (savedKey) {
+        apiKeyInput.value = savedKey;
+        keyStatus.textContent = '✅ 已儲存金鑰（僅存於本機手機）';
+      } else {
+        document.getElementById('keyDetails').open = true;
+        keyStatus.textContent = '⚠️ 尚未輸入金鑰，請貼上後即可啟用真實 AI';
+        keyStatus.style.color = '#fbbf24';
+      }
+
+      apiKeyInput.addEventListener('change', () => {
+        const val = apiKeyInput.value.trim();
+        localStorage.setItem('gemini_api_key_539', val);
+        keyStatus.textContent = val ? '✅ 金鑰已自動儲存！' : '⚠️ 金鑰已清除';
+        keyStatus.style.color = val ? '#4ade80' : '#fbbf24';
+      });
+
+      function switchTab(tabNum) {
+        document.getElementById('page1').style.display = tabNum === 1 ? 'block' : 'none';
+        document.getElementById('page2').style.display = tabNum === 2 ? 'block' : 'none';
+        document.getElementById('page3').style.display = tabNum === 3 ? 'block' : 'none';
+        document.getElementById('tabBtn1').classList.toggle('active', tabNum === 1);
+        document.getElementById('tabBtn2').classList.toggle('active', tabNum === 2);
+        document.getElementById('tabBtn3').classList.toggle('active', tabNum === 3);
+        if (tabNum === 2 && recentDraws.length === 0) loadOfficialDraws();
+        if (tabNum === 3) { startDrumAnimation(); boostDrumSpin(18); }
+        else { stopDrumAnimation(); }
+      }
+
+      document.getElementById('tabBtn1').onclick = () => switchTab(1);
+      document.getElementById('tabBtn2').onclick = () => switchTab(2);
+      document.getElementById('tabBtn3').onclick = () => switchTab(3);
+
+      // ===== 歷史紀錄 =====
+      function saveHistory(tag, numsText) {
+        const list = JSON.parse(localStorage.getItem('hist_539') || '[]');
+        list.unshift({ date: `${mm}/${dd}`, bday: tag, nums: numsText });
+        localStorage.setItem('hist_539', JSON.stringify(list.slice(0, 8)));
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const list = JSON.parse(localStorage.getItem('hist_539') || '[]');
+        const card = document.getElementById('historyCard');
+        if (!list.length) { card.style.display = 'none'; return; }
+        card.style.display = 'block';
+        const container = document.getElementById('historyList');
+        container.innerHTML = list.map((item, idx) => `
+          <div class="history-item">
+            <span>${item.date}（${item.bday}）</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="mini-balls">${item.nums}</span>
+              <button type="button" class="btn-del-one" data-idx="${idx}">✕</button>
+            </div>
+          </div>
+        `).join('');
+        container.querySelectorAll('.btn-del-one').forEach(btn => {
+          btn.onclick = () => {
+            const arr = JSON.parse(localStorage.getItem('hist_539') || '[]');
+            arr.splice(Number(btn.dataset.idx), 1);
+            localStorage.setItem('hist_539', JSON.stringify(arr));
+            renderHistory();
+          };
+        });
+      }
+
+      document.getElementById('clearAllHistBtn').onclick = () => {
+        if (confirm('確定要清空所有最近運算紀錄嗎？')) {
+          localStorage.removeItem('hist_539');
+          renderHistory();
+        }
+      };
+      renderHistory();
+
+      // ===== Gemini 多模型備援 =====
+      async function callGemini(apiKey, prompt) {
+        const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
+        let lastErr = '模型忙碌中，請稍後再試';
+        for (const m of models) {
+          try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: 'application/json', temperature: 0.9 }
+              })
+            });
+            const data = await res.json();
+            if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+              return { text: data.candidates[0].content.parts[0].text, model: m };
+            }
+            lastErr = data.error?.message || lastErr;
+          } catch (e) { lastErr = e.message; }
+        }
+        throw new Error(lastErr);
+      }
+
+      // ===== 分頁 1：生日 AI =====
+      let currentNums = [];
+      let attemptCount = 0;
+
+      async function calculateLucky(isReroll) {
+        const bday = bdayInput.value;
+        const apiKey = apiKeyInput.value.trim();
+        if (!bday) return alert('請先選擇出生年月日！');
+        if (!apiKey) { document.getElementById('keyDetails').open = true; return alert('請先貼上 Gemini API 金鑰！'); }
+        localStorage.setItem('user_bday_539', bday);
+        localStorage.setItem('gemini_api_key_539', apiKey);
+        attemptCount = isReroll ? attemptCount + 1 : 1;
+
+        const btn = document.getElementById('calcBtn');
+        btn.disabled = true;
+        btn.textContent = '🧠 Gemini AI 正在推演星座與流日...';
+
+        const prompt = `你是台灣今彩539趣味選號顧問。生日：${bday}，今日：${todayStr}，第${attemptCount}次請求。請從1到39挑5個不重複整數，並寫80字內繁體中文解析。嚴格回傳JSON：{"numbers":[3,12,19,28,35],"score":92,"analysis":"解析..."}`;
+        try {
+          const { text, model } = await callGemini(apiKey, prompt);
+          const result = JSON.parse(text);
+          let nums = [...new Set((result.numbers || []).map(Number).filter(n => n >= 1 && n <= 39))];
+          while (nums.length < 5) {
+            const r = Math.floor(Math.random() * 39) + 1;
+            if (!nums.includes(r)) nums.push(r);
+          }
+          nums = nums.slice(0, 5).sort((a, b) => a - b);
+          currentNums = nums.map(n => String(n).padStart(2, '0'));
+          document.getElementById('ballsBox').innerHTML = currentNums.map(n => `<div class="ball">${n}</div>`).join('');
+          document.getElementById('luckScore').textContent = `AI 契合度 ${result.score || 90}%`;
+          document.getElementById('aiReason').innerHTML = `<span class="ai-tag">✨ ${model} 即時推演</span><br>${result.analysis}`;
+          document.getElementById('actionRow').style.display = 'flex';
+          saveHistory(`生日 ${bday}`, currentNums.join(' · '));
+        } catch (err) {
+          alert('AI 連線發生錯誤：' + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🔮 連線 Gemini AI 演算今日號碼';
+        }
+      }
+
+      document.getElementById('calcBtn').onclick = () => calculateLucky(false);
+      document.getElementById('rerollBtn').onclick = () => calculateLucky(true);
+      document.getElementById('copyBdayBtn').onclick = () => {
+        if (!currentNums.length) return;
+        navigator.clipboard.writeText(`今日生日 AI 幸運 539：${currentNums.join(', ')}`);
+        alert('已複製號碼！');
+      };
+
+      // ===== 分頁 2：近 10 期 =====
+      let recentDraws = [];
+      let selectedPoolNums = [];
+
+      async function loadOfficialDraws() {
+        const metaEl = document.getElementById('officialMetaText');
+        metaEl.textContent = '⏳ 正在載入資料...';
+        try {
+          const res = await fetch(`./draws.json?t=${Date.now()}`);
+          if (!res.ok) throw new Error('尚未找到 draws.json');
+          const payload = await res.json();
+          recentDraws = (payload.draws || []).slice(0, 10);
+          localStorage.setItem('official_10_draws_539', JSON.stringify(payload));
+          metaEl.textContent = `✅ 來源：${payload.source || '官方'}（${payload.updatedAt || '最新'}）`;
+          metaEl.style.color = '#4ade80';
+          renderRecent();
+        } catch (e) {
+          const cached = JSON.parse(localStorage.getItem('official_10_draws_539') || 'null');
+          if (cached && cached.draws) {
+            recentDraws = cached.draws.slice(0, 10);
+            metaEl.textContent = `⚠️ 本機快取（${cached.updatedAt}）`;
+            metaEl.style.color = '#fbbf24';
+            renderRecent();
+          } else {
+            metaEl.textContent = `❌ ${e.message}`;
+            metaEl.style.color = '#f87171';
+          }
+        }
+      }
+
+      function renderRecent() {
+        document.getElementById('drawList').innerHTML = recentDraws.map(d => `
+          <div class="draw-row">
+            <span style="color:#94a3b8;">${d.period ? '第' + d.period + '期 ' : ''}（${d.date}）</span>
+            <div class="draw-nums">${d.nums.map(n => `<span class="draw-chip">${String(n).padStart(2, '0')}</span>`).join('')}</div>
+          </div>
+        `).join('');
+
+        const freq = {};
+        recentDraws.forEach(d => d.nums.forEach(n => freq[n] = (freq[n] || 0) + 1));
+        const sortedPool = Object.keys(freq).map(Number).sort((a, b) => a - b);
+        const grid = document.getElementById('poolGrid');
+        grid.innerHTML = sortedPool.map(num => `
+          <button type="button" class="pool-ball ${selectedPoolNums.includes(num) ? 'selected' : ''}" data-num="${num}">
+            ${String(num).padStart(2, '0')}<span class="pool-count">開 ${freq[num]} 次</span>
+          </button>
+        `).join('');
+        grid.querySelectorAll('.pool-ball').forEach(btn => {
+          btn.onclick = () => {
+            const n = Number(btn.dataset.num);
+            if (selectedPoolNums.includes(n)) selectedPoolNums = selectedPoolNums.filter(x => x !== n);
+            else {
+              if (selectedPoolNums.length >= 5) return alert('最多只能選 5 顆喔！');
+              selectedPoolNums.push(n);
+            }
+            selectedPoolNums.sort((a, b) => a - b);
+            renderRecent();
+          };
+        });
+
+        document.getElementById('selectedCountBadge').textContent = `已選 ${selectedPoolNums.length} / 5 碼`;
+        const box = document.getElementById('recentPickedBox');
+        box.innerHTML = [0,1,2,3,4].map(i => selectedPoolNums[i] !== undefined
+          ? `<div class="ball">${String(selectedPoolNums[i]).padStart(2, '0')}</div>`
+          : `<div class="ball empty">?</div>`).join('');
+      }
+
+      document.getElementById('reloadDrawsBtn').onclick = loadOfficialDraws;
+      document.getElementById('randPoolBtn').onclick = () => {
+        const freq = {};
+        recentDraws.forEach(d => d.nums.forEach(n => freq[n] = true));
+        const pool = Object.keys(freq).map(Number);
+        if (pool.length < 5) return alert('資料不足 5 顆號碼！');
+        const picked = [];
+        while (picked.length < 5) {
+          const r = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+          picked.push(r);
+        }
+        selectedPoolNums = picked.sort((a, b) => a - b);
+        renderRecent();
+      };
+      document.getElementById('clearPoolBtn').onclick = () => { selectedPoolNums = []; renderRecent(); };
+      document.getElementById('copyPoolBtn').onclick = () => {
+        if (selectedPoolNums.length !== 5) return alert('請先選滿 5 顆號碼！');
+        const fmt = selectedPoolNums.map(n => String(n).padStart(2, '0'));
+        navigator.clipboard.writeText(`近10期精選 539：${fmt.join(', ')}`);
+        saveHistory('近10期選號', fmt.join(' · '));
+        alert('已複製並存入紀錄！');
+      };
+      document.getElementById('addManualBtn').onclick = () => {
+        const matches = document.getElementById('manualDrawInput').value.match(/\d+/g) || [];
+        const nums = [...new Set(matches.map(Number).filter(n => n >= 1 && n <= 39))].sort((a, b) => a - b);
+        if (nums.length !== 5) return alert('請輸入 5 個不重複的 1～39 號碼！');
+        recentDraws.unshift({ period: '手動補登', date: `${mm}/${dd}`, nums });
+        recentDraws = recentDraws.slice(0, 10);
+        localStorage.setItem('official_10_draws_539', JSON.stringify({ updatedAt: `${yyyy}-${mm}-${dd} 手動`, source: '手動補登', draws: recentDraws }));
+        document.getElementById('manualDrawInput').value = '';
+        renderRecent();
+      };
+      document.getElementById('recentAiBtn').onclick = async () => {
+        if (!recentDraws.length) return alert('尚未載入近10期資料！');
+        const apiKey = apiKeyInput.value.trim();
+        if (!apiKey) { switchTab(1); return alert('請先設定 Gemini API 金鑰！'); }
+        const btn = document.getElementById('recentAiBtn');
+        btn.disabled = true; btn.textContent = '🧠 AI 分析近10期走勢中...';
+        const freq = {};
+        recentDraws.forEach(d => d.nums.forEach(n => freq[n] = (freq[n] || 0) + 1));
+        const pool = Object.keys(freq).map(Number).sort((a, b) => a - b);
+        const prompt = `從以下號碼池中挑5個不重複整數並給70字內繁體中文走勢分析。號碼池：${JSON.stringify(pool)}。回傳JSON：{"numbers":[1,2,3,4,5],"analysis":"..."}`;
+        try {
+          const { text, model } = await callGemini(apiKey, prompt);
+          const res = JSON.parse(text);
+          let nums = [...new Set((res.numbers || []).map(Number).filter(n => pool.includes(n)))];
+          for (const c of pool) { if (nums.length < 5 && !nums.includes(c)) nums.push(c); }
+          selectedPoolNums = nums.slice(0, 5).sort((a, b) => a - b);
+          renderRecent();
+          document.getElementById('recentAiNote').innerHTML = `<span class="ai-tag">✨ ${model} 走勢精選</span><br>${res.analysis}`;
+          saveHistory('近10期AI精選', selectedPoolNums.map(n => String(n).padStart(2, '0')).join(' · '));
+        } catch (e) { alert('AI 錯誤：' + e.message); }
+        finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
+      };
+
+      // ===== 分頁 3：純物理落球開獎機 =====
+      const canvas = document.getElementById('lotteryCanvas');
+      const ctx = canvas.getContext('2d');
+      const CX = 340, CY = 285, DRUM_R = 245, BALL_R = 21, GATE_Y = 530, HOLE_W = 34;
+      const TRAY_L = 80, TRAY_R = 600, TRAY_T = 675, TRAY_B = 775, TRAY_BALL_R = 36, TRAY_FLOOR = 731;
+      const COLORS = [['#fef08a','#f59e0b'],['#bae6fd','#0284c7'],['#fecdd3','#e11d48'],['#bbf7d0','#16a34a'],['#e9d5ff','#9333ea']];
+
+      let drumBalls = [], dropping = [], tray = [], animId = null, turb = 0;
+      let gateState = 'closed', gateProg = 0, targetCount = 0, cdFrames = 0, shakeOn = false;
+
+      function draw
