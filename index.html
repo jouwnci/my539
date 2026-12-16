@@ -465,4 +465,221 @@
       let drumBalls = [], dropping = [], tray = [], animId = null, turb = 0;
       let gateState = 'closed', gateProg = 0, targetCount = 0, cdFrames = 0, shakeOn = false;
 
-      function draw
+      function drawRounded(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function initDrum() {
+        drumBalls = []; dropping = []; tray = [];
+        gateState = 'closed'; gateProg = 0; targetCount = 0; cdFrames = 0;
+        const seed = performance.now() % 1000;
+        for (let i = 1; i <= 39; i++) {
+          const a = ((i * 137.5 + seed) % 360) * Math.PI / 180;
+          const d = 35 + ((i * 29 + seed) % 165);
+          const c = COLORS[i % 5];
+          drumBalls.push({ num: i, x: CX + Math.cos(a) * d, y: CY + Math.sin(a) * d, vx: Math.cos(a * 2) * 6, vy: Math.sin(a * 3) * 6, c1: c[0], c2: c[1] });
+        }
+        updateGateUI();
+      }
+      initDrum();
+
+      function updateGateUI() {
+        const total = dropping.length + tray.length;
+        document.getElementById('shakeCountText').textContent = total;
+        const el = document.getElementById('gateStatusText');
+        if (total >= 5) { el.textContent = '🎉 5 顆彩球已全數靠物理碰撞落入中獎艙！'; el.style.color = '#fde047'; }
+        else if (gateState === 'open') { el.textContent = `🟢 閘門已開啟！等待第 ${total + 1} 顆球自然掉進洞口...`; el.style.color = '#4ade80'; }
+        else { el.textContent = '💡 搖動手機或按「攪拌吹球」，按「開閘門物理落球」讓彩球滾進洞口！'; el.style.color = '#7dd3fc'; }
+      }
+
+      function boostDrumSpin(p = 22) {
+        turb = Math.min(38, turb + p);
+        drumBalls.forEach((b, idx) => {
+          const a = ((idx * 53 + performance.now()) % 360) * Math.PI / 180;
+          b.vx += Math.cos(a) * 10;
+          b.vy += Math.sin(a) * 10 - 6;
+        });
+      }
+
+      function drawBall(x, y, r, num, c1, c2) {
+        const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 2, x, y, r);
+        g.addColorStop(0, c1); g.addColorStop(1, c2);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(x, y, r * 0.58, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.font = `800 ${Math.round(r * 0.82)}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(num).padStart(2, '0'), x, y + 1);
+      }
+
+      function tickDrum() {
+        ctx.clearRect(0, 0, 680, 820);
+        const total = dropping.length + tray.length;
+        if (gateState === 'open') gateProg = Math.min(1, gateProg + 0.16);
+        else {
+          gateProg = Math.max(0, gateProg - 0.22);
+          if (gateState === 'cooldown' && --cdFrames <= 0) {
+            gateState = total < targetCount ? 'open' : 'closed';
+            if (gateState === 'open') boostDrumSpin(12);
+            updateGateUI();
+          }
+        }
+
+        // 落球管 & 中獎艙
+        ctx.fillStyle = 'rgba(56,189,248,0.16)';
+        ctx.fillRect(CX - HOLE_W, GATE_Y - 10, HOLE_W * 2, TRAY_T - GATE_Y + 15);
+        ctx.fillStyle = 'rgba(15,23,42,0.92)';
+        drawRounded(ctx, TRAY_L, TRAY_T, TRAY_R - TRAY_L, TRAY_B - TRAY_T, 24);
+        ctx.fill(); ctx.strokeStyle = 'rgba(245,158,11,0.55)'; ctx.lineWidth = 4; ctx.stroke();
+
+        for (let s = 0; s < 5; s++) {
+          const sx = 148 + s * 96;
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(sx, TRAY_FLOOR, TRAY_BALL_R - 2, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(253,224,71,0.75)'; ctx.font = '700 18px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🏆 中獎號碼艙（純物理落球）', CX, TRAY_B + 24);
+
+        // 圓形球艙
+        ctx.fillStyle = 'rgba(15,23,42,0.88)';
+        ctx.beginPath(); ctx.arc(CX, CY, DRUM_R, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = gateState === 'open' ? '#4ade80' : 'rgba(245,158,11,0.5)'; ctx.lineWidth = 6; ctx.stroke();
+
+        const openHole = (gateState === 'open' && gateProg > 0.65);
+
+        for (let i = drumBalls.length - 1; i >= 0; i--) {
+          const b = drumBalls[i];
+          b.vy += 0.42;
+          if (turb > 0.4) {
+            const dxC = b.x - CX;
+            if (b.y > CY + 20 && Math.abs(dxC) > 45) { b.vy -= (1.45 + turb * 0.13); b.vx += (dxC > 0 ? -0.5 : 0.5); }
+            b.vx += -(b.y - CY) * 0.002 * turb;
+            b.vy += (b.x - CX) * 0.002 * turb;
+          }
+          if (openHole && Math.abs(b.x - CX) <= HOLE_W - 7 && b.y >= GATE_Y - 30 && b.vy > -2) {
+            const cap = drumBalls.splice(i, 1)[0];
+            const slot = dropping.length + tray.length;
+            dropping.push({ num: cap.num, x: cap.x, y: GATE_Y, vy: 5, r: BALL_R, slot, c1: cap.c1, c2: cap.c2 });
+            gateState = 'cooldown'; cdFrames = 26; updateGateUI();
+            if (slot + 1 === 5) {
+              setTimeout(() => {
+                const five = [...tray, ...dropping].map(k => k.num).sort((a, b) => a - b);
+                if (five.length === 5) saveHistory('物理落球機', five.map(n => String(n).padStart(2, '0')).join(' · '));
+              }, 650);
+            }
+            continue;
+          }
+          b.vx *= 0.986; b.vy *= 0.986; b.x += b.vx; b.y += b.vy;
+          const dx = b.x - CX, dy = b.y - CY, dist = Math.hypot(dx, dy), maxD = DRUM_R - BALL_R - 3;
+          const pass = openHole && dy > 0 && Math.abs(dx) <= HOLE_W - 7;
+          if (dist > maxD && !pass) {
+            const nx = dx / dist, ny = dy / dist;
+            b.x = CX + nx * maxD; b.y = CY + ny * maxD;
+            const dot = b.vx * nx + b.vy * ny;
+            b.vx = (b.vx - 2 * dot * nx) * 0.84; b.vy = (b.vy - 2 * dot * ny) * 0.84;
+            if (openHole && dy > 160 && Math.abs(dx) < 130) b.vx += (dx > 0 ? -0.45 : 0.45);
+          }
+        }
+
+        // 球與球碰撞
+        for (let i = 0; i < drumBalls.length; i++) {
+          for (let j = i + 1; j < drumBalls.length; j++) {
+            const a = drumBalls[i], b = drumBalls[j];
+            const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = BALL_R * 2;
+            if (dist > 0 && dist < minD) {
+              const nx = dx / dist, ny = dy / dist, ov = (minD - dist) * 0.5;
+              a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+              const imp = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+              if (imp < 0) { a.vx += imp * nx * 0.8; a.vy += imp * ny * 0.8; b.vx -= imp * nx * 0.8; b.vy -= imp * ny * 0.8; }
+            }
+          }
+        }
+
+        drumBalls.forEach(b => drawBall(b.x, b.y, BALL_R, b.num, b.c1, b.c2));
+
+        // 閘門
+        const slide = gateProg * (HOLE_W + 6);
+        ctx.fillStyle = gateState === 'open' ? '#4ade80' : '#f59e0b';
+        drawRounded(ctx, CX - HOLE_W - 16 - slide, GATE_Y - 7, HOLE_W + 16, 14, 4); ctx.fill();
+        drawRounded(ctx, CX + slide, GATE_Y - 7, HOLE_W + 16, 14, 4); ctx.fill();
+
+        // 掉落中
+        for (let i = dropping.length - 1; i >= 0; i--) {
+          const d = dropping[i];
+          d.x += (CX - d.x) * 0.25; d.vy += 1.45; d.y += d.vy; d.r += (TRAY_BALL_R - d.r) * 0.14;
+          if (d.y >= TRAY_FLOOR) {
+            const tx = 148 + d.slot * 96;
+            tray.push({ num: d.num, x: d.x, y: TRAY_FLOOR, vx: (tx - d.x) * 0.13, vy: -Math.abs(d.vy) * 0.36, tx, r: TRAY_BALL_R, c1: d.c1, c2: d.c2 });
+            dropping.splice(i, 1);
+            continue;
+          }
+          drawBall(d.x, d.y, d.r, d.num, d.c1, d.c2);
+        }
+
+        // 中獎艙內
+        tray.forEach(tb => {
+          if (tb.y < TRAY_FLOOR || tb.vy !== 0) {
+            tb.vy += 0.95; tb.y += tb.vy;
+            if (tb.y >= TRAY_FLOOR) { tb.y = TRAY_FLOOR; tb.vy = Math.abs(tb.vy) > 2.2 ? -tb.vy * 0.35 : 0; }
+          }
+          tb.vx = (tb.vx + (tb.tx - tb.x) * 0.048) * 0.78;
+          tb.x += tb.vx;
+          drawBall(tb.x, tb.y, tb.r, tb.num, tb.c1, tb.c2);
+        });
+
+        turb *= 0.978;
+        animId = requestAnimationFrame(tickDrum);
+      }
+
+      function startDrumAnimation() { if (!animId) animId = requestAnimationFrame(tickDrum); }
+      function stopDrumAnimation() { if (animId) { cancelAnimationFrame(animId); animId = null; } }
+
+      document.getElementById('spinBtn').onclick = () => boostDrumSpin(24);
+      document.getElementById('drawOneBtn').onclick = () => {
+        const total = dropping.length + tray.length;
+        if (total >= 5) return alert('已落滿 5 顆！請按重置球艙。');
+        targetCount = Math.min(5, total + 1);
+        if (gateState === 'closed') { gateState = 'open'; boostDrumSpin(16); }
+        updateGateUI();
+      };
+      document.getElementById('drawAllBtn').onclick = () => {
+        if (dropping.length + tray.length >= 5) initDrum();
+        targetCount = 5; gateState = 'open'; boostDrumSpin(26); updateGateUI();
+      };
+      document.getElementById('resetDrumBtn').onclick = () => { initDrum(); boostDrumSpin(18); };
+      document.getElementById('copyShakeBtn').onclick = () => {
+        if (tray.length !== 5) return alert('請先讓 5 顆球都掉進中獎艙！');
+        const fmt = tray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0'));
+        navigator.clipboard.writeText(`物理落球開獎機 539：${fmt.join(', ')}`);
+        alert(`已複製：${fmt.join(', ')}`);
+      };
+      document.getElementById('motionBtn').onclick = async () => {
+        const btn = document.getElementById('motionBtn');
+        if (shakeOn) return boostDrumSpin(24);
+        try {
+          if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+            const p = await DeviceMotionEvent.requestPermission();
+            if (p !== 'granted') return alert('未允許動作感應，請直接用下方按鈕搖球！');
+          }
+          let last = 0;
+          window.addEventListener('devicemotion', e => {
+            if (document.getElementById('page3').style.display === 'none') return;
+            const a = e.accelerationIncludingGravity || e.acceleration;
+            if (!a) return;
+            if (Math.abs(a.x||0) + Math.abs(a.y||0) + Math.abs(a.z||0) > 26 && Date.now() - last > 220) {
+              last = Date.now(); boostDrumSpin(22);
+            }
+          });
+          shakeOn = true; btn.classList.add('active'); btn.textContent = '✅ 搖手機已啟用'; boostDrumSpin(20);
+        } catch (e) { alert('此瀏覽器不支援動作感應'); }
+      };
+
+      loadOfficialDraws();
+    })();
+  </script>
+</body>
+</html>
