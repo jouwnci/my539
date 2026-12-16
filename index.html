@@ -236,46 +236,23 @@
       margin-bottom: 8px;
     }
 
-    /* 分頁 3：手搖彩球機樣式 */
-    .drum-wrapper {
-      position: relative;
+    /* 分頁 3：一體成型開獎機 + 中獎艙畫布 */
+    .machine-stage {
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      margin: 6px 0 14px;
-    }
-    .drum-canvas-box {
-      position: relative;
-      width: 260px;
-      height: 260px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.92) 70%);
-      border: 3px solid rgba(245, 158, 11, 0.45);
-      box-shadow:
-        0 0 25px rgba(245, 158, 11, 0.18),
-        inset 0 0 24px rgba(56, 189, 248, 0.18);
-      overflow: hidden;
-      transition: transform 0.08s;
-    }
-    .drum-canvas-box.shaking {
-      border-color: #fde047;
-      box-shadow:
-        0 0 32px rgba(253, 224, 71, 0.45),
-        inset 0 0 28px rgba(245, 158, 11, 0.3);
+      margin: 4px 0 10px;
     }
     #lotteryCanvas {
       width: 100%;
-      height: 100%;
+      max-width: 340px;
+      height: auto;
+      aspect-ratio: 340 / 410;
       display: block;
-    }
-    .drum-base {
-      width: 160px;
-      height: 18px;
-      margin-top: -6px;
-      border-radius: 0 0 16px 16px;
-      background: linear-gradient(90deg, #b45309, #f59e0b, #b45309);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 34%, rgba(30, 41, 59, 0.65), rgba(9, 13, 22, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .motion-pill {
       display: inline-flex;
@@ -447,41 +424,25 @@
       </div>
     </div>
 
-    <!-- ==================== 分頁 3：手搖彩球開獎機 ==================== -->
+    <!-- ==================== 分頁 3：手搖彩球開獎機（含落球中獎艙） ==================== -->
     <div id="page3" style="display:none;">
       <div class="card">
-        <div class="row">
-          <span class="label">01～39 氣流攪拌開獎艙</span>
+        <div class="row" style="margin-bottom:8px;">
+          <span class="label">開獎艙（已落球 <strong id="shakeCountText" style="color:#fde047;">0</strong> / 5 碼）</span>
           <button class="motion-pill" id="motionBtn" onclick="enableShakeSensor()">📱 啟用搖手機感應</button>
         </div>
 
-        <div class="drum-wrapper">
-          <div class="drum-canvas-box" id="drumBox">
-            <canvas id="lotteryCanvas" width="520" height="520"></canvas>
-          </div>
-          <div class="drum-base"></div>
-        </div>
-
-        <div class="row" style="margin-bottom:0;">
-          <span class="label">已搖出號碼（點擊下方按鈕抽球）</span>
-          <span class="today-badge" id="shakeCountBadge">0 / 5 碼</span>
-        </div>
-
-        <div class="balls" id="shakeBallsBox">
-          <div class="ball empty">?</div>
-          <div class="ball empty">?</div>
-          <div class="ball empty">?</div>
-          <div class="ball empty">?</div>
-          <div class="ball empty">?</div>
+        <div class="machine-stage">
+          <canvas id="lotteryCanvas" width="680" height="820"></canvas>
         </div>
 
         <div class="sub-actions">
-          <button class="btn-sub" style="background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.4);color:#7dd3fc;font-weight:700;" onclick="boostDrumSpin()">🌪️ 攪拌吹球</button>
+          <button class="btn-sub" style="background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.4);color:#7dd3fc;font-weight:700;" onclick="boostDrumSpin(22)">🌪️ 攪拌吹球</button>
           <button class="primary" style="flex:1.4;" id="drawOneBtn" onclick="drawOneShakeBall()">🎯 抽出 1 顆號碼</button>
         </div>
 
         <div class="sub-actions">
-          <button class="btn-sub" onclick="drawAllFiveShakeBalls()">⚡ 一鍵連抽 5 碼</button>
+          <button class="btn-sub" id="drawAllBtn" onclick="drawAllFiveShakeBalls()">⚡ 一鍵連抽 5 碼</button>
           <button class="btn-sub" onclick="resetShakeMachine()">🔄 重置球艙</button>
           <button class="btn-sub" onclick="saveAndCopyShake()">📋 複製並紀錄</button>
         </div>
@@ -524,16 +485,25 @@
       }
       if (tabNum === 3) {
         startDrumAnimation();
-        boostDrumSpin();
+        boostDrumSpin(18);
       } else {
         stopDrumAnimation();
       }
     }
 
-    // ==================== 分頁 3：Canvas 擬真物理搖球機 ====================
+    // ==================== 分頁 3：一體成型攪拌球艙 + 透明出球管 + 中獎滑軌艙 ====================
     const canvas = document.getElementById('lotteryCanvas');
     const ctx = canvas.getContext('2d');
-    const CX = 260, CY = 260, DRUM_R = 242, BALL_R = 21;
+
+    // 高解析度座標系 (680 x 820)
+    const CX = 340, CY = 285, DRUM_R = 245, BALL_R = 21;
+    // 底部出球閘門 & 導管 & 中獎艙軌道幾何座標
+    const GATE_Y = CY + DRUM_R; // 530
+    const CHUTE_HALF_W = 32;
+    const TRAY_LEFT = 80, TRAY_RIGHT = 600;
+    const TRAY_TOP = 675, TRAY_BOTTOM = 775;
+    const TRAY_BALL_R = 36; // 中獎艙裡的大號碼球半徑
+    const TRAY_FLOOR_Y = TRAY_BOTTOM - TRAY_BALL_R - 8; // 731
 
     const BALL_PALETTE = [
       ['#fef08a', '#f59e0b'], // 金黃
@@ -544,89 +514,195 @@
     ];
 
     let drumBalls = [];
-    let drawnShakeNums = [];
+    let chuteDroppingBalls = []; // 正在通過閘門掉落進中獎艙的球
+    let trayBalls = [];          // 已經掉進中獎艙並排好隊的球
     let drumAnimId = null;
-    let turbulence = 0; // 攪拌氣流強度
+    let turbulence = 0;
+    let gateOpenTimer = 0;
     let shakeSensorEnabled = false;
 
     function initDrumBalls() {
       drumBalls = [];
+      chuteDroppingBalls = [];
+      trayBalls = [];
       for (let i = 1; i <= 39; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const dist = Math.random() * (DRUM_R - BALL_R - 25);
+        const dist = Math.random() * (DRUM_R - BALL_R - 30);
         const palette = BALL_PALETTE[i % BALL_PALETTE.length];
         drumBalls.push({
           num: i,
           x: CX + Math.cos(angle) * dist,
           y: CY + Math.sin(angle) * dist,
-          vx: (Math.random() - 0.5) * 8,
-          vy: (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 9,
+          vy: (Math.random() - 0.5) * 9,
           c1: palette[0],
           c2: palette[1]
         });
       }
+      updateShakeCountDisplay();
     }
     initDrumBalls();
 
-    function boostDrumSpin(power = 18) {
-      turbulence = Math.min(35, turbulence + power);
-      const box = document.getElementById('drumBox');
-      box.classList.add('shaking');
-      setTimeout(() => {
-        if (turbulence < 4) box.classList.remove('shaking');
-      }, 650);
+    function updateShakeCountDisplay() {
+      const total = chuteDroppingBalls.length + trayBalls.length;
+      document.getElementById('shakeCountText').textContent = total;
+    }
 
+    function boostDrumSpin(power = 20) {
+      turbulence = Math.min(36, turbulence + power);
       drumBalls.forEach(b => {
         const angle = Math.random() * Math.PI * 2;
-        b.vx += Math.cos(angle) * (8 + Math.random() * 10);
-        b.vy += Math.sin(angle) * (8 + Math.random() * 10) - 6;
+        b.vx += Math.cos(angle) * (9 + Math.random() * 11);
+        b.vy += Math.sin(angle) * (9 + Math.random() * 11) - 7;
       });
     }
 
-    function updateAndDrawDrum() {
-      ctx.clearRect(0, 0, 520, 520);
+    function drawSingleBall(x, y, r, num, c1, c2, highlight = false) {
+      ctx.save();
+      if (highlight) {
+        ctx.shadowColor = '#fde047';
+        ctx.shadowBlur = 22;
+      }
+      const ballGrad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.15, x, y, r);
+      ballGrad.addColorStop(0, c1);
+      ballGrad.addColorStop(1, c2);
 
-      // 繪製底部氣流噴口光暈
+      ctx.fillStyle = ballGrad;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 白色號碼圓心
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 號碼文字
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `800 ${Math.round(r * 0.82)}px -apple-system, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(num).padStart(2, '0'), x, y + 1.5);
+      ctx.restore();
+    }
+
+    function updateAndDrawDrum() {
+      ctx.clearRect(0, 0, 680, 820);
+
+      // 1. 繪製底部中獎艙外框與透明落球導管（背景層）
+      ctx.save();
+      // 落球導管（連接球艙底部與中獎艙上方）
+      const chuteGrad = ctx.createLinearGradient(CX - CHUTE_HALF_W, 0, CX + CHUTE_HALF_W, 0);
+      chuteGrad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+      chuteGrad.addColorStop(0.5, 'rgba(15, 23, 42, 0.75)');
+      chuteGrad.addColorStop(1, 'rgba(56, 189, 248, 0.22)');
+      ctx.fillStyle = chuteGrad;
+      ctx.fillRect(CX - CHUTE_HALF_W, GATE_Y - 12, CHUTE_HALF_W * 2, TRAY_TOP - GATE_Y + 18);
+
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(CX - CHUTE_HALF_W, GATE_Y - 6);
+      ctx.lineTo(CX - CHUTE_HALF_W, TRAY_TOP);
+      ctx.moveTo(CX + CHUTE_HALF_W, GATE_Y - 6);
+      ctx.lineTo(CX + CHUTE_HALF_W, TRAY_TOP);
+      ctx.stroke();
+
+      // 中獎艙軌道外框（透明玻璃槽）
+      const trayGrad = ctx.createLinearGradient(0, TRAY_TOP, 0, TRAY_BOTTOM);
+      trayGrad.addColorStop(0, 'rgba(30, 41, 59, 0.85)');
+      trayGrad.addColorStop(1, 'rgba(15, 23, 42, 0.98)');
+      ctx.fillStyle = trayGrad;
+      ctx.beginPath();
+      ctx.roundRect(TRAY_LEFT, TRAY_TOP, TRAY_RIGHT - TRAY_LEFT, TRAY_BOTTOM - TRAY_TOP, 24);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // 中獎艙內 5 個虛線目標槽位提示
+      const slotStartX = 148;
+      const slotGap = 96;
+      for (let s = 0; s < 5; s++) {
+        const sx = slotStartX + s * slotGap;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.arc(sx, TRAY_FLOOR_Y, TRAY_BALL_R - 2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.font = '700 20px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`#${s + 1}`, sx, TRAY_FLOOR_Y);
+      }
+
+      // 標籤文字
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.75)';
+      ctx.font = '700 18px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🏆 中獎號碼艙', CX, TRAY_BOTTOM + 24);
+      ctx.restore();
+
+      // 2. 繪製上方圓形透明球艙
+      ctx.save();
+      const drumBg = ctx.createRadialGradient(CX - 60, CY - 80, 20, CX, CY, DRUM_R);
+      drumBg.addColorStop(0, 'rgba(255, 255, 255, 0.13)');
+      drumBg.addColorStop(0.7, 'rgba(15, 23, 42, 0.88)');
+      drumBg.addColorStop(1, 'rgba(30, 41, 59, 0.96)');
+      ctx.fillStyle = drumBg;
+      ctx.beginPath();
+      ctx.arc(CX, CY, DRUM_R, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 氣流旋風光暈
       if (turbulence > 1) {
-        const grad = ctx.createRadialGradient(CX, CY + DRUM_R - 20, 10, CX, CY + 60, 220);
-        grad.addColorStop(0, `rgba(56, 189, 248, ${Math.min(0.35, turbulence * 0.015)})`);
-        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-        ctx.fillStyle = grad;
+        const airGrad = ctx.createRadialGradient(CX, CY + DRUM_R - 25, 10, CX, CY + 40, 220);
+        airGrad.addColorStop(0, `rgba(56, 189, 248, ${Math.min(0.38, turbulence * 0.015)})`);
+        airGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = airGrad;
         ctx.beginPath();
         ctx.arc(CX, CY, DRUM_R, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 物理更新每顆彩球
+      ctx.strokeStyle = turbulence > 4 ? 'rgba(253, 224, 71, 0.85)' : 'rgba(245, 158, 11, 0.5)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(CX, CY, DRUM_R, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. 物理更新上方球艙內的所有未抽出彩球
       for (let i = 0; i < drumBalls.length; i++) {
         const b = drumBalls[i];
-
-        // 重力 + 底部向上噴射氣流
-        b.vy += 0.35;
+        b.vy += 0.36;
         if (turbulence > 0.5) {
           const dxFromCenter = Math.abs(b.x - CX);
-          if (b.y > CY + 40 && dxFromCenter < 130) {
-            b.vy -= (1.4 + turbulence * 0.14);
-            b.vx += (Math.random() - 0.5) * 3.2;
+          if (b.y > CY + 35 && dxFromCenter < 140) {
+            b.vy -= (1.5 + turbulence * 0.14);
+            b.vx += (Math.random() - 0.5) * 3.4;
           }
-          // 旋風切線推力
           const rx = b.x - CX;
           const ry = b.y - CY;
-          b.vx += -ry * 0.0022 * turbulence;
-          b.vy += rx * 0.0022 * turbulence;
+          b.vx += -ry * 0.0023 * turbulence;
+          b.vy += rx * 0.0023 * turbulence;
         }
-
-        // 空氣阻力
         b.vx *= 0.985;
         b.vy *= 0.985;
         b.x += b.vx;
         b.y += b.vy;
 
-        // 圓形球艙內壁反彈
         const dx = b.x - CX;
         const dy = b.y - CY;
         const dist = Math.hypot(dx, dy);
-        const maxDist = DRUM_R - BALL_R;
+        const maxDist = DRUM_R - BALL_R - 3;
         if (dist > maxDist) {
           const nx = dx / dist;
           const ny = dy / dist;
@@ -638,7 +714,7 @@
         }
       }
 
-      // 球與球之間簡易彈性碰撞
+      // 球與球碰撞
       for (let i = 0; i < drumBalls.length; i++) {
         for (let j = i + 1; j < drumBalls.length; j++) {
           const a = drumBalls[i];
@@ -655,7 +731,6 @@
             a.y -= ny * overlap;
             b.x += nx * overlap;
             b.y += ny * overlap;
-
             const dvx = b.vx - a.vx;
             const dvy = b.vy - a.vy;
             const imp = dvx * nx + dvy * ny;
@@ -669,37 +744,93 @@
         }
       }
 
-      // 繪製每顆立體編號彩球
+      // 繪製艙內彩球
       for (const b of drumBalls) {
-        ctx.save();
-        const ballGrad = ctx.createRadialGradient(
-          b.x - BALL_R * 0.3, b.y - BALL_R * 0.3, 3,
-          b.x, b.y, BALL_R
-        );
-        ballGrad.addColorStop(0, b.c1);
-        ballGrad.addColorStop(1, b.c2);
-
-        ctx.fillStyle = ballGrad;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 白色號碼圓心
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, BALL_R * 0.58, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 號碼數字
-        ctx.fillStyle = '#0f172a';
-        ctx.font = '800 17px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(String(b.num).padStart(2, '0'), b.x, b.y + 1);
-        ctx.restore();
+        drawSingleBall(b.x, b.y, BALL_R, b.num, b.c1, b.c2, false);
       }
 
-      // 玻璃反光高光弧線
+      // 4. 繪製底部出球閘門（開門/關門動畫）
+      ctx.save();
+      const gateShift = gateOpenTimer > 0 ? Math.min(28, gateOpenTimer * 2.5) : 0;
+      if (gateOpenTimer > 0) gateOpenTimer--;
+
+      ctx.fillStyle = '#f59e0b';
+      // 左閘門片
+      ctx.beginPath();
+      ctx.roundRect(CX - CHUTE_HALF_W - 14 - gateShift, GATE_Y - 8, CHUTE_HALF_W + 14, 14, 4);
+      ctx.fill();
+      // 右閘門片
+      ctx.beginPath();
+      ctx.roundRect(CX + gateShift, GATE_Y - 8, CHUTE_HALF_W + 14, 14, 4);
+      ctx.fill();
+      ctx.restore();
+
+      // 5. 更新並繪製「正在掉進中獎艙」的球（兩階段：先滑向閘門 -> 沿導管重力下墜撞擊中獎艙底板）
+      for (let i = chuteDroppingBalls.length - 1; i >= 0; i--) {
+        const d = chuteDroppingBalls[i];
+        if (d.phase === 'toGate') {
+          // 被氣流吸向中央出球閘門並放大
+          d.x += (CX - d.x) * 0.22;
+          d.y += ((GATE_Y - 8) - d.y) * 0.22;
+          d.r += (TRAY_BALL_R - d.r) * 0.16;
+          if (Math.hypot(CX - d.x, (GATE_Y - 8) - d.y) < 10) {
+            d.phase = 'falling';
+            d.x = CX;
+            d.vy = 5;
+            gateOpenTimer = 18;
+          }
+        } else if (d.phase === 'falling') {
+          // 沿透明導管加速掉落進中獎艙！
+          d.vy += 1.35;
+          d.y += d.vy;
+          d.r = TRAY_BALL_R;
+          if (d.y >= TRAY_FLOOR_Y) {
+            d.y = TRAY_FLOOR_Y;
+            // 掉到中獎艙底部後，彈跳並往目標槽位滾動
+            const targetX = slotStartX + d.slotIndex * slotGap;
+            trayBalls.push({
+              num: d.num,
+              x: d.x,
+              y: TRAY_FLOOR_Y,
+              vx: (targetX - d.x) * 0.12,
+              vy: -Math.abs(d.vy) * 0.38, // 落地回彈效果
+              targetX,
+              r: TRAY_BALL_R,
+              c1: d.c1,
+              c2: d.c2
+            });
+            chuteDroppingBalls.splice(i, 1);
+            continue;
+          }
+        }
+        drawSingleBall(d.x, d.y, d.r, d.num, d.c1, d.c2, true);
+      }
+
+      // 6. 更新並繪製「已在中獎艙內滾動排隊」的彩球
+      for (const tb of trayBalls) {
+        // 垂直彈跳回落
+        if (tb.y < TRAY_FLOOR_Y || tb.vy !== 0) {
+          tb.vy += 0.95;
+          tb.y += tb.vy;
+          if (tb.y >= TRAY_FLOOR_Y) {
+            tb.y = TRAY_FLOOR_Y;
+            if (Math.abs(tb.vy) > 2.2) {
+              tb.vy = -tb.vy * 0.35;
+            } else {
+              tb.vy = 0;
+            }
+          }
+        }
+        // 水平滾動至指定槽位（#1 ~ #5）
+        const dx = tb.targetX - tb.x;
+        tb.vx += dx * 0.045;
+        tb.vx *= 0.78;
+        tb.x += tb.vx;
+
+        drawSingleBall(tb.x, tb.y, tb.r, tb.num, tb.c1, tb.c2, false);
+      }
+
+      // 7. 球艙玻璃反光高光
       ctx.save();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
       ctx.lineWidth = 8;
@@ -710,10 +841,6 @@
       ctx.restore();
 
       turbulence *= 0.975;
-      if (turbulence < 1) {
-        document.getElementById('drumBox').classList.remove('shaking');
-      }
-
       drumAnimId = requestAnimationFrame(updateAndDrawDrum);
     }
 
@@ -730,65 +857,71 @@
       }
     }
 
-    function renderShakeBallsBox() {
-      document.getElementById('shakeCountBadge').textContent = `${drawnShakeNums.length} / 5 碼`;
-      const box = document.getElementById('shakeBallsBox');
-      const slots = [];
-      for (let i = 0; i < 5; i++) {
-        if (drawnShakeNums[i] !== undefined) {
-          slots.push(`<div class="ball">${String(drawnShakeNums[i]).padStart(2, '0')}</div>`);
-        } else {
-          slots.push(`<div class="ball empty">?</div>`);
-        }
-      }
-      box.innerHTML = slots.join('');
-    }
-
     function drawOneShakeBall() {
-      if (drawnShakeNums.length >= 5) {
-        alert('已經抽滿 5 顆號碼囉！按「🔄 重置球艙」可以重新再搖一局。');
+      const currentTotal = chuteDroppingBalls.length + trayBalls.length;
+      if (currentTotal >= 5) {
+        alert('中獎艙已經掉滿 5 顆號碼囉！按「🔄 重置球艙」可以重新再搖一局。');
         return;
       }
-      boostDrumSpin(22);
+      boostDrumSpin(20);
       const idx = Math.floor(Math.random() * drumBalls.length);
-      const pickedBall = drumBalls.splice(idx, 1)[0];
-      drawnShakeNums.push(pickedBall.num);
-      renderShakeBallsBox();
+      const picked = drumBalls.splice(idx, 1)[0];
 
-      if (drawnShakeNums.length === 5) {
-        const sorted = [...drawnShakeNums].sort((a, b) => a - b);
-        const formatted = sorted.map(n => String(n).padStart(2, '0'));
-        saveHistory('手搖開獎機', formatted.join(' · '));
+      chuteDroppingBalls.push({
+        num: picked.num,
+        x: picked.x,
+        y: picked.y,
+        vy: 0,
+        r: BALL_R,
+        phase: 'toGate',
+        slotIndex: currentTotal,
+        c1: picked.c1,
+        c2: picked.c2
+      });
+
+      updateShakeCountDisplay();
+
+      if (currentTotal + 1 === 5) {
+        setTimeout(() => {
+          const allFive = [...trayBalls, ...chuteDroppingBalls].map(b => b.num).sort((a, b) => a - b);
+          if (allFive.length === 5) {
+            const formatted = allFive.map(n => String(n).padStart(2, '0'));
+            saveHistory('手搖開獎機', formatted.join(' · '));
+          }
+        }, 700);
       }
     }
 
     async function drawAllFiveShakeBalls() {
-      if (drawnShakeNums.length >= 5) {
+      const currentTotal = chuteDroppingBalls.length + trayBalls.length;
+      if (currentTotal >= 5) {
         resetShakeMachine();
       }
-      const btn = document.getElementById('drawOneBtn');
-      btn.disabled = true;
+      const btnOne = document.getElementById('drawOneBtn');
+      const btnAll = document.getElementById('drawAllBtn');
+      btnOne.disabled = true;
+      btnAll.disabled = true;
       boostDrumSpin(28);
-      while (drawnShakeNums.length < 5) {
-        await new Promise(r => setTimeout(r, 380));
+
+      while ((chuteDroppingBalls.length + trayBalls.length) < 5) {
         drawOneShakeBall();
+        await new Promise(r => setTimeout(r, 480));
       }
-      btn.disabled = false;
+      btnOne.disabled = false;
+      btnAll.disabled = false;
     }
 
     function resetShakeMachine() {
-      drawnShakeNums = [];
       initDrumBalls();
-      renderShakeBallsBox();
       boostDrumSpin(16);
     }
 
     function saveAndCopyShake() {
-      if (drawnShakeNums.length !== 5) {
-        alert('請先抽滿 5 顆號碼再複製喔！');
+      if (trayBalls.length !== 5) {
+        alert('請先讓 5 顆彩球都掉進中獎艙再複製喔！');
         return;
       }
-      const sorted = [...drawnShakeNums].sort((a, b) => a - b);
+      const sorted = trayBalls.map(b => b.num).sort((a, b) => a - b);
       const formatted = sorted.map(n => String(n).padStart(2, '0'));
       navigator.clipboard.writeText(`手搖開獎機 539：${formatted.join(', ')}`);
       alert(`已複製手搖號碼（由小到大）：${formatted.join(', ')}`);
