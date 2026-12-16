@@ -34,7 +34,6 @@
     }
     header p { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
 
-    /* 三分頁導覽列 */
     .tabs {
       display: flex;
       background: rgba(15, 23, 42, 0.85);
@@ -172,7 +171,6 @@
     }
     .key-status { font-size: 12px; color: #4ade80; margin-top: 4px; }
 
-    /* 近10期分頁樣式 */
     .pool-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -236,7 +234,6 @@
       margin-bottom: 8px;
     }
 
-    /* 分頁 3：純物理落球開獎機畫布 */
     .machine-stage {
       width: 100%;
       display: flex;
@@ -280,7 +277,6 @@
       color: #4ade80;
     }
 
-    /* 歷史紀錄 */
     .history-header {
       display: flex;
       justify-content: space-between;
@@ -342,7 +338,6 @@
       <button class="tab-btn" id="tabBtn3" onclick="switchTab(3)">🎱 手搖開獎機</button>
     </div>
 
-    <!-- ==================== 分頁 1：生日 AI 算號 ==================== -->
     <div id="page1">
       <div class="card">
         <div class="row">
@@ -384,7 +379,6 @@
       </div>
     </div>
 
-    <!-- ==================== 分頁 2：官方近 10 期選 5 號 ==================== -->
     <div id="page2" style="display:none;">
       <div class="card">
         <div class="row">
@@ -432,7 +426,6 @@
       </div>
     </div>
 
-    <!-- ==================== 分頁 3：純物理落球開獎機 ==================== -->
     <div id="page3" style="display:none;">
       <div class="card">
         <div class="row" style="margin-bottom:8px;">
@@ -442,14 +435,4 @@
 
         <div class="machine-stage">
           <canvas id="lotteryCanvas" width="680" height="820"></canvas>
-          <div class="gate-status-bar" id="gateStatusText">💡 搖動手機或按「攪拌吹球」，按「開閘門物理落球」讓彩球自然滾進洞口！</div>
-        </div>
-
-        <div class="sub-actions">
-          <button class="btn-sub" style="background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.4);color:#7dd3fc;font-weight:700;" onclick="boostDrumSpin(24)">🌪️ 攪拌吹球</button>
-          <button class="primary" style="flex:1.45;" id="drawOneBtn" onclick="openGateForOneBall()">🚪 開閘門物理落球</button>
-        </div>
-
-        <div class="sub-actions">
-          <button class="btn-sub" id="drawAllBtn" onclick="openGateForAllFive()">⚡ 連續物理落 5 球</button>
-          <button class="btn-sub" onclick="resetShakeMachine()">🔄 重置球艙
+          <div class="gate-status
