@@ -38,8 +38,8 @@
     .draw-list { max-height:220px; overflow-y:auto; margin-top:8px; }
     .draw-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12px; }
     .draw-chip { background:rgba(56,189,248,0.14); color:#7dd3fc; padding:3px 7px; border-radius:6px; font-weight:700; margin-left:4px; }
-    #lotteryCanvas { width:100%; max-width:350px; height:auto; display:block; margin:0 auto; border-radius:18px; background:#090d16; border:1px solid rgba(255,255,255,0.1); }
-    .status-bar { text-align:center; font-size:12.5px; color:#7dd3fc; margin-top:8px; min-height:20px; }
+    #lotteryCanvas { width:100%; max-width:368px; height:auto; display:block; margin:0 auto; border-radius:20px; background:radial-gradient(circle at 50% 35%, #162238 0%, #070b14 100%); border:1px solid rgba(245,158,11,0.28); box-shadow:0 12px 28px rgba(0,0,0,0.55), inset 0 0 30px rgba(56,189,248,0.08); }
+    .status-bar { text-align:center; font-size:12.5px; color:#7dd3fc; margin-top:10px; min-height:20px; }
     .history-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12.5px; }
     .btn-del { background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; font-size:12px; padding:4px 9px; border-radius:8px; cursor:pointer; }
   </style>
@@ -48,7 +48,7 @@
   <div class="container">
     <header>
       <h1>✨ AI 幸運 539 助手</h1>
-      <p>生日推演 × 官方近10期 × 六合彩式推桿攪珠機</p>
+      <p>生日推演 × 官方近10期 × 精工機械攪珠機</p>
     </header>
     <div class="tabs">
       <button type="button" class="tab-btn active" id="t1">🔮 生日算號</button>
@@ -101,10 +101,10 @@
     </div>
 
     <div id="p3" style="display:none;">
-      <div class="card">
-        <div class="row"><span class="label">六合彩推桿頂升（<strong id="shakeCount" style="color:#fde047;">0</strong> / 5 碼）</span><button type="button" class="btn-del" style="color:#7dd3fc;border-color:#38bdf8;" id="motionBtn">📱 搖手機感應</button></div>
-        <canvas id="lotteryCanvas" width="700" height="840"></canvas>
-        <div class="status-bar" id="gateStatus">💡 搖手機或按「攪拌吹球」，按「推桿頂升抽 1 碼」從下面推球上來！</div>
+      <div class="card" style="padding:14px;">
+        <div class="row"><span class="label">精工推桿攪珠機（<strong id="shakeCount" style="color:#fde047;">0</strong> / 5 碼）</span><button type="button" class="btn-del" style="color:#7dd3fc;border-color:#38bdf8;" id="motionBtn">📱 搖手機感應</button></div>
+        <canvas id="lotteryCanvas" width="740" height="890"></canvas>
+        <div class="status-bar" id="gateStatus">💡 搖手機或按「攪拌滾球」，按「推桿頂升抽 1 碼」從下面推球上來！</div>
         <div class="sub-actions">
           <button type="button" class="btn-sub" style="color:#7dd3fc;font-weight:700;" id="spinBtn">🌪️ 攪拌滾球</button>
           <button type="button" class="primary" style="flex:1.5;" id="drawOneBtn">⬆️ 推桿頂升抽 1 碼</button>
@@ -267,24 +267,25 @@
       finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
     };
 
-    // ===== 分頁 3：早期香港六合彩式「底部推桿垂直頂升」攪珠機 =====
+    // ===== 分頁 3：精工大球版六合彩推桿攪珠機 (740 x 890 高解析畫布) =====
     const cvs = document.getElementById('lotteryCanvas'), ctx = cvs.getContext('2d');
-    const CX = 285, CY = 365, DR = 220, BR = 20;
-    // 貫穿球艙中央的垂直透明導管與底部推桿幾何座標
-    const PIPE_HALF_W = 25;
-    const DRUM_BOTTOM = CY + DR; // 585
-    const DRUM_TOP = CY - DR;    // 145
-    const TOP_ARC_Y = 58;        // 頂部彎管最高點
-    const DROP_X = 625;          // 右側落球滑道 X
-    const TL = 70, TR = 655, TT = 695, TB = 795, TBR = 36, TF = 751;
-    const COLS = [['#fef08a','#f59e0b'],['#bae6fd','#0284c7'],['#fecdd3','#e11d48'],['#bbf7d0','#16a34a'],['#e9d5ff','#9333ea']];
+    const CX = 305, CY = 375, DR = 250, BR = 25; // 球半徑放大至 25px，球艙放大至 250px
+    const PIPE_HALF_W = 30;
+    const DRUM_BOTTOM = CY + DR; // 625
+    const TOP_ARC_Y = 54;
+    const DROP_X = 665;
+    const TL = 55, TR = 695, TT = 740, TB = 845, TBR = 40, TF = 796; // 中獎球半徑放大至 40px
+    const COLS = [
+      ['#fef08a', '#f59e0b', '#92400e'], // 琥珀金
+      ['#bae6fd', '#0284c7', '#075985'], // 寶石藍
+      ['#fecdd3', '#e11d48', '#881337'], // 珊瑚紅
+      ['#bbf7d0', '#16a34a', '#14532d'], // 翡翠綠
+      ['#e9d5ff', '#9333ea', '#581c87']  // 紫水晶
+    ];
 
     let balls = [], activeLiftedBall = null, slidingBalls = [], tray = [];
-    let aid = null, turb = 0, shakeOk = false;
-    // 推桿狀態機：'idle'(推桿頂在底部擋住洞口) | 'waiting'(推桿下降46px露出凹槽等球滾入) | 'lifting'(托球緩慢垂直升起) | 'returning'(推桿緩慢降回底部)
-    let rodState = 'idle';
-    let rodTopY = DRUM_BOTTOM; // 推桿頂端托盤的 Y 座標
-    let targetCount = 0;
+    let aid = null, turb = 0, bladeAngle = 0, shakeOk = false;
+    let rodState = 'idle', rodTopY = DRUM_BOTTOM, targetCount = 0;
 
     function initDrum() {
       balls = []; activeLiftedBall = null; slidingBalls = []; tray = [];
@@ -292,10 +293,10 @@
       const s = performance.now() % 1000;
       for (let i = 1; i <= 39; i++) {
         const side = (i % 2 === 0 ? 1 : -1);
-        const rx = side * (45 + ((i * 29 + s) % 145));
-        const ry = -120 + ((i * 37 + s) % 240);
+        const rx = side * (48 + ((i * 31 + s) % 165));
+        const ry = -140 + ((i * 41 + s) % 270);
         const c = COLS[i % 5];
-        balls.push({ num: i, x: CX + rx, y: CY + ry, vx: side * 5, vy: Math.sin(i) * 5, c1: c[0], c2: c[1] });
+        balls.push({ num: i, x: CX + rx, y: CY + ry, vx: side * 5, vy: Math.sin(i) * 5, c1: c[0], c2: c[1], c3: c[2] });
       }
       updUI();
     }
@@ -306,7 +307,7 @@
       document.getElementById('shakeCount').textContent = Math.min(5, tot);
       const st = document.getElementById('gateStatus');
       if (tot >= 5 && !activeLiftedBall && slidingBalls.length === 0) {
-        st.textContent = '🎉 5 顆彩球已全數由底部推桿頂升選出！';
+        st.textContent = '🎉 5 顆大獎球已全數由推桿頂升選出！';
         st.style.color = '#fde047';
       } else if (rodState === 'waiting') {
         st.textContent = `🟡 底部凹槽已開啟！等待第 ${tot + 1} 顆彩球滾進管口...`;
@@ -315,7 +316,7 @@
         st.textContent = `⬆️ 金色推桿正托著第 ${tot} 號球緩慢往上升起...`;
         st.style.color = '#fde047';
       } else if (rodState === 'returning') {
-        st.textContent = `⬇️ 推桿正降回底部復位...`;
+        st.textContent = `⬇️ 推桿正降回底座復位...`;
         st.style.color = '#38bdf8';
       } else {
         st.textContent = '💡 搖手機或按「攪拌滾球」，按「推桿頂升抽 1 碼」從下面推球上來！';
@@ -327,104 +328,178 @@
       turb = Math.min(38, turb + p);
       balls.forEach((b, i) => {
         const a = ((i * 53 + performance.now()) % 360) * Math.PI / 180;
-        b.vx += Math.cos(a) * 10;
-        b.vy += Math.sin(a) * 10 - 7;
+        b.vx += Math.cos(a) * 10.5;
+        b.vy += Math.sin(a) * 10.5 - 7.5;
       });
     }
 
-    function drawB(x, y, r, num, c1, c2, glow = false) {
+    function drawB(x, y, r, num, c1, c2, c3, glow = false) {
       ctx.save();
-      if (glow) { ctx.shadowColor = '#fde047'; ctx.shadowBlur = 18; }
-      const g = ctx.createRadialGradient(x - r*0.3, y - r*0.3, 2, x, y, r);
-      g.addColorStop(0, c1); g.addColorStop(1, c2);
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(x, y, r*0.58, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = '#0f172a'; ctx.font = `800 ${Math.round(r*0.82)}px sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(String(num).padStart(2,'0'), x, y + 1);
+      // 立體投影與外發光
+      ctx.shadowColor = glow ? 'rgba(253, 224, 71, 0.85)' : 'rgba(0, 0, 0, 0.55)';
+      ctx.shadowBlur = glow ? 22 : 8;
+      ctx.shadowOffsetY = glow ? 0 : 4;
+
+      // 三段式立體球面漸層
+      const g = ctx.createRadialGradient(x - r * 0.34, y - r * 0.34, r * 0.08, x, y, r);
+      g.addColorStop(0, c1);
+      g.addColorStop(0.65, c2);
+      g.addColorStop(1, c3 || c2);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+      // 白色號碼標示圈（帶內陰影邊框）
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.beginPath(); ctx.arc(x, y, r * 0.58, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 粗體清晰號碼
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `900 ${Math.round(r * 0.84)}px -apple-system, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(num).padStart(2, '0'), x, y + 1.5);
+
+      // 球面左上角玻璃高光點
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.11, -Math.PI / 4, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
     function tick() {
-      ctx.clearRect(0, 0, 700, 840);
+      ctx.clearRect(0, 0, 740, 890);
       const tot = (activeLiftedBall ? 1 : 0) + slidingBalls.length + tray.length;
 
-      // 1. 底部中獎號碼艙
-      ctx.fillStyle = 'rgba(15,23,42,0.95)';
-      ctx.fillRect(TL, TT, TR - TL, TB - TT);
-      ctx.strokeStyle = 'rgba(245,158,11,0.55)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(TL, TT, TR - TL, TB - TT);
-      for (let s = 0; s < 5; s++) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(135 + s*96, TF, TBR - 2, 0, Math.PI*2); ctx.stroke();
-      }
-      ctx.fillStyle = '#fde047'; ctx.font = '700 18px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('🏆 中獎號碼艙（六合彩式推桿頂升出球）', 362, TB + 26);
-
-      // 2. 圓形透明攪拌球艙背景
-      ctx.fillStyle = 'rgba(15,23,42,0.88)';
-      ctx.beginPath(); ctx.arc(CX, CY, DR, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = (rodState === 'waiting' || rodState === 'lifting') ? '#4ade80' : 'rgba(245,158,11,0.5)';
-      ctx.lineWidth = 6;
-      ctx.stroke();
-
-      // 3. 繪製「貫穿球艙中央的垂直透明升球管」＋「頂部彎管滑道」
+      // 1. 底部拉絲金屬中獎號碼艙
       ctx.save();
-      // 管道內部微光底色（從底部推桿井 DRUM_BOTTOM+52 一路向上穿過球艙至 TOP_ARC_Y 再轉向右側落球道）
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+      const trayBg = ctx.createLinearGradient(0, TT, 0, TB);
+      trayBg.addColorStop(0, '#1e293b');
+      trayBg.addColorStop(1, '#090d16');
+      ctx.fillStyle = trayBg;
+      ctx.fillRect(TL, TT, TR - TL, TB - TT);
+
+      // 外框雙層香檳金邊線
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(TL, TT, TR - TL, TB - TT);
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(TL + 5, TT + 5, TR - TL - 10, TB - TT - 10);
+
+      for (let s = 0; s < 5; s++) {
+        const sx = 132 + s * 108;
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.18)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.arc(sx, TF, TBR - 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.fillStyle = '#fde047';
+      ctx.font = '800 19px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🏆 中獎號碼展示艙', 375, TB + 28);
+      ctx.restore();
+
+      // 2. 圓形透明球艙底部機械底座與雙螺旋攪拌葉片（背景機械層）
+      ctx.save();
+      const baseGrad = ctx.createLinearGradient(CX - 160, 0, CX + 160, 0);
+      baseGrad.addColorStop(0, '#78350f');
+      baseGrad.addColorStop(0.3, '#f59e0b');
+      baseGrad.addColorStop(0.5, '#fde047');
+      baseGrad.addColorStop(0.7, '#f59e0b');
+      baseGrad.addColorStop(1, '#78350f');
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(CX - 150, DRUM_BOTTOM - 8, 300, 32);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(CX - 170, DRUM_BOTTOM + 24, 340, 22);
+
+      // 球艙玻璃腔體背景
+      const drumGrad = ctx.createRadialGradient(CX - 70, CY - 90, 30, CX, CY, DR);
+      drumGrad.addColorStop(0, 'rgba(56, 189, 248, 0.12)');
+      drumGrad.addColorStop(0.75, 'rgba(15, 23, 42, 0.86)');
+      drumGrad.addColorStop(1, 'rgba(30, 41, 59, 0.96)');
+      ctx.fillStyle = drumGrad;
+      ctx.beginPath(); ctx.arc(CX, CY, DR, 0, Math.PI * 2); ctx.fill();
+
+      // 旋轉金屬攪拌葉片（視覺裝飾，轉速隨氣流變化）
+      bladeAngle += (0.015 + turb * 0.008);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.14)';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      for (let k = 0; k < 2; k++) {
+        const ang = bladeAngle + k * Math.PI;
+        ctx.beginPath();
+        ctx.moveTo(CX + Math.cos(ang) * 45, CY + Math.sin(ang) * 45);
+        ctx.lineTo(CX + Math.cos(ang) * (DR - 35), CY + Math.sin(ang) * (DR - 35));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 3. 貫穿球艙中央的透明玻璃升球管＋頂部彎管滑道
+      ctx.save();
+      const pipeGrad = ctx.createLinearGradient(CX - PIPE_HALF_W, 0, CX + PIPE_HALF_W, 0);
+      pipeGrad.addColorStop(0, 'rgba(125, 211, 252, 0.25)');
+      pipeGrad.addColorStop(0.5, 'rgba(15, 23, 42, 0.45)');
+      pipeGrad.addColorStop(1, 'rgba(125, 211, 252, 0.25)');
+      ctx.strokeStyle = pipeGrad;
       ctx.lineWidth = PIPE_HALF_W * 2;
       ctx.lineCap = 'butt';
       ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(CX, DRUM_BOTTOM + 52);
+      ctx.moveTo(CX, DRUM_BOTTOM + 60);
       ctx.lineTo(CX, TOP_ARC_Y);
       ctx.lineTo(DROP_X, TOP_ARC_Y);
       ctx.lineTo(DROP_X, TT + 6);
       ctx.stroke();
 
-      // 透明玻璃管壁線條（左右兩側虛實線，讓玩家看清推桿在管內上升）
-      ctx.strokeStyle = 'rgba(125, 211, 252, 0.42)';
-      ctx.lineWidth = 2.5;
+      // 雙層玻璃管壁線條
+      ctx.strokeStyle = (rodState === 'waiting' || rodState === 'lifting') ? 'rgba(74, 222, 128, 0.75)' : 'rgba(186, 230, 253, 0.48)';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(CX - PIPE_HALF_W, DRUM_BOTTOM + 52);
+      ctx.moveTo(CX - PIPE_HALF_W, DRUM_BOTTOM + 60);
       ctx.lineTo(CX - PIPE_HALF_W, TOP_ARC_Y - PIPE_HALF_W);
       ctx.lineTo(DROP_X + PIPE_HALF_W, TOP_ARC_Y - PIPE_HALF_W);
       ctx.lineTo(DROP_X + PIPE_HALF_W, TT);
 
-      ctx.moveTo(CX + PIPE_HALF_W, DRUM_BOTTOM + 52);
+      ctx.moveTo(CX + PIPE_HALF_W, DRUM_BOTTOM + 60);
       ctx.lineTo(CX + PIPE_HALF_W, TOP_ARC_Y + PIPE_HALF_W);
       ctx.lineTo(DROP_X - PIPE_HALF_W, TOP_ARC_Y + PIPE_HALF_W);
       ctx.lineTo(DROP_X - PIPE_HALF_W, TT);
       ctx.stroke();
+
+      // 球艙頂部與底部的黃銅法蘭固定環
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(CX - PIPE_HALF_W - 6, CY - DR - 8, (PIPE_HALF_W + 6) * 2, 14);
+      ctx.fillRect(CX - PIPE_HALF_W - 6, DRUM_BOTTOM - 4, (PIPE_HALF_W + 6) * 2, 14);
       ctx.restore();
 
       // 4. 更新推桿位置與狀態
-      const WELL_BOTTOM_Y = DRUM_BOTTOM + 44; // 推桿降下後留出給1顆球滾進凹槽的高度
+      const WELL_BOTTOM_Y = DRUM_BOTTOM + 54;
       if (rodState === 'waiting') {
-        // 推桿往下縮到凹槽底部
-        if (rodTopY < WELL_BOTTOM_Y) rodTopY = Math.min(WELL_BOTTOM_Y, rodTopY + 5);
+        if (rodTopY < WELL_BOTTOM_Y) rodTopY = Math.min(WELL_BOTTOM_Y, rodTopY + 5.5);
       } else if (rodState === 'lifting' && activeLiftedBall) {
-        // 推桿托著球，以六合彩經典速度緩慢垂直往上升起（每幀 3.8px）
-        rodTopY -= 3.8;
+        rodTopY -= 4.0;
         activeLiftedBall.x = CX;
         activeLiftedBall.y = rodTopY - BR;
-        // 推升到頂部彎管高度時，彩球離開推桿進入頂部水平滑道，推桿開始降回底部！
         if (activeLiftedBall.y <= TOP_ARC_Y) {
           activeLiftedBall.y = TOP_ARC_Y;
           slidingBalls.push({
             num: activeLiftedBall.num, x: CX, y: TOP_ARC_Y, r: BR,
             stage: 'right', slot: activeLiftedBall.slot,
-            c1: activeLiftedBall.c1, c2: activeLiftedBall.c2
+            c1: activeLiftedBall.c1, c2: activeLiftedBall.c2, c3: activeLiftedBall.c3
           });
           activeLiftedBall = null;
           rodState = 'returning';
           updUI();
         }
       } else if (rodState === 'returning') {
-        // 推桿緩慢降回球艙底部基準線
-        rodTopY += 7.5;
+        rodTopY += 8.0;
         if (rodTopY >= DRUM_BOTTOM) {
           rodTopY = DRUM_BOTTOM;
           if (tot < targetCount && tot < 5) {
@@ -437,31 +512,30 @@
         }
       }
 
-      // 5. 更新艙內未抽出彩球的物理碰撞（含與中央垂直導管、底部凹槽與推桿的真實碰撞）
-      const wellOpen = (rodState === 'waiting' && rodTopY >= WELL_BOTTOM_Y - 4 && !activeLiftedBall);
+      // 5. 更新艙內大球物理碰撞
+      const wellOpen = (rodState === 'waiting' && rodTopY >= WELL_BOTTOM_Y - 5 && !activeLiftedBall);
 
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
-        b.vy += 0.42;
+        b.vy += 0.44;
 
         if (turb > 0.4) {
           const dxC = b.x - CX;
-          if (b.y > CY + 10 && Math.abs(dxC) > 35) {
-            b.vy -= (1.5 + turb * 0.13);
-            b.vx += (dxC > 0 ? -0.55 : 0.55);
+          if (b.y > CY + 10 && Math.abs(dxC) > 38) {
+            b.vy -= (1.55 + turb * 0.14);
+            b.vx += (dxC > 0 ? -0.58 : 0.58);
           }
-          b.vx += -(b.y - CY) * 0.0021 * turb;
-          b.vy += (b.x - CX) * 0.0021 * turb;
+          b.vx += -(b.y - CY) * 0.0022 * turb;
+          b.vy += (b.x - CX) * 0.0022 * turb;
         }
 
-        // 當底部凹槽開啟且球滾到中央底部入口上方，物理判定滾進凹槽（一次絕對只進 1 顆）
-        if (wellOpen && Math.abs(b.x - CX) <= PIPE_HALF_W - 4 && b.y >= DRUM_BOTTOM - 26 && b.vy > -2) {
+        if (wellOpen && Math.abs(b.x - CX) <= PIPE_HALF_W - 4 && b.y >= DRUM_BOTTOM - 30 && b.vy > -2) {
           const cap = balls.splice(i, 1)[0];
           activeLiftedBall = {
             num: cap.num, x: CX, y: rodTopY - BR,
-            slot: tot, c1: cap.c1, c2: cap.c2
+            slot: tot, c1: cap.c1, c2: cap.c2, c3: cap.c3
           };
-          rodState = 'lifting'; // 立刻鎖定進入頂升階段，第二顆球絕不會進槽
+          rodState = 'lifting';
           updUI();
           continue;
         }
@@ -469,8 +543,7 @@
         b.vx *= 0.985; b.vy *= 0.985;
         b.x += b.vx; b.y += b.vy;
 
-        // 球艙內壁反彈
-        const dx = b.x - CX, dy = b.y - CY, dist = Math.hypot(dx, dy), maxD = DR - BR - 3;
+        const dx = b.x - CX, dy = b.y - CY, dist = Math.hypot(dx, dy), maxD = DR - BR - 4;
         const enteringWell = wellOpen && dy > 0 && Math.abs(dx) <= PIPE_HALF_W - 4;
         if (dist > maxD && !enteringWell) {
           const nx = dx / dist, ny = dy / dist;
@@ -478,25 +551,23 @@
           const dot = b.vx * nx + b.vy * ny;
           b.vx = (b.vx - 2 * dot * nx) * 0.85;
           b.vy = (b.vy - 2 * dot * ny) * 0.85;
-          // 凹槽開啟時，底部兩側球微向中央滾動
-          if (wellOpen && dy > 140 && Math.abs(dx) < 140) {
-            b.vx += (dx > 0 ? -0.55 : 0.55);
+          if (wellOpen && dy > 150 && Math.abs(dx) < 160) {
+            b.vx += (dx > 0 ? -0.6 : 0.6);
           }
         }
 
-        // 當推桿正在貫穿球艙上升或下降時，推桿與周圍彩球產生真實碰撞排開效果
         if (rodTopY < DRUM_BOTTOM - 5 && b.y > rodTopY - BR) {
           const minSep = PIPE_HALF_W + BR;
           const dPipe = b.x - CX;
           if (Math.abs(dPipe) < minSep) {
             const pushDir = dPipe >= 0 ? 1 : -1;
             b.x = CX + pushDir * minSep;
-            b.vx += pushDir * 3.2;
+            b.vx += pushDir * 3.5;
           }
         }
       }
 
-      // 球與球彈性碰撞
+      // 大球之間彈性碰撞
       for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
         const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = BR * 2;
         if (dist > 0 && dist < minD) {
@@ -510,57 +581,63 @@
         }
       }
 
-      balls.forEach(b => drawB(b.x, b.y, BR, b.num, b.c1, b.c2));
+      balls.forEach(b => drawB(b.x, b.y, BR, b.num, b.c1, b.c2, b.c3, false));
 
-      // 6. 繪製「金色機械推桿＋凹槽托盤」
+      // 6. 金色機械推桿＋弧形托碗
       ctx.save();
       const rodGrad = ctx.createLinearGradient(CX - 14, 0, CX + 14, 0);
-      rodGrad.addColorStop(0, '#b45309');
-      rodGrad.addColorStop(0.5, '#fde047');
-      rodGrad.addColorStop(1, '#b45309');
+      rodGrad.addColorStop(0, '#92400e');
+      rodGrad.addColorStop(0.45, '#fef08a');
+      rodGrad.addColorStop(0.75, '#f59e0b');
+      rodGrad.addColorStop(1, '#78350f');
       ctx.fillStyle = rodGrad;
-      // 推桿主軸（從托盤一路延伸到機器底部底座）
-      ctx.fillRect(CX - 10, rodTopY + 6, 20, (DRUM_BOTTOM + 75) - rodTopY);
-      // 推桿頂部弧形托盤（穩穩托住彩球）
+      ctx.fillRect(CX - 11, rodTopY + 8, 22, (DRUM_BOTTOM + 75) - rodTopY);
+
+      // 托碗造型
       ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(CX - PIPE_HALF_W + 2, rodTopY - 2, (PIPE_HALF_W - 2) * 2, 10);
+      ctx.beginPath();
+      ctx.arc(CX, rodTopY - 2, PIPE_HALF_W - 2, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.lineTo(CX - PIPE_HALF_W + 4, rodTopY + 10);
+      ctx.lineTo(CX + PIPE_HALF_W - 4, rodTopY + 10);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
 
-      // 7. 繪製正在被推桿頂升中的彩球
+      // 7. 頂升中的彩球
       if (activeLiftedBall) {
-        drawB(activeLiftedBall.x, activeLiftedBall.y, BR + 2, activeLiftedBall.num, activeLiftedBall.c1, activeLiftedBall.c2, true);
+        drawB(activeLiftedBall.x, activeLiftedBall.y, BR + 2, activeLiftedBall.num, activeLiftedBall.c1, activeLiftedBall.c2, activeLiftedBall.c3, true);
       }
 
-      // 8. 更新並繪製「頂部滑道橫移 -> 落入中獎艙」的彩球
+      // 8. 頂部滑道橫移 -> 落入中獎艙
       for (let i = slidingBalls.length - 1; i >= 0; i--) {
         const p = slidingBalls[i];
         if (p.stage === 'right') {
-          p.x += 13;
+          p.x += 14;
           if (p.x >= DROP_X) { p.x = DROP_X; p.stage = 'down'; p.vy = 5; }
         } else if (p.stage === 'down') {
-          p.vy += 1.4;
+          p.vy += 1.45;
           p.y += p.vy;
           p.r += (TBR - p.r) * 0.14;
           if (p.y >= TF) {
-            const tx = 135 + p.slot * 96;
+            const tx = 132 + p.slot * 108;
             tray.push({
               num: p.num, x: p.x, y: TF,
               vx: (tx - p.x) * 0.14, vy: -Math.abs(p.vy) * 0.35,
-              tx, r: TBR, c1: p.c1, c2: p.c2
+              tx, r: TBR, c1: p.c1, c2: p.c2, c3: p.c3
             });
             slidingBalls.splice(i, 1);
             if (tray.length === 5) {
               const five = tray.map(k => k.num).sort((a, b) => a - b);
-              saveHist('六合彩推桿機', five.map(n => String(n).padStart(2, '0')).join(' · '));
+              saveHist('精工推桿機', five.map(n => String(n).padStart(2, '0')).join(' · '));
             }
             updUI();
             continue;
           }
         }
-        drawB(p.x, p.y, p.r, p.num, p.c1, p.c2, true);
+        drawB(p.x, p.y, p.r, p.num, p.c1, p.c2, p.c3, true);
       }
 
-      // 9. 繪製已進入中獎艙並滾動排隊的彩球
+      // 9. 中獎艙大球排隊
       tray.forEach(t => {
         if (t.y < TF || t.vy !== 0) {
           t.vy += 0.95; t.y += t.vy;
@@ -568,8 +645,22 @@
         }
         t.vx = (t.vx + (t.tx - t.x) * 0.05) * 0.78;
         t.x += t.vx;
-        drawB(t.x, t.y, t.r, t.num, t.c1, t.c2);
+        drawB(t.x, t.y, t.r, t.num, t.c1, t.c2, t.c3, false);
       });
+
+      // 10. 球艙外圈香檳金金屬環與玻璃弧形反光（最上層前景）
+      ctx.save();
+      ctx.strokeStyle = (rodState === 'waiting' || rodState === 'lifting') ? '#4ade80' : '#f59e0b';
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.arc(CX, CY, DR, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(CX, CY, DR - 18, Math.PI * 1.12, Math.PI * 1.42);
+      ctx.stroke();
+      ctx.restore();
 
       turb *= 0.978;
       aid = requestAnimationFrame(tick);
@@ -582,7 +673,7 @@
     document.getElementById('drawOneBtn').onclick = () => {
       const tot = (activeLiftedBall ? 1 : 0) + slidingBalls.length + tray.length;
       if (tot >= 5) return alert('已抽滿 5 顆號碼！按「🔄 重置」可重新再抽。');
-      if (rodState !== 'idle') return; // 推桿運作中不重複觸發
+      if (rodState !== 'idle') return;
       targetCount = tot + 1;
       rodState = 'waiting';
       updUI();
@@ -599,7 +690,7 @@
     document.getElementById('copyShakeBtn').onclick = () => {
       if (tray.length !== 5) return alert('請先讓 5 顆號碼球都進中獎艙再複製！');
       const f = tray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0'));
-      navigator.clipboard.writeText(`六合彩推桿開獎機 539：${f.join(', ')}`);
+      navigator.clipboard.writeText(`精工推桿開獎機 539：${f.join(', ')}`);
       alert(`已複製（由小到大）：${f.join(', ')}`);
     };
     document.getElementById('motionBtn').onclick = async () => {
