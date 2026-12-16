@@ -1,1 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="幸運539" />
+  <title>AI 生日幸運 539</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --accent:#f59e0b; --accent2:#38bdf8; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; padding:env(safe-area-inset-top,20px) 16px 40px; font-family:-apple-system,sans-serif; background:linear-gradient(160deg,#090d16,#162038); color:var(--text); min-height:100vh; }
+    .container { max-width:440px; margin:0 auto; }
+    header { text-align:center; padding:12px 0 14px; }
+    header h1 { margin:0; font-size:24px; background:linear-gradient(90deg,#fde047,#f59e0b); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    header p { margin:5px 0 0; font-size:13px; color:var(--muted); }
+    .tabs { display:flex; background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:4px; margin-bottom:16px; gap:4px; }
+    .tab-btn { flex:1; padding:10px 4px; border:none; border-radius:10px; background:transparent; color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; }
+    .tab-btn.active { background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; }
+    .card { background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:18px; margin-bottom:16px; }
+    .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .label { font-size:14px; color:var(--muted); }
+    .badge { background:rgba(56,189,248,0.15); color:var(--accent2); padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:600; }
+    input { width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.15); background:#0f172a; color:#fff; font-size:15px; margin:8px 0 12px; outline:none; }
+    button.primary { width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; font-size:16px; font-weight:700; cursor:pointer; }
+    button.primary:disabled { opacity:0.6; }
+    .balls { display:flex; justify-content:space-between; gap:8px; margin:16px 0 14px; }
+    .ball { width:52px; height:52px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#fef08a,#f59e0b 65%,#b45309); color:#0f172a; font-size:21px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+    .ball.empty { background:rgba(255,255,255,0.06); color:var(--muted); border:1px dashed rgba(255,255,255,0.2); }
+    .ai-note { background:rgba(15,23,42,0.75); border-left:3px solid var(--accent); padding:12px 14px; border-radius:10px; font-size:13.5px; line-height:1.6; color:#e2e8f0; }
+    .sub-actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+    .btn-sub { flex:1; min-width:95px; padding:10px 8px; border-radius:10px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.05); color:var(--text); font-size:13px; cursor:pointer; }
+    .pool-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:12px 0; }
+    .pool-ball { padding:10px 0; border-radius:12px; border:1px solid rgba(255,255,255,0.14); background:rgba(15,23,42,0.8); color:#e2e8f0; font-size:16px; font-weight:700; text-align:center; cursor:pointer; }
+    .pool-ball.selected { background:linear-gradient(135deg,#fde047,#f59e0b); color:#0f172a; }
+    .pool-count { display:block; font-size:10px; opacity:0.75; margin-top:2px; }
+    .draw-list { max-height:220px; overflow-y:auto; margin-top:8px; }
+    .draw-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12px; }
+    .draw-chip { background:rgba(56,189,248,0.14); color:#7dd3fc; padding:3px 7px; border-radius:6px; font-weight:700; margin-left:4px; }
+    #lotteryCanvas { width:100%; max-width:350px; height:auto; display:block; margin:0 auto; border-radius:18px; background:#090d16; border:1px solid rgba(255,255,255,0.1); }
+    .status-bar { text-align:center; font-size:12.5px; color:#7dd3fc; margin-top:8px; min-height:20px; }
+    .history-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12.5px; }
+    .btn-del { background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; font-size:12px; padding:4px 9px; border-radius:8px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>✨ AI 幸運 539 助手</h1>
+      <p>生日推演 × 官方近10期 × 六合彩式推桿攪珠機</p>
+    </header>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="t1">🔮 生日算號</button>
+      <button type="button" class="tab-btn" id="t2">📊 近10期選號</button>
+      <button type="button" class="tab-btn" id="t3">🎱 手搖開獎機</button>
+    </div>
 
+    <div id="p1">
+      <div class="card">
+        <div class="row"><span class="label">今日運算基準日</span><span class="badge" id="todayText">載入中...</span></div>
+        <label class="label">請選擇西元生日：</label>
+        <input type="date" id="birthday" />
+        <details id="keyBox">
+          <summary style="font-size:13px;color:#38bdf8;cursor:pointer;">⚙️ 設定 Gemini API 金鑰（展開/收合）</summary>
+          <input type="password" id="apiKeyInput" placeholder="貼上 AIza 開頭的 Gemini API Key" />
+          <div id="keyStatus" style="font-size:12px;color:#4ade80;"></div>
+        </details>
+        <div style="height:12px;"></div>
+        <button type="button" class="primary" id="calcBtn">🔮 連線 Gemini AI 演算今日號碼</button>
+      </div>
+      <div class="card">
+        <div class="row" style="margin-bottom:0;"><span class="label">今日專屬 5 碼（01～39）</span><span class="label" id="luckScore"></span></div>
+        <div class="balls" id="ballsBox"><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div></div>
+        <div class="ai-note" id="aiReason">設定好金鑰並輸入生日後，點擊上方按鈕即可演算。</div>
+        <div class="sub-actions" id="actionRow" style="display:none;">
+          <button type="button" class="btn-sub" id="copyBdayBtn">📋 複製號碼</button>
+          <button type="button" class="btn-sub" id="rerollBtn">🔄 換一組靈感</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="p2" style="display:none;">
+      <div class="card">
+        <div class="row"><span class="label">近 10 期獎號池選 5 碼</span><span class="badge" id="selBadge">已選 0 / 5</span></div>
+        <div class="balls" id="recentPickedBox"><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div></div>
+        <div class="ai-note" id="recentAiNote">點擊下方近 10 期開出過的號碼球湊滿 5 碼，或讓 AI 精選。</div>
+        <div class="pool-grid" id="poolGrid"></div>
+        <div class="sub-actions"><button type="button" class="primary" id="recentAiBtn">🧠 AI 從近10期精選 5 碼</button></div>
+        <div class="sub-actions">
+          <button type="button" class="btn-sub" id="randPoolBtn">🎲 隨機5碼</button>
+          <button type="button" class="btn-sub" id="clearPoolBtn">🧹 清除</button>
+          <button type="button" class="btn-sub" id="copyPoolBtn">📋 複製紀錄</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row"><span class="label">近 10 期開獎明細</span><button type="button" class="btn-del" style="color:#7dd3fc;border-color:#38bdf8;" id="reloadBtn">🔄 重讀</button></div>
+        <div id="metaText" style="font-size:11.5px;color:#4ade80;margin-bottom:6px;">⏳ 載入中...</div>
+        <div class="draw-list" id="drawList"></div>
+      </div>
+    </div>
+
+    <div id="p3" style="display:none;">
+      <div class="card">
+        <div class="row"><span class="label">六合彩推桿頂升（<strong id="shakeCount" style="color:#fde047;">0</strong> / 5 碼）</span><button type="button" class="btn-del" style="color:#7dd3fc;border-color:#38bdf8;" id="motionBtn">📱 搖手機感應</button></div>
+        <canvas id="lotteryCanvas" width="700" height="840"></canvas>
+        <div class="status-bar" id="gateStatus">💡 搖手機或按「攪拌吹球」，按「推桿頂升抽 1 碼」從下面推球上來！</div>
+        <div class="sub-actions">
+          <button type="button" class="btn-sub" style="color:#7dd3fc;font-weight:700;" id="spinBtn">🌪️ 攪拌滾球</button>
+          <button type="button" class="primary" style="flex:1.5;" id="drawOneBtn">⬆️ 推桿頂升抽 1 碼</button>
+        </div>
+        <div class="sub-actions">
+          <button type="button" class="btn-sub" id="drawAllBtn">⚡ 連續頂升 5 球</button>
+          <button type="button" class="btn-sub" id="resetBtn">🔄 重置</button>
+          <button type="button" class="btn-sub" id="copyShakeBtn">📋 複製紀錄</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="histCard" style="display:none;">
+      <div class="row"><span class="label">最近運算紀錄</span><button type="button" class="btn-del" id="clearHistBtn">🗑️ 清空全部</button></div>
+      <div id="histList"></div>
+    </div>
+  </div>
+
+  <script>
+    const d = new Date();
+    const yyyy = d.getFullYear(), mm = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+    const todayStr = `${yyyy}-${mm}-${dd}`;
+    document.getElementById('todayText').textContent = `${yyyy}/${mm}/${dd}`;
+
+    const bdayEl = document.getElementById('birthday'), keyEl = document.getElementById('apiKeyInput'), keyStat = document.getElementById('keyStatus');
+    bdayEl.value = localStorage.getItem('user_bday_539') || '';
+    keyEl.value = localStorage.getItem('gemini_api_key_539') || '';
+    keyStat.textContent = keyEl.value ? '✅ 已儲存金鑰' : '⚠️ 請貼上 Gemini API 金鑰';
+    if (!keyEl.value) document.getElementById('keyBox').open = true;
+    keyEl.onchange = () => { localStorage.setItem('gemini_api_key_539', keyEl.value.trim()); keyStat.textContent = keyEl.value.trim() ? '✅ 金鑰已儲存' : '⚠️ 已清除'; };
+
+    function setTab(n) {
+      [1,2,3].forEach(i => {
+        document.getElementById('p' + i).style.display = i === n ? 'block' : 'none';
+        document.getElementById('t' + i).classList.toggle('active', i === n);
+      });
+      if (n === 2 && !draws.length) loadDraws();
+      if (n === 3) { startDrum(); boost(18); } else stopDrum();
+    }
+    document.getElementById('t1').onclick = () => setTab(1);
+    document.getElementById('t2').onclick = () => setTab(2);
+    document.getElementById('t3').onclick = () => setTab(3);
+
+    function saveHist(tag, nums) {
+      const list = JSON.parse(localStorage.getItem('hist_539') || '[]');
+      list.unshift({ date: `${mm}/${dd}`, bday: tag, nums });
+      localStorage.setItem('hist_539', JSON.stringify(list.slice(0, 8)));
+      renderHist();
+    }
+    function renderHist() {
+      const list = JSON.parse(localStorage.getItem('hist_539') || '[]');
+      const card = document.getElementById('histCard');
+      if (!list.length) { card.style.display = 'none'; return; }
+      card.style.display = 'block';
+      document.getElementById('histList').innerHTML = list.map((it, idx) =>
+        `<div class="history-item"><span>${it.date}（${it.bday}）</span><div><strong style="color:#fde047;margin-right:8px;">${it.nums}</strong><button type="button" class="btn-del" onclick="delHist(${idx})">✕</button></div></div>`
+      ).join('');
+    }
+    window.delHist = (idx) => { const l = JSON.parse(localStorage.getItem('hist_539') || '[]'); l.splice(idx, 1); localStorage.setItem('hist_539', JSON.stringify(l)); renderHist(); };
+    document.getElementById('clearHistBtn').onclick = () => { if (confirm('確定清空全部紀錄？')) { localStorage.removeItem('hist_539'); renderHist(); } };
+    renderHist();
+
+    async function askAI(prompt) {
+      const key = keyEl.value.trim();
+      if (!key) { setTab(1); document.getElementById('keyBox').open = true; throw new Error('請先貼上 Gemini API 金鑰'); }
+      for (const m of ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview']) {
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.9 } })
+          });
+          const j = await r.json();
+          if (r.ok && j.candidates?.[0]?.content?.parts?.[0]?.text) return { text: j.candidates[0].content.parts[0].text, model: m };
+        } catch (e) {}
+      }
+      throw new Error('AI 伺服器忙碌中，請稍後再試');
+    }
+
+    let curNums = [], tries = 0;
+    async function runBday(reroll) {
+      if (!bdayEl.value) return alert('請先選擇生日！');
+      localStorage.setItem('user_bday_539', bdayEl.value);
+      tries = reroll ? tries + 1 : 1;
+      const btn = document.getElementById('calcBtn');
+      btn.disabled = true; btn.textContent = '🧠 AI 推演中...';
+      try {
+        const { text, model } = await askAI(`台灣今彩539選號顧問。生日:${bdayEl.value},今日:${todayStr},第${tries}次。從1~39挑5個不重複整數並給80字內繁中解析。回傳JSON:{"numbers":[1,2,3,4,5],"score":92,"analysis":"..."}`);
+        const res = JSON.parse(text);
+        let nums = [...new Set((res.numbers || []).map(Number).filter(n => n >= 1 && n <= 39))];
+        while (nums.length < 5) { const r = Math.floor(Math.random() * 39) + 1; if (!nums.includes(r)) nums.push(r); }
+        curNums = nums.slice(0, 5).sort((a, b) => a - b).map(n => String(n).padStart(2, '0'));
+        document.getElementById('ballsBox').innerHTML = curNums.map(n => `<div class="ball">${n}</div>`).join('');
+        document.getElementById('luckScore').textContent = `契合度 ${res.score || 90}%`;
+        document.getElementById('aiReason').innerHTML = `<strong style="color:#fde047;">✨ ${model}</strong><br>${res.analysis}`;
+        document.getElementById('actionRow').style.display = 'flex';
+        saveHist(`生日 ${bdayEl.value}`, curNums.join(' · '));
+      } catch (e) { alert(e.message); }
+      finally { btn.disabled = false; btn.textContent = '🔮 連線 Gemini AI 演算今日號碼'; }
+    }
+    document.getElementById('calcBtn').onclick = () => runBday(false);
+    document.getElementById('rerollBtn').onclick = () => runBday(true);
+    document.getElementById('copyBdayBtn').onclick = () => { navigator.clipboard.writeText(`生日 AI 539：${curNums.join(', ')}`); alert('已複製！'); };
+
+    let draws = [], selPool = [];
+    async function loadDraws() {
+      const meta = document.getElementById('metaText');
+      try {
+        const r = await fetch(`./draws.json?t=${Date.now()}`);
+        if (!r.ok) throw new Error('找不到 draws.json');
+        const p = await r.json();
+        draws = (p.draws || []).slice(0, 10);
+        localStorage.setItem('official_10_draws_539', JSON.stringify(p));
+        meta.textContent = `✅ ${p.source || '官方'}（${p.updatedAt || '最新'}）`;
+        renderPool();
+      } catch (e) {
+        const c = JSON.parse(localStorage.getItem('official_10_draws_539') || 'null');
+        if (c && c.draws) { draws = c.draws.slice(0, 10); meta.textContent = `⚠️ 快取（${c.updatedAt}）`; renderPool(); }
+        else meta.textContent = `❌ ${e.message}`;
+      }
+    }
+    function renderPool() {
+      document.getElementById('drawList').innerHTML = draws.map(x => `<div class="draw-row"><span>${x.date}</span><div>${x.nums.map(n => `<span class="draw-chip">${String(n).padStart(2,'0')}</span>`).join('')}</div></div>`).join('');
+      const freq = {}; draws.forEach(x => x.nums.forEach(n => freq[n] = (freq[n] || 0) + 1));
+      const pool = Object.keys(freq).map(Number).sort((a, b) => a - b);
+      document.getElementById('poolGrid').innerHTML = pool.map(n => `<button type="button" class="pool-ball ${selPool.includes(n)?'selected':''}" onclick="togPool(${n})">${String(n).padStart(2,'0')}<span class="pool-count">開${freq[n]}次</span></button>`).join('');
+      document.getElementById('selBadge').textContent = `已選 ${selPool.length} / 5`;
+      document.getElementById('recentPickedBox').innerHTML = [0,1,2,3,4].map(i => selPool[i] !== undefined ? `<div class="ball">${String(selPool[i]).padStart(2,'0')}</div>` : `<div class="ball empty">?</div>`).join('');
+    }
+    window.togPool = (n) => {
+      if (selPool.includes(n)) selPool = selPool.filter(x => x !== n);
+      else { if (selPool.length >= 5) return alert('最多選 5 顆！'); selPool.push(n); }
+      selPool.sort((a, b) => a - b); renderPool();
+    };
+    document.getElementById('reloadBtn').onclick = loadDraws;
+    document.getElementById('clearPoolBtn').onclick = () => { selPool = []; renderPool(); };
+    document.getElementById('randPoolBtn').onclick = () => {
+      const freq = {}; draws.forEach(x => x.nums.forEach(n => freq[n] = true));
+      const p = Object.keys(freq).map(Number); if (p.length < 5) return alert('資料不足');
+      selPool = []; while (selPool.length < 5) selPool.push(p.splice(Math.floor(Math.random()*p.length),1)[0]);
+      selPool.sort((a,b)=>a-b); renderPool();
+    };
+    document.getElementById('copyPoolBtn').onclick = () => {
+      if (selPool.length !== 5) return alert('請先選滿 5 顆！');
+      const s = selPool.map(n => String(n).padStart(2,'0'));
+      navigator.clipboard.writeText(`近10期 539：${s.join(', ')}`); saveHist('近10期選號', s.join(' · ')); alert('已複製並紀錄！');
+    };
+    document.getElementById('recentAiBtn').onclick = async () => {
+      const freq = {}; draws.forEach(x => x.nums.forEach(n => freq[n] = true));
+      const p = Object.keys(freq).map(Number).sort((a,b)=>a-b); if (p.length < 5) return alert('尚無獎號資料');
+      const btn = document.getElementById('recentAiBtn'); btn.disabled = true; btn.textContent = '🧠 分析中...';
+      try {
+        const { text, model } = await askAI(`從號碼池${JSON.stringify(p)}挑5個不重複整數並給70字內繁中走勢分析。回傳JSON:{"numbers":[1,2,3,4,5],"analysis":"..."}`);
+        const res = JSON.parse(text);
+        let nums = [...new Set((res.numbers||[]).map(Number).filter(n => p.includes(n)))];
+        for (const c of p) if (nums.length < 5 && !nums.includes(c)) nums.push(c);
+        selPool = nums.slice(0,5).sort((a,b)=>a-b); renderPool();
+        document.getElementById('recentAiNote').innerHTML = `<strong style="color:#fde047;">✨ ${model}</strong><br>${res.analysis}`;
+        saveHist('近10期AI精選', selPool.map(n=>String(n).padStart(2,'0')).join(' · '));
+      } catch (e) { alert(e.message); }
+      finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
+    };
+
+    // ===== 分頁 3：早期香港六合彩式「底部推桿垂直頂升」攪珠機 =====
+    const cvs = document.getElementById('lotteryCanvas'), ctx = cvs.getContext('2d');
+    const CX = 285, CY = 365, DR = 220, BR = 20;
+    // 貫穿球艙中央的垂直透明導管與底部推桿幾何座標
+    const PIPE_HALF_W = 25;
+    const DRUM_BOTTOM = CY + DR; // 585
+    const DRUM_TOP = CY - DR;    // 145
+    const TOP_ARC_Y = 58;        // 頂部彎管最高點
+    const DROP_X = 625;          // 右側落球滑道 X
+    const TL = 70, TR = 655, TT = 695, TB = 795, TBR = 36, TF = 751;
+    const COLS = [['#fef08a','#f59e0b'],['#bae6fd','#0284c7'],['#fecdd3','#e11d48'],['#bbf7d0','#16a34a'],['#e9d5ff','#9333ea']];
+
+    let balls = [], activeLiftedBall = null, slidingBalls = [], tray = [];
+    let aid = null, turb = 0, shakeOk = false;
+    // 推桿狀態機：'idle'(推桿頂在底部擋住洞口) | 'waiting'(推桿下降46px露出凹槽等球滾入) | 'lifting'(托球緩慢垂直升起) | 'returning'(推桿緩慢降回底部)
+    let rodState = 'idle';
+    let rodTopY = DRUM_BOTTOM; // 推桿頂端托盤的 Y 座標
+    let targetCount = 0;
+
+    function initDrum() {
+      balls = []; activeLiftedBall = null; slidingBalls = []; tray = [];
+      rodState = 'idle'; rodTopY = DRUM_BOTTOM; targetCount = 0;
+      const s = performance.now() % 1000;
+      for (let i = 1; i <= 39; i++) {
+        const side = (i % 2 === 0 ? 1 : -1);
+        const rx = side * (45 + ((i * 29 + s) % 145));
+        const ry = -120 + ((i * 37 + s) % 240);
+        const c = COLS[i % 5];
+        balls.push({ num: i, x: CX + rx, y: CY + ry, vx: side * 5, vy: Math.sin(i) * 5, c1: c[0], c2: c[1] });
+      }
+      updUI();
+    }
+    initDrum();
+
+    function updUI() {
+      const tot = (activeLiftedBall ? 1 : 0) + slidingBalls.length + tray.length;
+      document.getElementById('shakeCount').textContent = Math.min(5, tot);
+      const st = document.getElementById('gateStatus');
+      if (tot >= 5 && !activeLiftedBall && slidingBalls.length === 0) {
+        st.textContent = '🎉 5 顆彩球已全數由底部推桿頂升選出！';
+        st.style.color = '#fde047';
+      } else if (rodState === 'waiting') {
+        st.textContent = `🟡 底部凹槽已開啟！等待第 ${tot + 1} 顆彩球滾進管口...`;
+        st.style.color = '#4ade80';
+      } else if (rodState === 'lifting') {
+        st.textContent = `⬆️ 金色推桿正托著第 ${tot} 號球緩慢往上升起...`;
+        st.style.color = '#fde047';
+      } else if (rodState === 'returning') {
+        st.textContent = `⬇️ 推桿正降回底部復位...`;
+        st.style.color = '#38bdf8';
+      } else {
+        st.textContent = '💡 搖手機或按「攪拌滾球」，按「推桿頂升抽 1 碼」從下面推球上來！';
+        st.style.color = '#7dd3fc';
+      }
+    }
+
+    function boost(p = 22) {
+      turb = Math.min(38, turb + p);
+      balls.forEach((b, i) => {
+        const a = ((i * 53 + performance.now()) % 360) * Math.PI / 180;
+        b.vx += Math.cos(a) * 10;
+        b.vy += Math.sin(a) * 10 - 7;
+      });
+    }
+
+    function drawB(x, y, r, num, c1, c2, glow = false) {
+      ctx.save();
+      if (glow) { ctx.shadowColor = '#fde047'; ctx.shadowBlur = 18; }
+      const g = ctx.createRadialGradient(x - r*0.3, y - r*0.3, 2, x, y, r);
+      g.addColorStop(0, c1); g.addColorStop(1, c2);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(x, y, r*0.58, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.font = `800 ${Math.round(r*0.82)}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(num).padStart(2,'0'), x, y + 1);
+      ctx.restore();
+    }
+
+    function tick() {
+      ctx.clearRect(0, 0, 700, 840);
+      const tot = (activeLiftedBall ? 1 : 0) + slidingBalls.length + tray.length;
+
+      // 1. 底部中獎號碼艙
+      ctx.fillStyle = 'rgba(15,23,42,0.95)';
+      ctx.fillRect(TL, TT, TR - TL, TB - TT);
+      ctx.strokeStyle = 'rgba(245,158,11,0.55)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(TL, TT, TR - TL, TB - TT);
+      for (let s = 0; s < 5; s++) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(135 + s*96, TF, TBR - 2, 0, Math.PI*2); ctx.stroke();
+      }
+      ctx.fillStyle = '#fde047'; ctx.font = '700 18px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🏆 中獎號碼艙（六合彩式推桿頂升出球）', 362, TB + 26);
+
+      // 2. 圓形透明攪拌球艙背景
+      ctx.fillStyle = 'rgba(15,23,42,0.88)';
+      ctx.beginPath(); ctx.arc(CX, CY, DR, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = (rodState === 'waiting' || rodState === 'lifting') ? '#4ade80' : 'rgba(245,158,11,0.5)';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      // 3. 繪製「貫穿球艙中央的垂直透明升球管」＋「頂部彎管滑道」
+      ctx.save();
+      // 管道內部微光底色（從底部推桿井 DRUM_BOTTOM+52 一路向上穿過球艙至 TOP_ARC_Y 再轉向右側落球道）
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.lineWidth = PIPE_HALF_W * 2;
+      ctx.lineCap = 'butt';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(CX, DRUM_BOTTOM + 52);
+      ctx.lineTo(CX, TOP_ARC_Y);
+      ctx.lineTo(DROP_X, TOP_ARC_Y);
+      ctx.lineTo(DROP_X, TT + 6);
+      ctx.stroke();
+
+      // 透明玻璃管壁線條（左右兩側虛實線，讓玩家看清推桿在管內上升）
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.42)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(CX - PIPE_HALF_W, DRUM_BOTTOM + 52);
+      ctx.lineTo(CX - PIPE_HALF_W, TOP_ARC_Y - PIPE_HALF_W);
+      ctx.lineTo(DROP_X + PIPE_HALF_W, TOP_ARC_Y - PIPE_HALF_W);
+      ctx.lineTo(DROP_X + PIPE_HALF_W, TT);
+
+      ctx.moveTo(CX + PIPE_HALF_W, DRUM_BOTTOM + 52);
+      ctx.lineTo(CX + PIPE_HALF_W, TOP_ARC_Y + PIPE_HALF_W);
+      ctx.lineTo(DROP_X - PIPE_HALF_W, TOP_ARC_Y + PIPE_HALF_W);
+      ctx.lineTo(DROP_X - PIPE_HALF_W, TT);
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. 更新推桿位置與狀態
+      const WELL_BOTTOM_Y = DRUM_BOTTOM + 44; // 推桿降下後留出給1顆球滾進凹槽的高度
+      if (rodState === 'waiting') {
+        // 推桿往下縮到凹槽底部
+        if (rodTopY < WELL_BOTTOM_Y) rodTopY = Math.min(WELL_BOTTOM_Y, rodTopY + 5);
+      } else if (rodState === 'lifting' && activeLiftedBall) {
+        // 推桿托著球，以六合彩經典速度緩慢垂直往上升起（每幀 3.8px）
+        rodTopY -= 3.8;
+        activeLiftedBall.x = CX;
+        activeLiftedBall.y = rodTopY - BR;
+        // 推升到頂部彎管高度時，彩球離開推桿進入頂部水平滑道，推桿開始降回底部！
+        if (activeLiftedBall.y <= TOP_ARC_Y) {
+          activeLiftedBall.y = TOP_ARC_Y;
+          slidingBalls.push({
+            num: activeLiftedBall.num, x: CX, y: TOP_ARC_Y, r: BR,
+            stage: 'right', slot: activeLiftedBall.slot,
+            c1: activeLiftedBall.c1, c2: activeLiftedBall.c2
+          });
+          activeLiftedBall = null;
+          rodState = 'returning';
+          updUI();
+        }
+      } else if (rodState === 'returning') {
+        // 推桿緩慢降回球艙底部基準線
+        rodTopY += 7.5;
+        if (rodTopY >= DRUM_BOTTOM) {
+          rodTopY = DRUM_BOTTOM;
+          if (tot < targetCount && tot < 5) {
+            rodState = 'waiting';
+            boost(12);
+          } else {
+            rodState = 'idle';
+          }
+          updUI();
+        }
+      }
+
+      // 5. 更新艙內未抽出彩球的物理碰撞（含與中央垂直導管、底部凹槽與推桿的真實碰撞）
+      const wellOpen = (rodState === 'waiting' && rodTopY >= WELL_BOTTOM_Y - 4 && !activeLiftedBall);
+
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const b = balls[i];
+        b.vy += 0.42;
+
+        if (turb > 0.4) {
+          const dxC = b.x - CX;
+          if (b.y > CY + 10 && Math.abs(dxC) > 35) {
+            b.vy -= (1.5 + turb * 0.13);
+            b.vx += (dxC > 0 ? -0.55 : 0.55);
+          }
+          b.vx += -(b.y - CY) * 0.0021 * turb;
+          b.vy += (b.x - CX) * 0.0021 * turb;
+        }
+
+        // 當底部凹槽開啟且球滾到中央底部入口上方，物理判定滾進凹槽（一次絕對只進 1 顆）
+        if (wellOpen && Math.abs(b.x - CX) <= PIPE_HALF_W - 4 && b.y >= DRUM_BOTTOM - 26 && b.vy > -2) {
+          const cap = balls.splice(i, 1)[0];
+          activeLiftedBall = {
+            num: cap.num, x: CX, y: rodTopY - BR,
+            slot: tot, c1: cap.c1, c2: cap.c2
+          };
+          rodState = 'lifting'; // 立刻鎖定進入頂升階段，第二顆球絕不會進槽
+          updUI();
+          continue;
+        }
+
+        b.vx *= 0.985; b.vy *= 0.985;
+        b.x += b.vx; b.y += b.vy;
+
+        // 球艙內壁反彈
+        const dx = b.x - CX, dy = b.y - CY, dist = Math.hypot(dx, dy), maxD = DR - BR - 3;
+        const enteringWell = wellOpen && dy > 0 && Math.abs(dx) <= PIPE_HALF_W - 4;
+        if (dist > maxD && !enteringWell) {
+          const nx = dx / dist, ny = dy / dist;
+          b.x = CX + nx * maxD; b.y = CY + ny * maxD;
+          const dot = b.vx * nx + b.vy * ny;
+          b.vx = (b.vx - 2 * dot * nx) * 0.85;
+          b.vy = (b.vy - 2 * dot * ny) * 0.85;
+          // 凹槽開啟時，底部兩側球微向中央滾動
+          if (wellOpen && dy > 140 && Math.abs(dx) < 140) {
+            b.vx += (dx > 0 ? -0.55 : 0.55);
+          }
+        }
+
+        // 當推桿正在貫穿球艙上升或下降時，推桿與周圍彩球產生真實碰撞排開效果
+        if (rodTopY < DRUM_BOTTOM - 5 && b.y > rodTopY - BR) {
+          const minSep = PIPE_HALF_W + BR;
+          const dPipe = b.x - CX;
+          if (Math.abs(dPipe) < minSep) {
+            const pushDir = dPipe >= 0 ? 1 : -1;
+            b.x = CX + pushDir * minSep;
+            b.vx += pushDir * 3.2;
+          }
+        }
+      }
+
+      // 球與球彈性碰撞
+      for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+        const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = BR * 2;
+        if (dist > 0 && dist < minD) {
+          const nx = dx / dist, ny = dy / dist, ov = (minD - dist) * 0.5;
+          a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+          const imp = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (imp < 0) {
+            a.vx += imp * nx * 0.82; a.vy += imp * ny * 0.82;
+            b.vx -= imp * nx * 0.82; b.vy -= imp * ny * 0.82;
+          }
+        }
+      }
+
+      balls.forEach(b => drawB(b.x, b.y, BR, b.num, b.c1, b.c2));
+
+      // 6. 繪製「金色機械推桿＋凹槽托盤」
+      ctx.save();
+      const rodGrad = ctx.createLinearGradient(CX - 14, 0, CX + 14, 0);
+      rodGrad.addColorStop(0, '#b45309');
+      rodGrad.addColorStop(0.5, '#fde047');
+      rodGrad.addColorStop(1, '#b45309');
+      ctx.fillStyle = rodGrad;
+      // 推桿主軸（從托盤一路延伸到機器底部底座）
+      ctx.fillRect(CX - 10, rodTopY + 6, 20, (DRUM_BOTTOM + 75) - rodTopY);
+      // 推桿頂部弧形托盤（穩穩托住彩球）
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(CX - PIPE_HALF_W + 2, rodTopY - 2, (PIPE_HALF_W - 2) * 2, 10);
+      ctx.restore();
+
+      // 7. 繪製正在被推桿頂升中的彩球
+      if (activeLiftedBall) {
+        drawB(activeLiftedBall.x, activeLiftedBall.y, BR + 2, activeLiftedBall.num, activeLiftedBall.c1, activeLiftedBall.c2, true);
+      }
+
+      // 8. 更新並繪製「頂部滑道橫移 -> 落入中獎艙」的彩球
+      for (let i = slidingBalls.length - 1; i >= 0; i--) {
+        const p = slidingBalls[i];
+        if (p.stage === 'right') {
+          p.x += 13;
+          if (p.x >= DROP_X) { p.x = DROP_X; p.stage = 'down'; p.vy = 5; }
+        } else if (p.stage === 'down') {
+          p.vy += 1.4;
+          p.y += p.vy;
+          p.r += (TBR - p.r) * 0.14;
+          if (p.y >= TF) {
+            const tx = 135 + p.slot * 96;
+            tray.push({
+              num: p.num, x: p.x, y: TF,
+              vx: (tx - p.x) * 0.14, vy: -Math.abs(p.vy) * 0.35,
+              tx, r: TBR, c1: p.c1, c2: p.c2
+            });
+            slidingBalls.splice(i, 1);
+            if (tray.length === 5) {
+              const five = tray.map(k => k.num).sort((a, b) => a - b);
+              saveHist('六合彩推桿機', five.map(n => String(n).padStart(2, '0')).join(' · '));
+            }
+            updUI();
+            continue;
+          }
+        }
+        drawB(p.x, p.y, p.r, p.num, p.c1, p.c2, true);
+      }
+
+      // 9. 繪製已進入中獎艙並滾動排隊的彩球
+      tray.forEach(t => {
+        if (t.y < TF || t.vy !== 0) {
+          t.vy += 0.95; t.y += t.vy;
+          if (t.y >= TF) { t.y = TF; t.vy = Math.abs(t.vy) > 2.2 ? -t.vy * 0.35 : 0; }
+        }
+        t.vx = (t.vx + (t.tx - t.x) * 0.05) * 0.78;
+        t.x += t.vx;
+        drawB(t.x, t.y, t.r, t.num, t.c1, t.c2);
+      });
+
+      turb *= 0.978;
+      aid = requestAnimationFrame(tick);
+    }
+
+    function startDrum() { if (!aid) aid = requestAnimationFrame(tick); }
+    function stopDrum() { if (aid) { cancelAnimationFrame(aid); aid = null; } }
+
+    document.getElementById('spinBtn').onclick = () => boost(24);
+    document.getElementById('drawOneBtn').onclick = () => {
+      const tot = (activeLiftedBall ? 1 : 0) + slidingBalls.length + tray.length;
+      if (tot >= 5) return alert('已抽滿 5 顆號碼！按「🔄 重置」可重新再抽。');
+      if (rodState !== 'idle') return; // 推桿運作中不重複觸發
+      targetCount = tot + 1;
+      rodState = 'waiting';
+      updUI();
+    };
+    document.getElementById('drawAllBtn').onclick = () => {
+      const tot = (activeLiftedBall ? 1 : 0) + slidingBalls.length + tray.length;
+      if (tot >= 5) initDrum();
+      targetCount = 5;
+      if (rodState === 'idle') rodState = 'waiting';
+      boost(20);
+      updUI();
+    };
+    document.getElementById('resetBtn').onclick = () => { initDrum(); boost(18); };
+    document.getElementById('copyShakeBtn').onclick = () => {
+      if (tray.length !== 5) return alert('請先讓 5 顆號碼球都進中獎艙再複製！');
+      const f = tray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0'));
+      navigator.clipboard.writeText(`六合彩推桿開獎機 539：${f.join(', ')}`);
+      alert(`已複製（由小到大）：${f.join(', ')}`);
+    };
+    document.getElementById('motionBtn').onclick = async () => {
+      if (shakeOk) return boost(24);
+      try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          if (await DeviceMotionEvent.requestPermission() !== 'granted') return alert('未允許動作感應');
+        }
+        let last = 0;
+        window.addEventListener('devicemotion', e => {
+          if (document.getElementById('p3').style.display === 'none') return;
+          const a = e.accelerationIncludingGravity || e.acceleration;
+          if (a && Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0) > 26 && Date.now() - last > 220) { last = Date.now(); boost(22); }
+        });
+        shakeOk = true; document.getElementById('motionBtn').textContent = '✅ 搖手機已啟用'; boost(20);
+      } catch (e) { alert('不支援動作感應'); }
+    };
+  </script>
+</body>
+</html>
