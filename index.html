@@ -34,6 +34,7 @@
     }
     header p { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
 
+    /* 三分頁導覽列 */
     .tabs {
       display: flex;
       background: rgba(15, 23, 42, 0.85);
@@ -45,15 +46,16 @@
     }
     .tab-btn {
       flex: 1;
-      padding: 10px 8px;
+      padding: 10px 4px;
       border: none;
       border-radius: 10px;
       background: transparent;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
+      white-space: nowrap;
     }
     .tab-btn.active {
       background: linear-gradient(135deg, #f59e0b, #d97706);
@@ -134,8 +136,9 @@
       border: 1px dashed rgba(255, 255, 255, 0.2);
     }
     @keyframes pop {
-      0% { transform: scale(0.5); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+      0% { transform: scale(0.4) translateY(-20px); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
     }
     .ai-tag {
       display: inline-block;
@@ -158,16 +161,18 @@
     }
     .sub-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .btn-sub {
-      flex: 1; min-width: 105px; padding: 10px 8px; border-radius: 10px;
+      flex: 1; min-width: 100px; padding: 10px 8px; border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.15);
       background: rgba(255, 255, 255, 0.05);
       color: var(--text); font-size: 13px; cursor: pointer;
     }
+    .btn-sub:active { background: rgba(255, 255, 255, 0.12); }
     .key-box summary {
       font-size: 13px; color: var(--accent2); cursor: pointer; list-style: none;
     }
     .key-status { font-size: 12px; color: #4ade80; margin-top: 4px; }
 
+    /* 近10期分頁樣式 */
     .pool-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -231,6 +236,66 @@
       margin-bottom: 8px;
     }
 
+    /* 分頁 3：手搖彩球機樣式 */
+    .drum-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 14px;
+    }
+    .drum-canvas-box {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.92) 70%);
+      border: 3px solid rgba(245, 158, 11, 0.45);
+      box-shadow:
+        0 0 25px rgba(245, 158, 11, 0.18),
+        inset 0 0 24px rgba(56, 189, 248, 0.18);
+      overflow: hidden;
+      transition: transform 0.08s;
+    }
+    .drum-canvas-box.shaking {
+      border-color: #fde047;
+      box-shadow:
+        0 0 32px rgba(253, 224, 71, 0.45),
+        inset 0 0 28px rgba(245, 158, 11, 0.3);
+    }
+    #lotteryCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .drum-base {
+      width: 160px;
+      height: 18px;
+      margin-top: -6px;
+      border-radius: 0 0 16px 16px;
+      background: linear-gradient(90deg, #b45309, #f59e0b, #b45309);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+    }
+    .motion-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .motion-pill.active {
+      border-color: rgba(74, 222, 128, 0.45);
+      background: rgba(74, 222, 128, 0.15);
+      color: #4ade80;
+    }
+
+    /* 歷史紀錄 */
     .history-header {
       display: flex;
       justify-content: space-between;
@@ -283,15 +348,16 @@
   <div class="container">
     <header>
       <h1>✨ AI 幸運 539 助手</h1>
-      <p>生日靈感推演 × 台彩官方近10期選號</p>
+      <p>生日推演 × 官方近10期 × 實體手搖開獎機</p>
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">🔮 生日 AI 算號</button>
-      <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">📊 近10期選 5 號</button>
+      <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">🔮 生日算號</button>
+      <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">📊 近10期選號</button>
+      <button class="tab-btn" id="tabBtn3" onclick="switchTab(3)">🎱 手搖開獎機</button>
     </div>
 
-    <!-- 分頁 1：生日 AI 算號 -->
+    <!-- ==================== 分頁 1：生日 AI 算號 ==================== -->
     <div id="page1">
       <div class="card">
         <div class="row">
@@ -333,7 +399,7 @@
       </div>
     </div>
 
-    <!-- 分頁 2：官方近 10 期選 5 號 -->
+    <!-- ==================== 分頁 2：官方近 10 期選 5 號 ==================== -->
     <div id="page2" style="display:none;">
       <div class="card">
         <div class="row">
@@ -381,6 +447,47 @@
       </div>
     </div>
 
+    <!-- ==================== 分頁 3：手搖彩球開獎機 ==================== -->
+    <div id="page3" style="display:none;">
+      <div class="card">
+        <div class="row">
+          <span class="label">01～39 氣流攪拌開獎艙</span>
+          <button class="motion-pill" id="motionBtn" onclick="enableShakeSensor()">📱 啟用搖手機感應</button>
+        </div>
+
+        <div class="drum-wrapper">
+          <div class="drum-canvas-box" id="drumBox">
+            <canvas id="lotteryCanvas" width="520" height="520"></canvas>
+          </div>
+          <div class="drum-base"></div>
+        </div>
+
+        <div class="row" style="margin-bottom:0;">
+          <span class="label">已搖出號碼（點擊下方按鈕抽球）</span>
+          <span class="today-badge" id="shakeCountBadge">0 / 5 碼</span>
+        </div>
+
+        <div class="balls" id="shakeBallsBox">
+          <div class="ball empty">?</div>
+          <div class="ball empty">?</div>
+          <div class="ball empty">?</div>
+          <div class="ball empty">?</div>
+          <div class="ball empty">?</div>
+        </div>
+
+        <div class="sub-actions">
+          <button class="btn-sub" style="background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.4);color:#7dd3fc;font-weight:700;" onclick="boostDrumSpin()">🌪️ 攪拌吹球</button>
+          <button class="primary" style="flex:1.4;" id="drawOneBtn" onclick="drawOneShakeBall()">🎯 抽出 1 顆號碼</button>
+        </div>
+
+        <div class="sub-actions">
+          <button class="btn-sub" onclick="drawAllFiveShakeBalls()">⚡ 一鍵連抽 5 碼</button>
+          <button class="btn-sub" onclick="resetShakeMachine()">🔄 重置球艙</button>
+          <button class="btn-sub" onclick="saveAndCopyShake()">📋 複製並紀錄</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 共用：最近運算紀錄 -->
     <div class="card" id="historyCard" style="display:none;">
       <div class="history-header">
@@ -403,18 +510,331 @@
     const todayStr = `${yyyy}-${mm}-${dd}`;
     document.getElementById('todayText').textContent = `${yyyy}/${mm}/${dd}`;
 
-    let recentDraws = [];
-    let selectedPoolNums = [];
-
     function switchTab(tabNum) {
       document.getElementById('page1').style.display = tabNum === 1 ? 'block' : 'none';
       document.getElementById('page2').style.display = tabNum === 2 ? 'block' : 'none';
+      document.getElementById('page3').style.display = tabNum === 3 ? 'block' : 'none';
+
       document.getElementById('tabBtn1').classList.toggle('active', tabNum === 1);
       document.getElementById('tabBtn2').classList.toggle('active', tabNum === 2);
+      document.getElementById('tabBtn3').classList.toggle('active', tabNum === 3);
+
       if (tabNum === 2 && recentDraws.length === 0) {
         loadOfficialDraws(false);
       }
+      if (tabNum === 3) {
+        startDrumAnimation();
+        boostDrumSpin();
+      } else {
+        stopDrumAnimation();
+      }
     }
+
+    // ==================== 分頁 3：Canvas 擬真物理搖球機 ====================
+    const canvas = document.getElementById('lotteryCanvas');
+    const ctx = canvas.getContext('2d');
+    const CX = 260, CY = 260, DRUM_R = 242, BALL_R = 21;
+
+    const BALL_PALETTE = [
+      ['#fef08a', '#f59e0b'], // 金黃
+      ['#bae6fd', '#0284c7'], // 天藍
+      ['#fecdd3', '#e11d48'], // 桃紅
+      ['#bbf7d0', '#16a34a'], // 翠綠
+      ['#e9d5ff', '#9333ea']  // 亮紫
+    ];
+
+    let drumBalls = [];
+    let drawnShakeNums = [];
+    let drumAnimId = null;
+    let turbulence = 0; // 攪拌氣流強度
+    let shakeSensorEnabled = false;
+
+    function initDrumBalls() {
+      drumBalls = [];
+      for (let i = 1; i <= 39; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * (DRUM_R - BALL_R - 25);
+        const palette = BALL_PALETTE[i % BALL_PALETTE.length];
+        drumBalls.push({
+          num: i,
+          x: CX + Math.cos(angle) * dist,
+          y: CY + Math.sin(angle) * dist,
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.5) * 8,
+          c1: palette[0],
+          c2: palette[1]
+        });
+      }
+    }
+    initDrumBalls();
+
+    function boostDrumSpin(power = 18) {
+      turbulence = Math.min(35, turbulence + power);
+      const box = document.getElementById('drumBox');
+      box.classList.add('shaking');
+      setTimeout(() => {
+        if (turbulence < 4) box.classList.remove('shaking');
+      }, 650);
+
+      drumBalls.forEach(b => {
+        const angle = Math.random() * Math.PI * 2;
+        b.vx += Math.cos(angle) * (8 + Math.random() * 10);
+        b.vy += Math.sin(angle) * (8 + Math.random() * 10) - 6;
+      });
+    }
+
+    function updateAndDrawDrum() {
+      ctx.clearRect(0, 0, 520, 520);
+
+      // 繪製底部氣流噴口光暈
+      if (turbulence > 1) {
+        const grad = ctx.createRadialGradient(CX, CY + DRUM_R - 20, 10, CX, CY + 60, 220);
+        grad.addColorStop(0, `rgba(56, 189, 248, ${Math.min(0.35, turbulence * 0.015)})`);
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(CX, CY, DRUM_R, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 物理更新每顆彩球
+      for (let i = 0; i < drumBalls.length; i++) {
+        const b = drumBalls[i];
+
+        // 重力 + 底部向上噴射氣流
+        b.vy += 0.35;
+        if (turbulence > 0.5) {
+          const dxFromCenter = Math.abs(b.x - CX);
+          if (b.y > CY + 40 && dxFromCenter < 130) {
+            b.vy -= (1.4 + turbulence * 0.14);
+            b.vx += (Math.random() - 0.5) * 3.2;
+          }
+          // 旋風切線推力
+          const rx = b.x - CX;
+          const ry = b.y - CY;
+          b.vx += -ry * 0.0022 * turbulence;
+          b.vy += rx * 0.0022 * turbulence;
+        }
+
+        // 空氣阻力
+        b.vx *= 0.985;
+        b.vy *= 0.985;
+        b.x += b.vx;
+        b.y += b.vy;
+
+        // 圓形球艙內壁反彈
+        const dx = b.x - CX;
+        const dy = b.y - CY;
+        const dist = Math.hypot(dx, dy);
+        const maxDist = DRUM_R - BALL_R;
+        if (dist > maxDist) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+          b.x = CX + nx * maxDist;
+          b.y = CY + ny * maxDist;
+          const dot = b.vx * nx + b.vy * ny;
+          b.vx = (b.vx - 2 * dot * nx) * 0.85;
+          b.vy = (b.vy - 2 * dot * ny) * 0.85;
+        }
+      }
+
+      // 球與球之間簡易彈性碰撞
+      for (let i = 0; i < drumBalls.length; i++) {
+        for (let j = i + 1; j < drumBalls.length; j++) {
+          const a = drumBalls[i];
+          const b = drumBalls[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = BALL_R * 2;
+          if (dist > 0 && dist < minDist) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = (minDist - dist) * 0.5;
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+
+            const dvx = b.vx - a.vx;
+            const dvy = b.vy - a.vy;
+            const imp = dvx * nx + dvy * ny;
+            if (imp < 0) {
+              a.vx += imp * nx * 0.8;
+              a.vy += imp * ny * 0.8;
+              b.vx -= imp * nx * 0.8;
+              b.vy -= imp * ny * 0.8;
+            }
+          }
+        }
+      }
+
+      // 繪製每顆立體編號彩球
+      for (const b of drumBalls) {
+        ctx.save();
+        const ballGrad = ctx.createRadialGradient(
+          b.x - BALL_R * 0.3, b.y - BALL_R * 0.3, 3,
+          b.x, b.y, BALL_R
+        );
+        ballGrad.addColorStop(0, b.c1);
+        ballGrad.addColorStop(1, b.c2);
+
+        ctx.fillStyle = ballGrad;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 白色號碼圓心
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, BALL_R * 0.58, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 號碼數字
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 17px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(b.num).padStart(2, '0'), b.x, b.y + 1);
+        ctx.restore();
+      }
+
+      // 玻璃反光高光弧線
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(CX, CY, DRUM_R - 18, Math.PI * 1.15, Math.PI * 1.45);
+      ctx.stroke();
+      ctx.restore();
+
+      turbulence *= 0.975;
+      if (turbulence < 1) {
+        document.getElementById('drumBox').classList.remove('shaking');
+      }
+
+      drumAnimId = requestAnimationFrame(updateAndDrawDrum);
+    }
+
+    function startDrumAnimation() {
+      if (!drumAnimId) {
+        drumAnimId = requestAnimationFrame(updateAndDrawDrum);
+      }
+    }
+
+    function stopDrumAnimation() {
+      if (drumAnimId) {
+        cancelAnimationFrame(drumAnimId);
+        drumAnimId = null;
+      }
+    }
+
+    function renderShakeBallsBox() {
+      document.getElementById('shakeCountBadge').textContent = `${drawnShakeNums.length} / 5 碼`;
+      const box = document.getElementById('shakeBallsBox');
+      const slots = [];
+      for (let i = 0; i < 5; i++) {
+        if (drawnShakeNums[i] !== undefined) {
+          slots.push(`<div class="ball">${String(drawnShakeNums[i]).padStart(2, '0')}</div>`);
+        } else {
+          slots.push(`<div class="ball empty">?</div>`);
+        }
+      }
+      box.innerHTML = slots.join('');
+    }
+
+    function drawOneShakeBall() {
+      if (drawnShakeNums.length >= 5) {
+        alert('已經抽滿 5 顆號碼囉！按「🔄 重置球艙」可以重新再搖一局。');
+        return;
+      }
+      boostDrumSpin(22);
+      const idx = Math.floor(Math.random() * drumBalls.length);
+      const pickedBall = drumBalls.splice(idx, 1)[0];
+      drawnShakeNums.push(pickedBall.num);
+      renderShakeBallsBox();
+
+      if (drawnShakeNums.length === 5) {
+        const sorted = [...drawnShakeNums].sort((a, b) => a - b);
+        const formatted = sorted.map(n => String(n).padStart(2, '0'));
+        saveHistory('手搖開獎機', formatted.join(' · '));
+      }
+    }
+
+    async function drawAllFiveShakeBalls() {
+      if (drawnShakeNums.length >= 5) {
+        resetShakeMachine();
+      }
+      const btn = document.getElementById('drawOneBtn');
+      btn.disabled = true;
+      boostDrumSpin(28);
+      while (drawnShakeNums.length < 5) {
+        await new Promise(r => setTimeout(r, 380));
+        drawOneShakeBall();
+      }
+      btn.disabled = false;
+    }
+
+    function resetShakeMachine() {
+      drawnShakeNums = [];
+      initDrumBalls();
+      renderShakeBallsBox();
+      boostDrumSpin(16);
+    }
+
+    function saveAndCopyShake() {
+      if (drawnShakeNums.length !== 5) {
+        alert('請先抽滿 5 顆號碼再複製喔！');
+        return;
+      }
+      const sorted = [...drawnShakeNums].sort((a, b) => a - b);
+      const formatted = sorted.map(n => String(n).padStart(2, '0'));
+      navigator.clipboard.writeText(`手搖開獎機 539：${formatted.join(', ')}`);
+      alert(`已複製手搖號碼（由小到大）：${formatted.join(', ')}`);
+    }
+
+    // iPhone 實體晃動感應（DeviceMotion API）
+    async function enableShakeSensor() {
+      const btn = document.getElementById('motionBtn');
+      if (shakeSensorEnabled) {
+        boostDrumSpin(25);
+        return;
+      }
+      try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          const perm = await DeviceMotionEvent.requestPermission();
+          if (perm !== 'granted') {
+            alert('未允許動作感應權限，你仍可直接點擊下方按鈕攪拌與抽球！');
+            return;
+          }
+        }
+        let lastShakeTime = 0;
+        window.addEventListener('devicemotion', (e) => {
+          if (document.getElementById('page3').style.display === 'none') return;
+          const acc = e.accelerationIncludingGravity || e.acceleration;
+          if (!acc) return;
+          const force = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+          if (force > 26) {
+            const now = Date.now();
+            if (now - lastShakeTime > 220) {
+              lastShakeTime = now;
+              boostDrumSpin(22);
+            }
+          }
+        });
+        shakeSensorEnabled = true;
+        btn.classList.add('active');
+        btn.textContent = '✅ 搖手機已啟用（晃動試試！）';
+        boostDrumSpin(20);
+      } catch (err) {
+        alert('此瀏覽器不支援動作感應，請直接使用下方按鈕搖球！');
+      }
+    }
+
+    // ==================== 分頁 2：官方近 10 期選號 ====================
+    let recentDraws = [];
+    let selectedPoolNums = [];
 
     async function loadOfficialDraws(manualRefresh = false) {
       const metaEl = document.getElementById('officialMetaText');
@@ -422,7 +842,6 @@
       metaEl.style.color = '#38bdf8';
 
       try {
-        // 加上時間戳避免瀏覽器快取舊檔案
         const res = await fetch(`./draws.json?t=${Date.now()}`);
         if (!res.ok) {
           throw new Error('尚未執行 GitHub Actions 抓取腳本（找不到 draws.json）');
@@ -529,7 +948,7 @@
         picked.push(copy.splice(idx, 1)[0]);
       }
       selectedPoolNums = picked.sort((a, b) => a - b);
-      document.getElementById('recentAiNote').textContent = '🎲 已從台彩官方近 10 期開出過的獎號池中隨機為你挑出 5 顆號碼！';
+      document.getElementById('recentAiNote').textContent = '🎲 已從近 10 期開出過的獎號池中隨機為你挑出 5 顆號碼！';
       renderRecentDrawsAndPool();
     }
 
@@ -597,7 +1016,7 @@
       const summaryText = recentDraws.map((d, i) => `第${i+1}新(${d.date}): ${d.nums.join(',')}`).join(' | ');
 
       const prompt = `你是一位精通台灣今彩539走勢統計的分析師。
-以下是台灣彩券官方最近 10 期的真實開獎號碼（由新到舊）：
+以下是最近 10 期的真實開獎號碼（由新到舊）：
 ${summaryText}
 
 這 10 期有開出過的號碼池只有這些：${JSON.stringify(poolList)}
@@ -635,7 +1054,7 @@ ${summaryText}
       }
     }
 
-    // 分頁 1：生日 AI 算號邏輯
+    // ==================== 分頁 1：生日 AI 算號邏輯 ====================
     const bdayInput = document.getElementById('birthday');
     const apiKeyInput = document.getElementById('apiKeyInput');
     const keyStatus = document.getElementById('keyStatus');
@@ -769,6 +1188,7 @@ ${summaryText}
       alert('已複製號碼到剪貼簿！');
     }
 
+    // ==================== 共用歷史紀錄 ====================
     function saveHistory(tag, numsText) {
       const list = JSON.parse(localStorage.getItem('hist_539') || '[]');
       list.unshift({ date: `${mm}/${dd}`, bday: tag, nums: numsText });
