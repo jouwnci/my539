@@ -12,26 +12,26 @@
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     body { margin:0; padding:env(safe-area-inset-top,20px) 16px 40px; font-family:-apple-system,sans-serif; background:linear-gradient(160deg,#090d16,#162038); color:var(--text); min-height:100vh; }
     .container { max-width:440px; margin:0 auto; }
-    header { text-align:center; padding:12px 0 14px; }
-    header h1 { margin:0; font-size:24px; background:linear-gradient(90deg,#fde047,#f59e0b); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    header p { margin:5px 0 0; font-size:13px; color:var(--muted); }
-    .tabs { display:flex; background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:4px; margin-bottom:16px; gap:4px; }
-    .tab-btn { flex:1; padding:10px 4px; border:none; border-radius:10px; background:transparent; color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; }
-    .tab-btn.active { background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; }
-    .card { background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:18px; margin-bottom:16px; }
-    .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:6px; }
-    .label { font-size:14px; color:var(--muted); }
-    .badge { background:rgba(56,189,248,0.15); color:var(--accent2); padding:4px 11px; border-radius:999px; font-size:12.5px; font-weight:600; }
+    header { text-align:center; padding:12px 0 12px; }
+    header h1 { margin:0; font-size:23px; background:linear-gradient(90deg,#fde047,#f59e0b); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    header p { margin:4px 0 0; font-size:12.5px; color:var(--muted); }
+    .tabs { display:flex; background:rgba(15,23,42,0.88); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:4px; margin-bottom:14px; gap:3px; }
+    .tab-btn { flex:1; padding:9px 2px; border:none; border-radius:10px; background:transparent; color:var(--muted); font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .tab-btn.active { background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; box-shadow:0 2px 10px rgba(245,158,11,0.35); }
+    .card { background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:16px; margin-bottom:16px; }
+    .row { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px; }
+    .label { font-size:13.5px; color:var(--muted); }
+    .badge { background:rgba(56,189,248,0.15); color:var(--accent2); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; }
     input { width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.15); background:#0f172a; color:#fff; font-size:15px; margin:8px 0 12px; outline:none; }
-    button.primary { width:100%; padding:14px; border:none; border-radius:14px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; font-size:16px; font-weight:700; cursor:pointer; }
+    button.primary { width:100%; padding:13px; border:none; border-radius:14px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; font-size:15.5px; font-weight:700; cursor:pointer; }
     button.primary:disabled { opacity:0.6; }
-    .balls { display:flex; justify-content:space-between; gap:8px; margin:16px 0 14px; }
+    .balls { display:flex; justify-content:space-between; gap:8px; margin:14px 0; }
     .ball { width:52px; height:52px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#fef08a,#f59e0b 65%,#b45309); color:#0f172a; font-size:21px; font-weight:800; display:flex; align-items:center; justify-content:center; }
     .ball.empty { background:rgba(255,255,255,0.06); color:var(--muted); border:1px dashed rgba(255,255,255,0.2); }
     .ai-note { background:rgba(15,23,42,0.75); border-left:3px solid var(--accent); padding:12px 14px; border-radius:10px; font-size:13.5px; line-height:1.6; color:#e2e8f0; }
-    .sub-actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
-    .btn-sub { flex:1; min-width:95px; padding:10px 8px; border-radius:10px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.05); color:var(--text); font-size:13px; cursor:pointer; }
-    .btn-air { flex:1; padding:14px; border-radius:14px; border:1px solid rgba(56,189,248,0.45); background:rgba(56,189,248,0.14); color:#7dd3fc; font-size:15px; font-weight:700; cursor:pointer; }
+    .sub-actions { display:flex; gap:8px; margin-top:11px; flex-wrap:wrap; }
+    .btn-sub { flex:1; min-width:90px; padding:10px 6px; border-radius:10px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.05); color:var(--text); font-size:12.5px; cursor:pointer; }
+    .btn-air { flex:1; padding:13px; border-radius:14px; border:1px solid rgba(56,189,248,0.45); background:rgba(56,189,248,0.14); color:#7dd3fc; font-size:14.5px; font-weight:700; cursor:pointer; }
     .btn-air.on { background:linear-gradient(135deg,#0ea5e9,#0284c7); color:#fff; border-color:#7dd3fc; box-shadow:0 0 16px rgba(56,189,248,0.45); }
     .pool-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:12px 0; }
     .pool-ball { padding:10px 0; border-radius:12px; border:1px solid rgba(255,255,255,0.14); background:rgba(15,23,42,0.8); color:#e2e8f0; font-size:16px; font-weight:700; text-align:center; cursor:pointer; }
@@ -40,7 +40,9 @@
     .draw-list { max-height:220px; overflow-y:auto; margin-top:8px; }
     .draw-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12px; }
     .draw-chip { background:rgba(56,189,248,0.14); color:#7dd3fc; padding:3px 7px; border-radius:6px; font-weight:700; margin-left:4px; }
-    #lotteryCanvas { width:100%; max-width:368px; height:auto; display:block; margin:0 auto; border-radius:20px; background:radial-gradient(circle at 50% 35%, #1e4e85 0%, #0d2542 62%, #060d18 100%); border:1px solid rgba(186,230,253,0.32); box-shadow:0 14px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18); }
+    canvas.machine-canvas { width:100%; max-width:368px; height:auto; display:block; margin:0 auto; border-radius:20px; background:radial-gradient(circle at 50% 35%, #1e4e85 0%, #0d2542 62%, #060d18 100%); border:1px solid rgba(186,230,253,0.32); box-shadow:0 14px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18); }
+    #handCanvas { touch-action:none; cursor:grab; background:radial-gradient(circle at 50% 35%, #162238 0%, #070b14 100%); border-color:rgba(245,158,11,0.3); }
+    #handCanvas:active { cursor:grabbing; }
     .history-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12.5px; }
     .btn-del { background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; font-size:12px; padding:4px 9px; border-radius:8px; cursor:pointer; }
   </style>
@@ -49,36 +51,59 @@
   <div class="container">
     <header>
       <h1>✨ AI 幸運 539 助手</h1>
-      <p>圓柱風洞吸球機 × 官方近10期 × 生日推演</p>
+      <p>3D 風洞機 × 3D 手搖機 × 近10期 × 生日推演</p>
     </header>
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="t1">🎱 風洞開獎機</button>
-      <button type="button" class="tab-btn" id="t2">📊 近10期選號</button>
-      <button type="button" class="tab-btn" id="t3">🔮 生日算號</button>
+      <button type="button" class="tab-btn active" id="t1">🌬️ 風洞機</button>
+      <button type="button" class="tab-btn" id="t2">🎱 手搖機</button>
+      <button type="button" class="tab-btn" id="t3">📊 近10期</button>
+      <button type="button" class="tab-btn" id="t4">🔮 生日算號</button>
     </div>
 
-    <!-- 第 1 頁（首頁）：精工圓柱風洞吸球機 -->
+    <!-- 分頁 1：3D 圓柱風洞吸球機 -->
     <div id="p1">
       <div class="card" style="padding:14px;">
         <div class="row">
-          <span class="label">風洞吸球機（<strong id="shakeCount" style="color:#fde047;">0</strong> / 5）</span>
-          <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn">🔊 音效開</button>
+          <span class="label">3D 風洞吸球機（<strong id="windCount" style="color:#fde047;">0</strong> / 5）</span>
+          <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn1">🔊 音效開</button>
         </div>
-        <canvas id="lotteryCanvas" width="740" height="940"></canvas>
-        <div class="sub-actions" style="margin-top:14px;">
+        <canvas class="machine-canvas" id="windCanvas" width="740" height="940"></canvas>
+        <div class="sub-actions" style="margin-top:12px;">
           <button type="button" class="btn-air" id="airBtn">💨 氣流：關</button>
-          <button type="button" class="primary" style="flex:1.25;" id="drawOneBtn">🌬️ 吸球抽 1 碼</button>
+          <button type="button" class="primary" style="flex:1.25;" id="windDrawOneBtn">🌬️ 吸球抽 1 碼</button>
         </div>
         <div class="sub-actions">
-          <button type="button" class="btn-sub" id="drawAllBtn">⚡ 連吸 5 球（間隔5秒）</button>
-          <button type="button" class="btn-sub" id="resetBtn">🔄 重置</button>
-          <button type="button" class="btn-sub" id="copyShakeBtn">📋 複製紀錄</button>
+          <button type="button" class="btn-sub" id="windDrawAllBtn">⚡ 連吸 5 球（5秒）</button>
+          <button type="button" class="btn-sub" id="windResetBtn">🔄 重置</button>
+          <button type="button" class="btn-sub" id="windCopyBtn">📋 複製紀錄</button>
         </div>
       </div>
     </div>
 
-    <!-- 第 2 頁：近10期選號 -->
+    <!-- 分頁 2：3D 手搖推桿攪珠機 -->
     <div id="p2" style="display:none;">
+      <div class="card" style="padding:14px;">
+        <div class="row">
+          <span class="label">3D 推桿攪珠機（<strong id="handCount" style="color:#fde047;">0</strong> / 5）</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn2">🔊 音效開</button>
+            <button type="button" class="btn-del" style="color:#7dd3fc;border-color:#38bdf8;" id="motionBtn">📱 搖手機</button>
+          </div>
+        </div>
+        <canvas class="machine-canvas" id="handCanvas" width="740" height="890"></canvas>
+        <div class="sub-actions" style="margin-top:12px;">
+          <button type="button" class="primary" id="handDrawOneBtn">⬆️ 推桿頂升抽 1 碼</button>
+        </div>
+        <div class="sub-actions">
+          <button type="button" class="btn-sub" id="handDrawAllBtn">⚡ 連續頂升 5 球</button>
+          <button type="button" class="btn-sub" id="handResetBtn">🔄 重置</button>
+          <button type="button" class="btn-sub" id="handCopyBtn">📋 複製紀錄</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁 3：近 10 期選號 -->
+    <div id="p3" style="display:none;">
       <div class="card">
         <div class="row"><span class="label">近 10 期獎號池選 5 碼</span><span class="badge" id="selBadge">已選 0 / 5</span></div>
         <div class="balls" id="recentPickedBox"><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div><div class="ball empty">?</div></div>
@@ -98,8 +123,8 @@
       </div>
     </div>
 
-    <!-- 第 3 頁（最後）：生日算號 -->
-    <div id="p3" style="display:none;">
+    <!-- 分頁 4：生日算號 -->
+    <div id="p4" style="display:none;">
       <div class="card">
         <div class="row"><span class="label">今日運算基準日</span><span class="badge" id="todayText">載入中...</span></div>
         <label class="label">請選擇西元生日：</label>
@@ -135,8 +160,8 @@
     const todayStr = `${yyyy}-${mm}-${dd}`;
     document.getElementById('todayText').textContent = `${yyyy}/${mm}/${dd}`;
 
-    // ===== Web Audio API 擬真音效 =====
-    let audioCtx = null, soundEnabled = true, lastClickTime = 0;
+    // ===== 共用 Web Audio API 擬真音效 =====
+    let audioCtx = null, soundEnabled = true, lastClickTime = 0, lastWhooshTime = 0, liftOsc = null, liftGain = null;
 
     function ensureAudio() {
       if (!soundEnabled) return null;
@@ -168,6 +193,9 @@
     function playAirWhoosh() {
       const ctxA = ensureAudio();
       if (!ctxA) return;
+      const now = performance.now();
+      if (now - lastWhooshTime < 380) return;
+      lastWhooshTime = now;
       const t = ctxA.currentTime;
       const len = ctxA.sampleRate * 0.45;
       const buf = ctxA.createBuffer(1, len, ctxA.sampleRate);
@@ -201,6 +229,32 @@
       osc.start(t); osc.stop(t + 0.24);
     }
 
+    function startLiftServoSound() {
+      const ctxA = ensureAudio();
+      if (!ctxA || liftOsc) return;
+      const t = ctxA.currentTime;
+      liftOsc = ctxA.createOscillator(); liftGain = ctxA.createGain();
+      liftOsc.type = 'sawtooth';
+      liftOsc.frequency.setValueAtTime(135, t);
+      liftOsc.frequency.linearRampToValueAtTime(220, t + 1.8);
+      const flt = ctxA.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 420;
+      liftGain.gain.setValueAtTime(0.001, t); liftGain.gain.linearRampToValueAtTime(0.07, t + 0.15);
+      liftOsc.connect(flt); flt.connect(liftGain); liftGain.connect(ctxA.destination);
+      liftOsc.start(t);
+    }
+
+    function stopLiftServoSound() {
+      if (liftOsc && audioCtx) {
+        try {
+          const t = audioCtx.currentTime;
+          liftGain.gain.setValueAtTime(liftGain.gain.value, t);
+          liftGain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+          liftOsc.stop(t + 0.09);
+        } catch (e) {}
+      }
+      liftOsc = null; liftGain = null;
+    }
+
     function playTrayDropDing(slotIndex) {
       const ctxA = ensureAudio();
       if (!ctxA) return;
@@ -211,7 +265,6 @@
       gain.gain.setValueAtTime(0.26, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
       osc.connect(gain); gain.connect(ctxA.destination);
       osc.start(t); osc.stop(t + 0.45);
-
       if (slotIndex === 4) {
         [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
           const o = ctxA.createOscillator(), g = ctxA.createGain();
@@ -224,14 +277,23 @@
       }
     }
 
-    document.getElementById('soundBtn').onclick = () => {
-      soundEnabled = !soundEnabled;
-      const btn = document.getElementById('soundBtn');
-      btn.textContent = soundEnabled ? '🔊 音效開' : '🔇 靜音';
-      btn.style.color = soundEnabled ? '#fde047' : '#94a3b8';
-      if (soundEnabled) { ensureAudio(); playTrayDropDing(2); }
-    };
+    function syncSoundButtons() {
+      ['soundBtn1', 'soundBtn2'].forEach(id => {
+        const b = document.getElementById(id);
+        b.textContent = soundEnabled ? '🔊 音效開' : '🔇 靜音';
+        b.style.color = soundEnabled ? '#fde047' : '#94a3b8';
+      });
+    }
+    ['soundBtn1', 'soundBtn2'].forEach(id => {
+      document.getElementById(id).onclick = () => {
+        soundEnabled = !soundEnabled;
+        syncSoundButtons();
+        if (soundEnabled) { ensureAudio(); playTrayDropDing(2); }
+        else stopLiftServoSound();
+      };
+    });
 
+    // ===== 共用設定與歷史 =====
     const bdayEl = document.getElementById('birthday'), keyEl = document.getElementById('apiKeyInput'), keyStat = document.getElementById('keyStatus');
     bdayEl.value = localStorage.getItem('user_bday_539') || '';
     keyEl.value = localStorage.getItem('gemini_api_key_539') || '';
@@ -240,16 +302,15 @@
     keyEl.onchange = () => { localStorage.setItem('gemini_api_key_539', keyEl.value.trim()); keyStat.textContent = keyEl.value.trim() ? '✅ 金鑰已儲存' : '⚠️ 已清除'; };
 
     function setTab(n) {
-      [1,2,3].forEach(i => {
+      [1,2,3,4].forEach(i => {
         document.getElementById('p' + i).style.display = i === n ? 'block' : 'none';
         document.getElementById('t' + i).classList.toggle('active', i === n);
       });
-      if (n === 1) startDrum(); else stopDrum();
-      if (n === 2 && !draws.length) loadDraws();
+      if (n === 1) startWind(); else stopWind();
+      if (n === 2) { startHand(); applyHandTorque(1, 12, false); } else { stopHand(); stopLiftServoSound(); }
+      if (n === 3 && !draws.length) loadDraws();
     }
-    document.getElementById('t1').onclick = () => setTab(1);
-    document.getElementById('t2').onclick = () => setTab(2);
-    document.getElementById('t3').onclick = () => setTab(3);
+    [1,2,3,4].forEach(i => { document.getElementById('t' + i).onclick = () => setTab(i); });
 
     function saveHist(tag, nums) {
       const list = JSON.parse(localStorage.getItem('hist_539') || '[]');
@@ -272,7 +333,7 @@
 
     async function askAI(prompt) {
       const key = keyEl.value.trim();
-      if (!key) { setTab(3); document.getElementById('keyBox').open = true; throw new Error('請先貼上 Gemini API 金鑰'); }
+      if (!key) { setTab(4); document.getElementById('keyBox').open = true; throw new Error('請先貼上 Gemini API 金鑰'); }
       for (const m of ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview']) {
         try {
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, {
@@ -286,7 +347,7 @@
       throw new Error('AI 伺服器忙碌中，請稍後再試');
     }
 
-    // ===== 生日算號邏輯 =====
+    // ===== 分頁 4：生日算號 =====
     let curNums = [], tries = 0;
     async function runBday(reroll) {
       if (!bdayEl.value) return alert('請先選擇生日！');
@@ -312,7 +373,7 @@
     document.getElementById('rerollBtn').onclick = () => runBday(true);
     document.getElementById('copyBdayBtn').onclick = () => { navigator.clipboard.writeText(`生日 AI 539：${curNums.join(', ')}`); alert('已複製！'); };
 
-    // ===== 近 10 期選號邏輯 =====
+    // ===== 分頁 3：近 10 期選號 =====
     let draws = [], selPool = [];
     async function loadDraws() {
       const meta = document.getElementById('metaText');
@@ -372,501 +433,654 @@
       finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
     };
 
-    // ===== 精工圓柱風洞吸球機（底部進風 + 頂部左右雙出風口對流循環） =====
-    const cvs = document.getElementById('lotteryCanvas'), ctx = cvs.getContext('2d');
+    // ==================== 分頁 1：3D 圓柱風洞吸球機（底部 + 下方左右雙進氣口 + 上方左右雙出風口） ====================
+    const wCvs = document.getElementById('windCanvas'), wCtx = wCvs.getContext('2d');
     const CYL_L = 135, CYL_R = 605, CYL_CX = 370;
-    const CYL_T = 260, CYL_B = 825, FLOOR_Y = 795;
-    const TUBE_X = CYL_CX, TUBE_HALF_W = 28, FUNNEL_Y = 530, TUBE_TOP_Y = 95;
-    const BOX_L = 175, BOX_R = 565, BOX_T = 75, BOX_B = 256;
+    const CYL_T = 262, CYL_B = 824, FLOOR_Y = 794;
+    const TUBE_X = CYL_CX, TUBE_HW = 28, FUNNEL_Y = 532, TUBE_TOP_Y = 95;
+    const BOX_L = 175, BOX_R = 565, BOX_T = 75, BOX_B = 254;
     const RAMP_X1 = 195, RAMP_Y1 = 148, RAMP_X2 = 545, RAMP_Y2 = 228;
-    const BR = 23, TRAY_BR = 26;
+    const W_BR = 23, W_TBR = 26;
+    const TOP_VENT_Y1 = 290, TOP_VENT_Y2 = 382;
+    const BOT_VENT_Y1 = 682, BOT_VENT_Y2 = 772; // 新增：下方左右兩側進氣口位置
 
-    // 頂部左右兩側出風口位置
-    const VENT_Y1 = 288, VENT_Y2 = 382;
-
-    let balls = [], suckedBall = null, trayBalls = [];
-    let airParticles = [];
-    let airOn = false;
-    let suctionOn = false;
-    let autoTimer = null;
-    let autoRemaining = 0;
-    let aid = null;
+    let wBalls = [], suckedBall = null, wTray = [], wParticles = [];
+    let airOn = false, suctionOn = false, wAutoTimer = null, wAutoRem = 0, wAid = null;
 
     function getRampY(x) {
       const t = Math.max(0, Math.min(1, (x - RAMP_X1) / (RAMP_X2 - RAMP_X1)));
       return RAMP_Y1 + (RAMP_Y2 - RAMP_Y1) * t;
     }
-
     function updateAirBtn() {
-      const btn = document.getElementById('airBtn');
-      btn.textContent = airOn ? '💨 氣流：開' : '💨 氣流：關';
-      btn.classList.toggle('on', airOn);
+      const b = document.getElementById('airBtn');
+      b.textContent = airOn ? '💨 氣流：開' : '💨 氣流：關';
+      b.classList.toggle('on', airOn);
     }
+    function stopWindAuto() { if (wAutoTimer) { clearTimeout(wAutoTimer); wAutoTimer = null; } wAutoRem = 0; }
 
-    function stopAutoDraw() {
-      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
-      autoRemaining = 0;
-    }
-
-    function initParticles() {
-      airParticles = [];
-      for (let i = 0; i < 42; i++) {
-        airParticles.push({
-          x: CYL_CX + (Math.random() - 0.5) * 260,
+    function initWindParticles() {
+      wParticles = [];
+      for (let i = 0; i < 46; i++) {
+        wParticles.push({
+          x: CYL_CX + (Math.random() - 0.5) * 320,
           y: CYL_T + Math.random() * (FLOOR_Y - CYL_T),
           vy: -(3 + Math.random() * 5),
-          vx: (Math.random() - 0.5) * 1.4,
-          len: 14 + Math.random() * 20,
-          alpha: 0.12 + Math.random() * 0.28
+          vx: (Math.random() - 0.5) * 1.8,
+          alpha: 0.14 + Math.random() * 0.28
         });
       }
     }
-    initParticles();
+    initWindParticles();
 
-    function initDrum() {
-      stopAutoDraw();
-      balls = []; suckedBall = null; trayBalls = [];
-      suctionOn = false; airOn = false;
+    function initWind() {
+      stopWindAuto();
+      wBalls = []; suckedBall = null; wTray = []; suctionOn = false; airOn = false;
       updateAirBtn();
-      const s = performance.now() % 1000;
       for (let i = 1; i <= 39; i++) {
-        const col = (i - 1) % 8;
-        const row = Math.floor((i - 1) / 8);
-        balls.push({
+        const col = (i - 1) % 8, row = Math.floor((i - 1) / 8);
+        wBalls.push({
           num: i,
           x: CYL_L + 55 + col * 50 + (Math.random() - 0.5) * 14,
-          y: FLOOR_Y - BR - row * 48 - (s % 10),
+          y: FLOOR_Y - W_BR - row * 48,
+          z: (Math.random() - 0.5) * 2, // 3D 深度 (-1 後方 ~ +1 前方)
           vx: (Math.random() - 0.5) * 2,
-          vy: 0
+          vy: 0,
+          vz: (Math.random() - 0.5) * 0.03
         });
       }
-      updCount();
+      updWindCount();
     }
-    initDrum();
+    initWind();
 
-    function updCount() {
-      const tot = (suckedBall ? 1 : 0) + trayBalls.length;
-      document.getElementById('shakeCount').textContent = Math.min(5, tot);
+    function updWindCount() {
+      document.getElementById('windCount').textContent = Math.min(5, (suckedBall ? 1 : 0) + wTray.length);
     }
 
-    function drawOrangeBall(x, y, r, num, glow = false) {
+    function draw3DOrangeBall(ctx, x, y, r, num, zDepth = 0, glow = false) {
+      const scale = 1 + zDepth * 0.11; // 3D 透視縮放
+      const rr = r * scale;
+      const shade = Math.max(0.76, Math.min(1.12, 0.96 + zDepth * 0.16));
+
       ctx.save();
-      ctx.shadowColor = glow ? 'rgba(253, 224, 71, 0.92)' : 'rgba(0, 0, 0, 0.42)';
-      ctx.shadowBlur = glow ? 22 : 8;
-      ctx.shadowOffsetY = glow ? 0 : 4;
+      ctx.shadowColor = glow ? 'rgba(253, 224, 71, 0.95)' : 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = glow ? 24 : (6 + (zDepth + 1) * 4);
+      ctx.shadowOffsetY = glow ? 0 : (3 + (zDepth + 1) * 2);
 
-      const g = ctx.createRadialGradient(x - r * 0.34, y - r * 0.34, r * 0.08, x, y, r);
+      const g = ctx.createRadialGradient(x - rr * 0.36, y - rr * 0.36, rr * 0.06, x, y, rr);
       g.addColorStop(0, '#fff7ed');
-      g.addColorStop(0.22, '#fde047');
+      g.addColorStop(0.24, '#fde047');
       g.addColorStop(0.62, '#f59e0b');
-      g.addColorStop(1, '#9a3412');
+      g.addColorStop(1, '#7c2d12');
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill();
 
       ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-      ctx.beginPath(); ctx.arc(x, y, r * 0.62, 0, Math.PI * 2); ctx.fill();
-
+      if (shade < 0.98) {
+        ctx.fillStyle = `rgba(15,23,42,${(1 - shade) * 0.55})`;
+        ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.fillStyle = '#0f172a';
-      ctx.font = `900 ${Math.round(r * 0.92)}px -apple-system, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      ctx.font = `900 ${Math.round(rr * 0.92)}px -apple-system, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(String(num).padStart(2, '0'), x, y + 1.5);
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
-      ctx.beginPath();
-      ctx.ellipse(x - r * 0.34, y - r * 0.38, r * 0.25, r * 0.12, -Math.PI / 4, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.52)';
+      ctx.beginPath(); ctx.ellipse(x - rr * 0.35, y - rr * 0.39, rr * 0.26, rr * 0.12, -Math.PI / 4, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
-    // 繪製圓柱上方左右兩側金屬排氣出風口
-    function drawSideVent(x, isLeft) {
+    function drawVent(ctx, x, y1, y2, isLeft, isIntake) {
       ctx.save();
-      const w = 22, h = VENT_Y2 - VENT_Y1;
+      const w = 24, h = y2 - y1;
       const vx = isLeft ? x - w + 4 : x - 4;
       const g = ctx.createLinearGradient(vx, 0, vx + w, 0);
-      g.addColorStop(0, '#334155'); g.addColorStop(0.5, '#64748b'); g.addColorStop(1, '#1e293b');
+      g.addColorStop(0, '#334155'); g.addColorStop(0.5, '#94a3b8'); g.addColorStop(1, '#1e293b');
       ctx.fillStyle = g;
-      ctx.fillRect(vx, VENT_Y1, w, h);
-      ctx.strokeStyle = airOn ? '#7dd3fc' : 'rgba(203,213,225,0.45)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(vx, VENT_Y1, w, h);
+      ctx.fillRect(vx, y1, w, h);
+      ctx.strokeStyle = airOn ? (isIntake ? '#38bdf8' : '#7dd3fc') : 'rgba(203,213,225,0.45)';
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(vx, y1, w, h);
 
-      // 金屬百葉柵欄
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 3;
-      for (let y = VENT_Y1 + 12; y < VENT_Y2 - 6; y += 13) {
-        ctx.beginPath();
-        ctx.moveTo(vx + 3, y);
-        ctx.lineTo(vx + w - 3, y + (isLeft ? -4 : 4));
-        ctx.stroke();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+      for (let y = y1 + 12; y < y2 - 6; y += 13) {
+        ctx.beginPath(); ctx.moveTo(vx + 3, y); ctx.lineTo(vx + w - 3, y + (isLeft ? -4 : 4)); ctx.stroke();
       }
 
-      // 開啟氣流時的向外排氣微光箭頭線
       if (airOn) {
-        ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = 'round';
-        const phase = (performance.now() * 0.08) % 24;
+        ctx.strokeStyle = isIntake ? 'rgba(56, 189, 248, 0.78)' : 'rgba(186, 230, 253, 0.6)';
+        ctx.lineWidth = 2.8; ctx.lineCap = 'round';
+        const phase = (performance.now() * 0.085) % 24;
         for (let i = 0; i < 3; i++) {
-          const py = VENT_Y1 + 20 + i * 28;
-          const ox = isLeft ? vx - 8 - phase : vx + w + 8 + phase;
-          ctx.beginPath();
-          ctx.moveTo(ox, py);
-          ctx.lineTo(ox + (isLeft ? -16 : 16), py);
-          ctx.stroke();
+          const py = y1 + 20 + i * 26;
+          if (isIntake) {
+            // 進氣口：從外側往圓柱內部吹入
+            const ox = isLeft ? vx - 26 + phase : vx + w + 26 - phase;
+            ctx.beginPath(); ctx.moveTo(ox, py); ctx.lineTo(ox + (isLeft ? 16 : -16), py); ctx.stroke();
+          } else {
+            // 出風口：從圓柱內部往外側排出
+            const ox = isLeft ? vx - 6 - phase : vx + w + 6 + phase;
+            ctx.beginPath(); ctx.moveTo(ox, py); ctx.lineTo(ox + (isLeft ? -16 : 16), py); ctx.stroke();
+          }
         }
       }
       ctx.restore();
     }
 
-    function triggerSingleSuction() {
-      if (suckedBall || trayBalls.length >= 5) return;
+    function triggerWindSuction() {
+      if (suckedBall || wTray.length >= 5) return;
       if (!airOn) { airOn = true; updateAirBtn(); playAirWhoosh(); }
       suctionOn = true;
     }
 
-    function tick() {
-      ctx.clearRect(0, 0, 740, 940);
+    function tickWind() {
+      wCtx.clearRect(0, 0, 740, 940);
 
-      // 1. 底部黑色鏡面金屬底座＋狀態指示燈
-      ctx.save();
-      const baseGrad = ctx.createLinearGradient(0, CYL_B - 10, 0, 926);
-      baseGrad.addColorStop(0, '#334155');
-      baseGrad.addColorStop(0.18, '#0f172a');
-      baseGrad.addColorStop(1, '#020617');
-      ctx.fillStyle = baseGrad;
-      ctx.beginPath();
-      ctx.moveTo(78, CYL_B - 8); ctx.lineTo(662, CYL_B - 8);
-      ctx.lineTo(718, 926); ctx.lineTo(22, 926); ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)'; ctx.lineWidth = 2.5; ctx.stroke();
+      // 1. 3D 斜切金屬底座
+      wCtx.save();
+      const baseGrad = wCtx.createLinearGradient(0, CYL_B - 10, 0, 926);
+      baseGrad.addColorStop(0, '#475569'); baseGrad.addColorStop(0.18, '#0f172a'); baseGrad.addColorStop(1, '#020617');
+      wCtx.fillStyle = baseGrad;
+      wCtx.beginPath(); wCtx.moveTo(76, CYL_B - 8); wCtx.lineTo(664, CYL_B - 8); wCtx.lineTo(722, 926); wCtx.lineTo(18, 926); wCtx.closePath(); wCtx.fill();
+      wCtx.strokeStyle = 'rgba(226, 232, 240, 0.35)'; wCtx.lineWidth = 2.5; wCtx.stroke();
 
-      // 底座金屬盤圈
-      const ringGrad = ctx.createLinearGradient(110, 0, 630, 0);
-      ringGrad.addColorStop(0, '#64748b'); ringGrad.addColorStop(0.5, '#e2e8f0'); ringGrad.addColorStop(1, '#475569');
-      ctx.fillStyle = ringGrad;
-      ctx.beginPath(); ctx.ellipse(CYL_CX, CYL_B - 2, 252, 22, 0, 0, Math.PI * 2); ctx.fill();
+      const ringGrad = wCtx.createLinearGradient(110, 0, 630, 0);
+      ringGrad.addColorStop(0, '#475569'); ringGrad.addColorStop(0.5, '#f1f5f9'); ringGrad.addColorStop(1, '#334155');
+      wCtx.fillStyle = ringGrad;
+      wCtx.beginPath(); wCtx.ellipse(CYL_CX, CYL_B - 2, 254, 24, 0, 0, Math.PI * 2); wCtx.fill();
 
-      // 前面板氣流電源指示燈
-      ctx.fillStyle = airOn ? '#38bdf8' : '#ef4444';
-      ctx.shadowColor = airOn ? '#38bdf8' : '#ef4444';
-      ctx.shadowBlur = airOn ? 14 : 6;
-      ctx.beginPath(); ctx.arc(CYL_CX, 882, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.restore();
+      wCtx.fillStyle = airOn ? '#38bdf8' : '#ef4444';
+      wCtx.shadowColor = airOn ? '#38bdf8' : '#ef4444'; wCtx.shadowBlur = airOn ? 14 : 6;
+      wCtx.beginPath(); wCtx.arc(CYL_CX, 882, 7, 0, Math.PI * 2); wCtx.fill();
+      wCtx.shadowBlur = 0;
+      wCtx.restore();
 
-      // 2. 圓柱透明壓克力主艙（含底部進風口格柵與光暈）
-      ctx.save();
-      const cylBg = ctx.createLinearGradient(CYL_L, 0, CYL_R, 0);
-      cylBg.addColorStop(0, 'rgba(255, 255, 255, 0.25)');
-      cylBg.addColorStop(0.14, 'rgba(186, 230, 253, 0.08)');
-      cylBg.addColorStop(0.5, 'rgba(15, 23, 42, 0.24)');
-      cylBg.addColorStop(0.86, 'rgba(186, 230, 253, 0.08)');
-      cylBg.addColorStop(1, 'rgba(255, 255, 255, 0.26)');
-      ctx.fillStyle = cylBg;
-      ctx.fillRect(CYL_L, CYL_T, CYL_R - CYL_L, CYL_B - CYL_T);
+      // 2. 3D 圓柱透明主艙（後壁與橢圓底盤）
+      wCtx.save();
+      const cylBg = wCtx.createLinearGradient(CYL_L, 0, CYL_R, 0);
+      cylBg.addColorStop(0, 'rgba(255,255,255,0.28)'); cylBg.addColorStop(0.14, 'rgba(186,230,253,0.08)');
+      cylBg.addColorStop(0.5, 'rgba(15,23,42,0.26)'); cylBg.addColorStop(0.86, 'rgba(186,230,253,0.08)'); cylBg.addColorStop(1, 'rgba(255,255,255,0.28)');
+      wCtx.fillStyle = cylBg;
+      wCtx.fillRect(CYL_L, CYL_T, CYL_R - CYL_L, CYL_B - CYL_T);
 
       // 底部導風進氣盤
-      ctx.fillStyle = airOn ? 'rgba(56, 189, 248, 0.35)' : 'rgba(226, 232, 240, 0.22)';
-      ctx.beginPath(); ctx.ellipse(CYL_CX, FLOOR_Y + 10, 228, 22, 0, 0, Math.PI * 2); ctx.fill();
+      wCtx.fillStyle = airOn ? 'rgba(56,189,248,0.36)' : 'rgba(226,232,240,0.22)';
+      wCtx.beginPath(); wCtx.ellipse(CYL_CX, FLOOR_Y + 10, 232, 24, 0, 0, Math.PI * 2); wCtx.fill();
+      wCtx.strokeStyle = airOn ? 'rgba(125,211,252,0.82)' : 'rgba(148,163,184,0.45)'; wCtx.lineWidth = 3;
+      wCtx.beginPath(); wCtx.ellipse(CYL_CX, FLOOR_Y + 10, 128, 12, 0, 0, Math.PI * 2); wCtx.stroke();
+      wCtx.beginPath(); wCtx.ellipse(CYL_CX, FLOOR_Y + 10, 62, 6, 0, 0, Math.PI * 2); wCtx.stroke();
 
-      // 底部中央進氣格柵環
-      ctx.strokeStyle = airOn ? 'rgba(125, 211, 252, 0.78)' : 'rgba(148, 163, 184, 0.45)';
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(CYL_CX, FLOOR_Y + 10, 125, 11, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(CYL_CX, FLOOR_Y + 10, 62, 6, 0, 0, Math.PI * 2); ctx.stroke();
-
-      // 底部向上吹氣光暈
       if (airOn) {
-        const upGlow = ctx.createRadialGradient(CYL_CX, FLOOR_Y + 10, 15, CYL_CX, FLOOR_Y - 120, 280);
-        upGlow.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
-        upGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
-        ctx.fillStyle = upGlow;
-        ctx.fillRect(CYL_L, CYL_T, CYL_R - CYL_L, CYL_B - CYL_T);
+        const upGlow = wCtx.createRadialGradient(CYL_CX, FLOOR_Y + 10, 15, CYL_CX, FLOOR_Y - 140, 300);
+        upGlow.addColorStop(0, 'rgba(56,189,248,0.38)'); upGlow.addColorStop(1, 'rgba(56,189,248,0)');
+        wCtx.fillStyle = upGlow; wCtx.fillRect(CYL_L, CYL_T, CYL_R - CYL_L, CYL_B - CYL_T);
       }
-      ctx.restore();
+      wCtx.restore();
 
-      // 動態氣流粒子（從底部中央吹上來，往左右兩側上方出風口分流）
+      // 氣流粒子
       if (airOn) {
-        ctx.save();
-        ctx.lineCap = 'round';
-        airParticles.forEach(pt => {
+        wCtx.save(); wCtx.lineCap = 'round';
+        wParticles.forEach(pt => {
           pt.y += pt.vy;
-          // 越往上越往左右兩側出風口擴散
-          if (pt.y < CYL_T + 190) {
-            pt.vx += (pt.x < CYL_CX ? -0.35 : 0.35);
-          }
+          if (pt.y > FLOOR_Y - 120) pt.vx += (pt.x < CYL_CX ? 0.14 : -0.14); // 兩側下方進氣向中間匯流
+          if (pt.y < CYL_T + 190) pt.vx += (pt.x < CYL_CX ? -0.36 : 0.36);  // 上方向兩側排氣孔擴散
           pt.x += pt.vx;
-          if (pt.y < CYL_T + 10 || pt.x < CYL_L + 10 || pt.x > CYL_R - 10) {
-            pt.x = CYL_CX + (Math.random() - 0.5) * 240;
-            pt.y = FLOOR_Y - 6;
-            pt.vx = (Math.random() - 0.5) * 1.4;
-            pt.vy = -(5 + Math.random() * 6);
+          if (pt.y < CYL_T + 10 || pt.x < CYL_L + 8 || pt.x > CYL_R - 8) {
+            pt.x = CYL_CX + (Math.random() - 0.5) * 320;
+            pt.y = FLOOR_Y - 6; pt.vx = (Math.random() - 0.5) * 1.4; pt.vy = -(5.5 + Math.random() * 6);
           }
-          ctx.strokeStyle = `rgba(186, 230, 253, ${pt.alpha})`;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(pt.x, pt.y);
-          ctx.lineTo(pt.x - pt.vx * 1.6, pt.y - pt.vy * 2.1);
-          ctx.stroke();
+          wCtx.strokeStyle = `rgba(186,230,253,${pt.alpha})`; wCtx.lineWidth = 2;
+          wCtx.beginPath(); wCtx.moveTo(pt.x, pt.y); wCtx.lineTo(pt.x - pt.vx * 1.6, pt.y - pt.vy * 2.1); wCtx.stroke();
         });
-        ctx.restore();
+        wCtx.restore();
       }
 
-      // 3. 中央垂直透明吸球管
-      ctx.save();
-      const tubeGrad = ctx.createLinearGradient(TUBE_X - TUBE_HALF_W, 0, TUBE_X + TUBE_HALF_W, 0);
-      tubeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.3)');
-      tubeGrad.addColorStop(0.5, 'rgba(15, 23, 42, 0.22)');
-      tubeGrad.addColorStop(1, 'rgba(255, 255, 255, 0.3)');
-      ctx.fillStyle = tubeGrad;
-      ctx.fillRect(TUBE_X - TUBE_HALF_W, TUBE_TOP_Y, TUBE_HALF_W * 2, FUNNEL_Y - TUBE_TOP_Y);
-      ctx.strokeStyle = suctionOn ? 'rgba(253, 224, 71, 0.85)' : 'rgba(226, 232, 240, 0.45)';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(TUBE_X - TUBE_HALF_W, TUBE_TOP_Y, TUBE_HALF_W * 2, FUNNEL_Y - TUBE_TOP_Y);
-      ctx.restore();
+      // 3. 中央垂直吸球管
+      wCtx.save();
+      const tubeGrad = wCtx.createLinearGradient(TUBE_X - TUBE_HW, 0, TUBE_X + TUBE_HW, 0);
+      tubeGrad.addColorStop(0, 'rgba(255,255,255,0.32)'); tubeGrad.addColorStop(0.5, 'rgba(15,23,42,0.22)'); tubeGrad.addColorStop(1, 'rgba(255,255,255,0.32)');
+      wCtx.fillStyle = tubeGrad;
+      wCtx.fillRect(TUBE_X - TUBE_HW, TUBE_TOP_Y, TUBE_HW * 2, FUNNEL_Y - TUBE_TOP_Y);
+      wCtx.strokeStyle = suctionOn ? 'rgba(253,224,71,0.9)' : 'rgba(226,232,240,0.48)'; wCtx.lineWidth = 2.5;
+      wCtx.strokeRect(TUBE_X - TUBE_HW, TUBE_TOP_Y, TUBE_HW * 2, FUNNEL_Y - TUBE_TOP_Y);
+      wCtx.restore();
 
-      // 4. 物理更新：強勁且均勻的「底進風、頂側排氣」雙渦流循環
-      for (let i = balls.length - 1; i >= 0; i--) {
-        const b = balls[i];
-        b.vy += 0.46; // 自然重力
+      // 4. 物理更新（三點進氣：底部中央 + 下方左右兩側；雙出風口：上方左右兩側）
+      for (let i = wBalls.length - 1; i >= 0; i--) {
+        const b = wBalls[i];
+        b.vy += 0.45;
+        b.z += b.vz;
+        if (b.z > 1) { b.z = 1; b.vz = -Math.abs(b.vz); }
+        if (b.z < -1) { b.z = -1; b.vz = Math.abs(b.vz); }
 
         if (airOn) {
-          const distFromCenter = b.x - CYL_CX;
-          const absDist = Math.abs(distFromCenter);
-
-          // 底部中央進風區：強力向上托舉（足夠讓整堆球活潑起飛翻滾）
-          if (absDist < 155) {
-            if (b.y > FLOOR_Y - 190) {
-              b.vy -= (1.45 + Math.random() * 0.9);
-            } else if (b.y > CYL_T + 140) {
-              b.vy -= (0.65 + Math.random() * 0.45);
-            }
+          const dxC = b.x - CYL_CX, absX = Math.abs(dxC);
+          // 底部中央強力托舉
+          if (absX < 165) {
+            if (b.y > FLOOR_Y - 210) b.vy -= (1.55 + Math.random() * 0.9);
+            else if (b.y > CYL_T + 135) b.vy -= (0.68 + Math.random() * 0.45);
           }
-
-          // 上方左右兩側出風口產生橫向分流推力，避免球全擠在中間天花板
-          if (b.y < CYL_T + 170) {
-            const outDir = distFromCenter >= 0 ? 1 : -1;
-            b.vx += outDir * (0.48 + Math.random() * 0.25);
-            b.vy += 0.25;
+          // 下方左右兩側進氣口向內向上吹送
+          if (b.y > BOT_VENT_Y1 - 25 && b.y < FLOOR_Y && absX > 125) {
+            b.vx += (dxC > 0 ? -0.95 : 0.95);
+            b.vy -= (1.2 + Math.random() * 0.65);
           }
-
-          // 左右兩側壁回流區：氣壓較低，球會自然沿著兩側往下掉回底部進風口
-          if (absDist > 165 && b.y < FLOOR_Y - 40) {
-            b.vy += 0.22;
-            if (b.y > FLOOR_Y - 120) {
-              b.vx += (distFromCenter > 0 ? -0.65 : 0.65);
-            }
+          // 上方左右兩側排氣孔分流
+          if (b.y < CYL_T + 175) {
+            b.vx += (dxC >= 0 ? 1 : -1) * (0.52 + Math.random() * 0.25);
+            b.vy += 0.28;
           }
-
-          // 微幅亂流讓球彼此打散
-          b.vx += (Math.random() - 0.5) * 0.55;
+          b.vx += (Math.random() - 0.5) * 0.6;
         }
 
-        // 開啟吸球時，穩定把靠近喇叭口範圍的球吸進去
         if (suctionOn && !suckedBall) {
-          const dxF = TUBE_X - b.x;
-          const dyF = FUNNEL_Y - b.y;
-          const distF = Math.hypot(dxF, dyF);
-          if (distF < 230) {
-            b.vx += (dxF / (distF + 1)) * 1.35;
-            b.vy += (dyF / (distF + 1)) * 1.5;
-          }
+          const dxF = TUBE_X - b.x, dyF = FUNNEL_Y - b.y, distF = Math.hypot(dxF, dyF);
+          if (distF < 240) { b.vx += (dxF / (distF + 1)) * 1.45; b.vy += (dyF / (distF + 1)) * 1.55; }
           if (Math.abs(dxF) < 34 && Math.abs(b.y - FUNNEL_Y) < 34) {
-            const cap = balls.splice(i, 1)[0];
-            suctionOn = false;
-            playSuctionPop();
-            suckedBall = { num: cap.num, x: TUBE_X, y: FUNNEL_Y, vy: -15, slot: trayBalls.length };
-            updCount();
-            continue;
+            const cap = wBalls.splice(i, 1)[0];
+            suctionOn = false; playSuctionPop();
+            suckedBall = { num: cap.num, x: TUBE_X, y: FUNNEL_Y, vy: -15, slot: wTray.length };
+            updWindCount(); continue;
           }
         }
 
         b.vx *= 0.985; b.vy *= 0.985;
-        b.vx = Math.max(-15, Math.min(15, b.vx));
-        b.vy = Math.max(-16, Math.min(16, b.vy));
+        b.vx = Math.max(-15, Math.min(15, b.vx)); b.vy = Math.max(-16, Math.min(16, b.vy));
         b.x += b.vx; b.y += b.vy;
-
-        if (b.x < CYL_L + BR + 4) { b.x = CYL_L + BR + 4; b.vx = Math.abs(b.vx) * 0.78; }
-        if (b.x > CYL_R - BR - 4) { b.x = CYL_R - BR - 4; b.vx = -Math.abs(b.vx) * 0.78; }
-        if (b.y < CYL_T + BR + 4) { b.y = CYL_T + BR + 4; b.vy = Math.abs(b.vy) * 0.68; }
-        if (b.y > FLOOR_Y - BR) {
-          b.y = FLOOR_Y - BR;
+        if (b.x < CYL_L + W_BR + 4) { b.x = CYL_L + W_BR + 4; b.vx = Math.abs(b.vx) * 0.78; }
+        if (b.x > CYL_R - W_BR - 4) { b.x = CYL_R - W_BR - 4; b.vx = -Math.abs(b.vx) * 0.78; }
+        if (b.y < CYL_T + W_BR + 4) { b.y = CYL_T + W_BR + 4; b.vy = Math.abs(b.vy) * 0.68; }
+        if (b.y > FLOOR_Y - W_BR) {
+          b.y = FLOOR_Y - W_BR;
           if (Math.abs(b.vy) > 4.5 && airOn) playBallClack(Math.abs(b.vy) / 16);
           b.vy = -Math.abs(b.vy) * (airOn ? 0.74 : 0.35);
         }
       }
 
-      // 球與球碰撞
-      for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
-        const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = BR * 2;
+      for (let i = 0; i < wBalls.length; i++) for (let j = i + 1; j < wBalls.length; j++) {
+        const a = wBalls[i], b = wBalls[j], dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = W_BR * 2;
         if (dist > 0 && dist < minD) {
           const nx = dx / dist, ny = dy / dist, ov = (minD - dist) * 0.5;
           a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
           const imp = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
           if (imp < 0) {
             if (Math.abs(imp) > 4.8 && airOn) playBallClack(Math.abs(imp) / 16);
-            a.vx += imp * nx * 0.82; a.vy += imp * ny * 0.82;
-            b.vx -= imp * nx * 0.82; b.vy -= imp * ny * 0.82;
+            a.vx += imp * nx * 0.82; a.vy += imp * ny * 0.82; b.vx -= imp * nx * 0.82; b.vy -= imp * ny * 0.82;
           }
         }
       }
 
-      balls.forEach(b => drawOrangeBall(b.x, b.y, BR, b.num, false));
+      // 依 Z 軸景深排序後繪製（遠球先畫、近球後畫，產生真實 3D 層次）
+      [...wBalls].sort((a, b) => a.z - b.z).forEach(b => draw3DOrangeBall(wCtx, b.x, b.y, W_BR, b.num, b.z, false));
 
       // 5. 白色喇叭吸球口
-      ctx.save();
-      const funGrad = ctx.createLinearGradient(TUBE_X - 48, FUNNEL_Y, TUBE_X + 48, FUNNEL_Y);
-      funGrad.addColorStop(0, 'rgba(226, 232, 240, 0.8)');
-      funGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.96)');
-      funGrad.addColorStop(1, 'rgba(203, 213, 225, 0.8)');
-      ctx.fillStyle = funGrad;
-      ctx.beginPath();
-      ctx.moveTo(TUBE_X - TUBE_HALF_W, FUNNEL_Y - 38);
-      ctx.lineTo(TUBE_X + TUBE_HALF_W, FUNNEL_Y - 38);
-      ctx.lineTo(TUBE_X + 52, FUNNEL_Y + 28);
-      ctx.lineTo(TUBE_X - 52, FUNNEL_Y + 28);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 2; ctx.stroke();
-
+      wCtx.save();
+      const funGrad = wCtx.createLinearGradient(TUBE_X - 48, FUNNEL_Y, TUBE_X + 48, FUNNEL_Y);
+      funGrad.addColorStop(0, 'rgba(203,213,225,0.82)'); funGrad.addColorStop(0.5, 'rgba(255,255,255,0.98)'); funGrad.addColorStop(1, 'rgba(148,163,184,0.82)');
+      wCtx.fillStyle = funGrad;
+      wCtx.beginPath(); wCtx.moveTo(TUBE_X - TUBE_HW, FUNNEL_Y - 38); wCtx.lineTo(TUBE_X + TUBE_HW, FUNNEL_Y - 38); wCtx.lineTo(TUBE_X + 54, FUNNEL_Y + 28); wCtx.lineTo(TUBE_X - 54, FUNNEL_Y + 28); wCtx.closePath(); wCtx.fill();
+      wCtx.strokeStyle = 'rgba(255,255,255,0.88)'; wCtx.lineWidth = 2; wCtx.stroke();
       if (suctionOn) {
-        const sg = ctx.createRadialGradient(TUBE_X, FUNNEL_Y + 32, 4, TUBE_X, FUNNEL_Y + 40, 72);
-        sg.addColorStop(0, 'rgba(253, 224, 71, 0.62)');
-        sg.addColorStop(1, 'rgba(253, 224, 71, 0)');
-        ctx.fillStyle = sg;
-        ctx.beginPath(); ctx.arc(TUBE_X, FUNNEL_Y + 36, 72, 0, Math.PI * 2); ctx.fill();
+        const sg = wCtx.createRadialGradient(TUBE_X, FUNNEL_Y + 32, 4, TUBE_X, FUNNEL_Y + 40, 74);
+        sg.addColorStop(0, 'rgba(253,224,71,0.62)'); sg.addColorStop(1, 'rgba(253,224,71,0)');
+        wCtx.fillStyle = sg; wCtx.beginPath(); wCtx.arc(TUBE_X, FUNNEL_Y + 36, 74, 0, Math.PI * 2); wCtx.fill();
       }
-      ctx.restore();
+      wCtx.restore();
 
-      // 6. 頂部透明壓克力展示箱與斜坡滑軌
-      ctx.save();
-      const boxGrad = ctx.createLinearGradient(BOX_L, BOX_T, BOX_R, BOX_B);
-      boxGrad.addColorStop(0, 'rgba(255, 255, 255, 0.25)');
-      boxGrad.addColorStop(0.5, 'rgba(186, 230, 253, 0.08)');
-      boxGrad.addColorStop(1, 'rgba(255, 255, 255, 0.22)');
-      ctx.fillStyle = boxGrad;
-      ctx.fillRect(BOX_L, BOX_T, BOX_R - BOX_L, BOX_B - BOX_T);
-      ctx.strokeStyle = 'rgba(241, 245, 249, 0.65)'; ctx.lineWidth = 3;
-      ctx.strokeRect(BOX_L, BOX_T, BOX_R - BOX_L, BOX_B - BOX_T);
+      // 6. 頂部 3D 壓克力集球箱與斜坡滑軌
+      wCtx.save();
+      const boxGrad = wCtx.createLinearGradient(BOX_L, BOX_T, BOX_R, BOX_B);
+      boxGrad.addColorStop(0, 'rgba(255,255,255,0.28)'); boxGrad.addColorStop(0.5, 'rgba(186,230,253,0.08)'); boxGrad.addColorStop(1, 'rgba(255,255,255,0.22)');
+      wCtx.fillStyle = boxGrad; wCtx.fillRect(BOX_L, BOX_T, BOX_R - BOX_L, BOX_B - BOX_T);
+      wCtx.strokeStyle = 'rgba(241,245,249,0.68)'; wCtx.lineWidth = 3; wCtx.strokeRect(BOX_L, BOX_T, BOX_R - BOX_L, BOX_B - BOX_T);
+      wCtx.strokeStyle = 'rgba(15,23,42,0.35)'; wCtx.lineWidth = 10; wCtx.lineCap = 'round';
+      wCtx.beginPath(); wCtx.moveTo(RAMP_X1, RAMP_Y1 + 2); wCtx.lineTo(RAMP_X2, RAMP_Y2 + 2); wCtx.stroke();
+      wCtx.strokeStyle = 'rgba(255,255,255,0.88)'; wCtx.lineWidth = 5;
+      wCtx.beginPath(); wCtx.moveTo(RAMP_X1, RAMP_Y1); wCtx.lineTo(RAMP_X2, RAMP_Y2); wCtx.stroke();
+      wCtx.strokeStyle = 'rgba(255,255,255,0.52)'; wCtx.lineWidth = 2;
+      wCtx.beginPath(); wCtx.ellipse(TUBE_X, BOX_T + 14, 34, 9, 0, 0, Math.PI * 2); wCtx.stroke();
+      wCtx.restore();
 
-      // 斜坡雙層透明滑軌
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(RAMP_X1, RAMP_Y1 + 2); ctx.lineTo(RAMP_X2, RAMP_Y2 + 2); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(RAMP_X1, RAMP_Y1); ctx.lineTo(RAMP_X2, RAMP_Y2); ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(TUBE_X, BOX_T + 14, 34, 9, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
-
-      // 7. 管中高速吸升的彩球
+      // 7. 管中吸升球
       if (suckedBall) {
-        suckedBall.y += suckedBall.vy;
-        suckedBall.vy = Math.max(-18, suckedBall.vy - 0.5);
-        drawOrangeBall(suckedBall.x, suckedBall.y, BR + 1, suckedBall.num, true);
-
+        suckedBall.y += suckedBall.vy; suckedBall.vy = Math.max(-18, suckedBall.vy - 0.5);
+        draw3DOrangeBall(wCtx, suckedBall.x, suckedBall.y, W_BR + 1, suckedBall.num, 0.8, true);
         if (suckedBall.y <= TUBE_TOP_Y + 6) {
           const slotIdx = suckedBall.slot;
-          const targetX = (RAMP_X2 - 30) - slotIdx * (TRAY_BR * 2 + 2);
-          trayBalls.push({ num: suckedBall.num, x: CYL_CX, y: TUBE_TOP_Y + 18, vx: 4.5, vy: 2, targetX });
-          playTrayDropDing(slotIdx);
-          suckedBall = null;
-
-          if (trayBalls.length === 5) {
-            stopAutoDraw();
-            const five = trayBalls.map(k => k.num).sort((a, b) => a - b);
-            saveHist('風洞吸球機', five.map(n => String(n).padStart(2, '0')).join(' · '));
-          } else if (autoRemaining > 0) {
-            autoRemaining--;
-            if (autoRemaining > 0) {
-              autoTimer = setTimeout(() => { triggerSingleSuction(); }, 5000);
-            }
+          const targetX = (RAMP_X2 - 30) - slotIdx * (W_TBR * 2 + 2);
+          wTray.push({ num: suckedBall.num, x: CYL_CX, y: TUBE_TOP_Y + 18, vx: 4.5, vy: 2, targetX });
+          playTrayDropDing(slotIdx); suckedBall = null;
+          if (wTray.length === 5) {
+            stopWindAuto();
+            saveHist('3D風洞吸球機', wTray.map(k => k.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' · '));
+          } else if (wAutoRem > 0) {
+            wAutoRem--;
+            if (wAutoRem > 0) wAutoTimer = setTimeout(() => { triggerWindSuction(); }, 5000);
           }
-          updCount();
+          updWindCount();
         }
       }
 
-      // 8. 頂部斜坡排隊的獎球
-      trayBalls.forEach(tb => {
-        const rampSurfaceY = getRampY(tb.x) - TRAY_BR;
-        if (tb.y < rampSurfaceY) {
-          tb.vy += 0.9; tb.y += tb.vy;
-          if (tb.y >= rampSurfaceY) {
-            tb.y = rampSurfaceY;
-            tb.vy = -Math.abs(tb.vy) * 0.25;
-            if (Math.abs(tb.vy) < 1.5) tb.vy = 0;
-          }
-        } else {
-          tb.y = rampSurfaceY; tb.vy = 0;
-        }
-        const dx = tb.targetX - tb.x;
-        tb.vx += dx * 0.04; tb.vx *= 0.82; tb.x += tb.vx;
-        drawOrangeBall(tb.x, tb.y, TRAY_BR, tb.num, false);
+      // 8. 展示箱斜坡獎球
+      wTray.forEach(tb => {
+        const sy = getRampY(tb.x) - W_TBR;
+        if (tb.y < sy) { tb.vy += 0.9; tb.y += tb.vy; if (tb.y >= sy) { tb.y = sy; tb.vy = -Math.abs(tb.vy) * 0.25; if (Math.abs(tb.vy) < 1.5) tb.vy = 0; } }
+        else { tb.y = sy; tb.vy = 0; }
+        tb.vx = (tb.vx + (tb.targetX - tb.x) * 0.04) * 0.82; tb.x += tb.vx;
+        draw3DOrangeBall(wCtx, tb.x, tb.y, W_TBR, tb.num, 0.5, false);
       });
 
-      // 9. 圓柱透明壓克力外框、雙金屬飾邊與上方左右出風口
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.56)'; ctx.lineWidth = 4;
-      ctx.strokeRect(CYL_L, CYL_T, CYL_R - CYL_L, CYL_B - CYL_T);
+      // 9. 圓柱 3D 壓克力外框 + 上下左右四個風口（上方出風、下方進風）
+      wCtx.save();
+      wCtx.strokeStyle = 'rgba(255,255,255,0.58)'; wCtx.lineWidth = 4;
+      wCtx.strokeRect(CYL_L, CYL_T, CYL_R - CYL_L, CYL_B - CYL_T);
+      wCtx.fillStyle = 'rgba(226,232,240,0.34)';
+      wCtx.fillRect(CYL_L - 4, CYL_T - 4, (CYL_R - CYL_L) + 8, 9);
+      wCtx.fillStyle = 'rgba(255,255,255,0.16)'; wCtx.fillRect(CYL_L + 16, CYL_T + 8, 20, CYL_B - CYL_T - 20);
+      wCtx.fillStyle = 'rgba(255,255,255,0.08)'; wCtx.fillRect(CYL_L + 44, CYL_T + 8, 7, CYL_B - CYL_T - 20);
+      wCtx.fillStyle = 'rgba(255,255,255,0.11)'; wCtx.fillRect(CYL_R - 26, CYL_T + 8, 12, CYL_B - CYL_T - 20);
+      wCtx.restore();
 
-      // 頂部金屬壓邊
-      ctx.fillStyle = 'rgba(203, 213, 225, 0.32)';
-      ctx.fillRect(CYL_L - 4, CYL_T - 4, (CYL_R - CYL_L) + 8, 9);
+      // 上方左右：出風口 (isIntake = false)
+      drawVent(wCtx, CYL_L, TOP_VENT_Y1, TOP_VENT_Y2, true, false);
+      drawVent(wCtx, CYL_R, TOP_VENT_Y1, TOP_VENT_Y2, false, false);
+      // 下方左右：進氣口 (isIntake = true)
+      drawVent(wCtx, CYL_L, BOT_VENT_Y1, BOT_VENT_Y2, true, true);
+      drawVent(wCtx, CYL_R, BOT_VENT_Y1, BOT_VENT_Y2, false, true);
 
-      // 左側與右側壓克力反光條
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)'; ctx.fillRect(CYL_L + 16, CYL_T + 8, 20, CYL_B - CYL_T - 20);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)'; ctx.fillRect(CYL_L + 44, CYL_T + 8, 7, CYL_B - CYL_T - 20);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.11)'; ctx.fillRect(CYL_R - 26, CYL_T + 8, 12, CYL_B - CYL_T - 20);
-      ctx.restore();
-
-      // 繪製左右兩側出風口
-      drawSideVent(CYL_L, true);
-      drawSideVent(CYL_R, false);
-
-      aid = requestAnimationFrame(tick);
+      wAid = requestAnimationFrame(tickWind);
     }
 
-    function startDrum() { if (!aid) aid = requestAnimationFrame(tick); }
-    function stopDrum() { if (aid) { cancelAnimationFrame(aid); aid = null; } }
+    function startWind() { if (!wAid) wAid = requestAnimationFrame(tickWind); }
+    function stopWind() { if (wAid) { cancelAnimationFrame(wAid); wAid = null; } }
 
-    document.getElementById('airBtn').onclick = () => {
+    document.getElementById('airBtn').onclick = () => { ensureAudio(); airOn = !airOn; updateAirBtn(); if (airOn) playAirWhoosh(); };
+    document.getElementById('windDrawOneBtn').onclick = () => {
       ensureAudio();
-      airOn = !airOn;
-      updateAirBtn();
-      if (airOn) playAirWhoosh();
-    };
-
-    document.getElementById('drawOneBtn').onclick = () => {
-      ensureAudio();
-      if (trayBalls.length + (suckedBall ? 1 : 0) >= 5) return alert('上方展示箱已經滿 5 顆號碼囉！按「🔄 重置」可重新再抽。');
+      if (wTray.length + (suckedBall ? 1 : 0) >= 5) return alert('上方展示箱已經滿 5 顆號碼囉！按「🔄 重置」可重新再抽。');
       if (suctionOn || suckedBall) return;
-      stopAutoDraw();
-      triggerSingleSuction();
+      stopWindAuto(); triggerWindSuction();
     };
-
-    document.getElementById('drawAllBtn').onclick = () => {
+    document.getElementById('windDrawAllBtn').onclick = () => {
       ensureAudio();
-      const tot = (suckedBall ? 1 : 0) + trayBalls.length;
-      if (tot >= 5) initDrum();
+      if ((suckedBall ? 1 : 0) + wTray.length >= 5) initWind();
       if (suctionOn || suckedBall) return;
-      autoRemaining = 5 - ((suckedBall ? 1 : 0) + trayBalls.length);
-      triggerSingleSuction();
+      wAutoRem = 5 - ((suckedBall ? 1 : 0) + wTray.length); triggerWindSuction();
+    };
+    document.getElementById('windResetBtn').onclick = () => { ensureAudio(); initWind(); };
+    document.getElementById('windCopyBtn').onclick = () => {
+      if (wTray.length !== 5) return alert('請先抽滿 5 顆號碼球再複製！');
+      const f = wTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0'));
+      navigator.clipboard.writeText(`3D風洞吸球機 539：${f.join(', ')}`); alert(`已複製（由小到大）：${f.join(', ')}`);
     };
 
-    document.getElementById('resetBtn').onclick = () => {
+    // ==================== 分頁 2：3D 立體手搖推桿攪珠機（回歸並升級 3D 景深） ====================
+    const hCvs = document.getElementById('handCanvas'), hCtx = hCvs.getContext('2d');
+    const HCX = 305, HCY = 375, HDR = 250, HBR = 25, HPIPE_W = 30;
+    const HDRUM_B = HCY + HDR, HTOP_Y = 54, HDROP_X = 665;
+    const HTL = 55, HTR = 695, HTT = 740, HTB = 845, HTBR = 40, HTF = 796;
+    const HCOLS = [
+      ['#fef08a','#f59e0b','#78350f'], ['#bae6fd','#0284c7','#0c4a6e'],
+      ['#fecdd3','#e11d48','#881337'], ['#bbf7d0','#16a34a','#14532d'], ['#e9d5ff','#9333ea','#4c1d95']
+    ];
+
+    let hBalls = [], hLift = null, hSlide = [], hTray = [], hAid = null;
+    let hSpin = 0, hBlade = 0, hShakeOk = false, hState = 'idle', hRodY = HDRUM_B, hTarget = 0;
+
+    function initHand() {
+      stopLiftServoSound();
+      hBalls = []; hLift = null; hSlide = []; hTray = [];
+      hState = 'idle'; hRodY = HDRUM_B; hTarget = 0; hSpin = 0;
+      const s = performance.now() % 1000;
+      for (let i = 1; i <= 39; i++) {
+        const side = (i % 2 === 0 ? 1 : -1), c = HCOLS[i % 5];
+        hBalls.push({
+          num: i, x: HCX + side * (48 + ((i * 31 + s) % 165)), y: HCY - 140 + ((i * 41 + s) % 270),
+          z: (Math.random() - 0.5) * 2, vz: (Math.random() - 0.5) * 0.03,
+          vx: side * 5, vy: Math.sin(i) * 5, c1: c[0], c2: c[1], c3: c[2]
+        });
+      }
+      updHandCount();
+    }
+    initHand();
+
+    function updHandCount() {
+      document.getElementById('handCount').textContent = Math.min(5, (hLift ? 1 : 0) + hSlide.length + hTray.length);
+    }
+
+    function applyHandTorque(dir = 1, power = 16, withSound = true) {
+      if (withSound) playAirWhoosh();
+      hSpin = Math.max(-42, Math.min(42, hSpin + dir * power));
+      hBalls.forEach(b => {
+        const rx = b.x - HCX, ry = b.y - HCY, dist = Math.hypot(rx, ry) || 1;
+        b.vx += (-ry / dist) * dir * (power * 0.55) + (Math.random() - 0.5) * 3;
+        b.vy += (rx / dist) * dir * (power * 0.55) - 3.5;
+      });
+    }
+
+    let hDrag = false, hLastAng = null;
+    function getHandAng(cx, cy) {
+      const r = hCvs.getBoundingClientRect();
+      return Math.atan2((cy - r.top) * (hCvs.height / r.height) - HCY, (cx - r.left) * (hCvs.width / r.width) - HCX);
+    }
+    hCvs.addEventListener('touchstart', e => { if (e.touches[0]) { ensureAudio(); hDrag = true; hLastAng = getHandAng(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: true });
+    hCvs.addEventListener('touchmove', e => {
+      if (!hDrag || !e.touches[0]) return; e.preventDefault();
+      const a = getHandAng(e.touches[0].clientX, e.touches[0].clientY);
+      let dAng = a - hLastAng; if (dAng > Math.PI) dAng -= Math.PI * 2; if (dAng < -Math.PI) dAng += Math.PI * 2;
+      hLastAng = a;
+      if (Math.abs(dAng) > 0.015) applyHandTorque(dAng > 0 ? 1 : -1, Math.min(18, Math.abs(dAng) * 55), Math.abs(dAng) > 0.06);
+    }, { passive: false });
+    hCvs.addEventListener('touchend', () => { hDrag = false; hLastAng = null; });
+    hCvs.addEventListener('mousedown', e => { ensureAudio(); hDrag = true; hLastAng = getHandAng(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', e => {
+      if (!hDrag) return;
+      const a = getHandAng(e.clientX, e.clientY);
+      let dAng = a - hLastAng; if (dAng > Math.PI) dAng -= Math.PI * 2; if (dAng < -Math.PI) dAng += Math.PI * 2;
+      hLastAng = a;
+      if (Math.abs(dAng) > 0.015) applyHandTorque(dAng > 0 ? 1 : -1, Math.min(18, Math.abs(dAng) * 55), Math.abs(dAng) > 0.06);
+    });
+    window.addEventListener('mouseup', () => { hDrag = false; hLastAng = null; });
+
+    function draw3DHandBall(x, y, r, num, c1, c2, c3, zDepth = 0, glow = false) {
+      const rr = r * (1 + zDepth * 0.11);
+      hCtx.save();
+      hCtx.shadowColor = glow ? 'rgba(253,224,71,0.9)' : 'rgba(0,0,0,0.55)';
+      hCtx.shadowBlur = glow ? 22 : (7 + (zDepth + 1) * 4);
+      hCtx.shadowOffsetY = glow ? 0 : (3 + (zDepth + 1) * 2);
+      const g = hCtx.createRadialGradient(x - rr * 0.34, y - rr * 0.34, rr * 0.08, x, y, rr);
+      g.addColorStop(0, c1); g.addColorStop(0.65, c2); g.addColorStop(1, c3);
+      hCtx.fillStyle = g; hCtx.beginPath(); hCtx.arc(x, y, rr, 0, Math.PI * 2); hCtx.fill();
+      hCtx.shadowBlur = 0; hCtx.shadowOffsetY = 0;
+      hCtx.fillStyle = 'rgba(255,255,255,0.94)'; hCtx.beginPath(); hCtx.arc(x, y, rr * 0.58, 0, Math.PI * 2); hCtx.fill();
+      hCtx.fillStyle = '#0f172a'; hCtx.font = `900 ${Math.round(rr * 0.84)}px -apple-system, sans-serif`;
+      hCtx.textAlign = 'center'; hCtx.textBaseline = 'middle'; hCtx.fillText(String(num).padStart(2, '0'), x, y + 1.5);
+      hCtx.fillStyle = 'rgba(255,255,255,0.48)'; hCtx.beginPath(); hCtx.ellipse(x - rr * 0.38, y - rr * 0.42, rr * 0.22, rr * 0.11, -Math.PI / 4, 0, Math.PI * 2); hCtx.fill();
+      hCtx.restore();
+    }
+
+    function tickHand() {
+      hCtx.clearRect(0, 0, 740, 890);
+      const tot = (hLift ? 1 : 0) + hSlide.length + hTray.length, absS = Math.abs(hSpin);
+
+      // 中獎艙
+      hCtx.save();
+      const tb = hCtx.createLinearGradient(0, HTT, 0, HTB); tb.addColorStop(0, '#1e293b'); tb.addColorStop(1, '#090d16');
+      hCtx.fillStyle = tb; hCtx.fillRect(HTL, HTT, HTR - HTL, HTB - HTT);
+      hCtx.strokeStyle = '#d97706'; hCtx.lineWidth = 5; hCtx.strokeRect(HTL, HTT, HTR - HTL, HTB - HTT);
+      for (let s = 0; s < 5; s++) { hCtx.strokeStyle = 'rgba(253,224,71,0.2)'; hCtx.lineWidth = 2; hCtx.setLineDash([6, 5]); hCtx.beginPath(); hCtx.arc(132 + s * 108, HTF, HTBR - 2, 0, Math.PI * 2); hCtx.stroke(); hCtx.setLineDash([]); }
+      hCtx.fillStyle = '#fde047'; hCtx.font = '800 19px sans-serif'; hCtx.textAlign = 'center'; hCtx.fillText('🏆 中獎號碼展示艙', 375, HTB + 28);
+      hCtx.restore();
+
+      // 3D 金屬底座與玻璃球艙
+      hCtx.save();
+      const bg = hCtx.createLinearGradient(HCX - 160, 0, HCX + 160, 0);
+      bg.addColorStop(0, '#78350f'); bg.addColorStop(0.3, '#f59e0b'); bg.addColorStop(0.5, '#fde047'); bg.addColorStop(0.7, '#f59e0b'); bg.addColorStop(1, '#78350f');
+      hCtx.fillStyle = bg; hCtx.fillRect(HCX - 150, HDRUM_B - 8, 300, 32);
+      hCtx.fillStyle = '#1e293b'; hCtx.fillRect(HCX - 170, HDRUM_B + 24, 340, 22);
+      const dg = hCtx.createRadialGradient(HCX - 75, HCY - 95, 30, HCX, HCY, HDR);
+      dg.addColorStop(0, 'rgba(56,189,248,0.16)'); dg.addColorStop(0.72, 'rgba(15,23,42,0.88)'); dg.addColorStop(1, 'rgba(30,41,59,0.98)');
+      hCtx.fillStyle = dg; hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR, 0, Math.PI * 2); hCtx.fill();
+
+      hBlade += hSpin * 0.008;
+      hCtx.strokeStyle = hSpin >= 0 ? 'rgba(56,189,248,0.2)' : 'rgba(244,114,182,0.22)'; hCtx.lineWidth = 16; hCtx.lineCap = 'round';
+      for (let k = 0; k < 2; k++) {
+        const ang = hBlade + k * Math.PI;
+        hCtx.beginPath(); hCtx.moveTo(HCX + Math.cos(ang) * 45, HCY + Math.sin(ang) * 45); hCtx.lineTo(HCX + Math.cos(ang) * (HDR - 35), HCY + Math.sin(ang) * (HDR - 35)); hCtx.stroke();
+      }
+      hCtx.restore();
+
+      // 透明升降管
+      hCtx.save();
+      hCtx.strokeStyle = 'rgba(125,211,252,0.22)'; hCtx.lineWidth = HPIPE_W * 2; hCtx.lineJoin = 'round';
+      hCtx.beginPath(); hCtx.moveTo(HCX, HDRUM_B + 60); hCtx.lineTo(HCX, HTOP_Y); hCtx.lineTo(HDROP_X, HTOP_Y); hCtx.lineTo(HDROP_X, HTT + 6); hCtx.stroke();
+      const act = (hState === 'waiting' || hState === 'settling' || hState === 'lifting');
+      hCtx.strokeStyle = act ? 'rgba(74,222,128,0.78)' : 'rgba(186,230,253,0.48)'; hCtx.lineWidth = 3;
+      hCtx.beginPath(); hCtx.moveTo(HCX - HPIPE_W, HDRUM_B + 60); hCtx.lineTo(HCX - HPIPE_W, HTOP_Y - HPIPE_W); hCtx.lineTo(HDROP_X + HPIPE_W, HTOP_Y - HPIPE_W); hCtx.lineTo(HDROP_X + HPIPE_W, HTT);
+      hCtx.moveTo(HCX + HPIPE_W, HDRUM_B + 60); hCtx.lineTo(HCX + HPIPE_W, HTOP_Y + HPIPE_W); hCtx.lineTo(HDROP_X - HPIPE_W, HTOP_Y + HPIPE_W); hCtx.lineTo(HDROP_X - HPIPE_W, HTT); hCtx.stroke();
+      hCtx.fillStyle = '#d97706'; hCtx.fillRect(HCX - HPIPE_W - 6, HCY - HDR - 8, (HPIPE_W + 6) * 2, 14); hCtx.fillRect(HCX - HPIPE_W - 6, HDRUM_B - 4, (HPIPE_W + 6) * 2, 14);
+      hCtx.restore();
+
+      const WELL_B = HDRUM_B + 54;
+      if (hState === 'waiting') { if (hRodY < WELL_B) hRodY = Math.min(WELL_B, hRodY + 1.35); }
+      else if (hState === 'settling' && hLift) {
+        const seatY = hRodY - HBR; hLift.x += (HCX - hLift.x) * 0.14; hLift.vy = Math.min(2.1, (hLift.vy || 0.4) + 0.08); hLift.y += hLift.vy;
+        if (hLift.y >= seatY) { hLift.x = HCX; hLift.y = seatY; hState = 'lifting'; playBallClack(0.75); startLiftServoSound(); updHandCount(); }
+      } else if (hState === 'lifting' && hLift) {
+        hRodY -= 3.6; hLift.x = HCX; hLift.y = hRodY - HBR;
+        if (hLift.y <= HTOP_Y) {
+          stopLiftServoSound(); playBallClack(0.9);
+          hSlide.push({ num: hLift.num, x: HCX, y: HTOP_Y, r: HBR, stage: 'right', slot: hLift.slot, c1: hLift.c1, c2: hLift.c2, c3: hLift.c3 });
+          hLift = null; hState = 'returning'; updHandCount();
+        }
+      } else if (hState === 'returning') {
+        hRodY += 4.5;
+        if (hRodY >= HDRUM_B) { hRodY = HDRUM_B; if (tot < hTarget && tot < 5) { hState = 'waiting'; applyHandTorque(tot % 2 === 0 ? 1 : -1, 10, false); } else hState = 'idle'; updHandCount(); }
+      }
+
+      const wellOpen = (hState === 'waiting' && hRodY >= WELL_B - 2 && !hLift);
+      for (let i = hBalls.length - 1; i >= 0; i--) {
+        const b = hBalls[i]; b.vy += 0.44;
+        b.z += b.vz; if (b.z > 1) { b.z = 1; b.vz = -Math.abs(b.vz); } if (b.z < -1) { b.z = -1; b.vz = Math.abs(b.vz); }
+        if (absS > 0.4) {
+          const rx = b.x - HCX, ry = b.y - HCY;
+          b.vx += -ry * 0.0024 * hSpin; b.vy += rx * 0.0024 * hSpin;
+          if (b.y > HCY + 10 && Math.abs(rx) > 35) b.vy -= (1.1 + absS * 0.09);
+        }
+        if (wellOpen && Math.abs(b.x - HCX) <= HPIPE_W - 4 && b.y >= HDRUM_B - 30 && b.vy > -2) {
+          const cap = hBalls.splice(i, 1)[0];
+          hLift = { num: cap.num, x: cap.x, y: cap.y, vy: 0.6, slot: tot, c1: cap.c1, c2: cap.c2, c3: cap.c3 };
+          hState = 'settling'; updHandCount(); continue;
+        }
+        b.vx *= 0.985; b.vy *= 0.985; b.x += b.vx; b.y += b.vy;
+        const dx = b.x - HCX, dy = b.y - HCY, dist = Math.hypot(dx, dy), maxD = HDR - HBR - 4;
+        if (dist > maxD && !(wellOpen && dy > 0 && Math.abs(dx) <= HPIPE_W - 4)) {
+          const nx = dx / dist, ny = dy / dist; b.x = HCX + nx * maxD; b.y = HCY + ny * maxD;
+          const dot = b.vx * nx + b.vy * ny; if (Math.abs(dot) > 4.5 && absS > 2) playBallClack(Math.abs(dot) / 16);
+          b.vx = (b.vx - 2 * dot * nx) * 0.85; b.vy = (b.vy - 2 * dot * ny) * 0.85;
+          if (wellOpen && dy > 150 && Math.abs(dx) < 160) b.vx += (dx > 0 ? -0.45 : 0.45);
+        }
+        if (hRodY < HDRUM_B - 5 && b.y > hRodY - HBR && Math.abs(b.x - HCX) < HPIPE_W + HBR) {
+          const dir = (b.x - HCX) >= 0 ? 1 : -1; b.x = HCX + dir * (HPIPE_W + HBR); b.vx += dir * 3.5;
+        }
+      }
+
+      for (let i = 0; i < hBalls.length; i++) for (let j = i + 1; j < hBalls.length; j++) {
+        const a = hBalls[i], b = hBalls[j], dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = HBR * 2;
+        if (dist > 0 && dist < minD) {
+          const nx = dx / dist, ny = dy / dist, ov = (minD - dist) * 0.5;
+          a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+          const imp = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (imp < 0) { if (Math.abs(imp) > 4) playBallClack(Math.abs(imp) / 15); a.vx += imp * nx * 0.82; a.vy += imp * ny * 0.82; b.vx -= imp * nx * 0.82; b.vy -= imp * ny * 0.82; }
+        }
+      }
+
+      [...hBalls].sort((a, b) => a.z - b.z).forEach(b => draw3DHandBall(b.x, b.y, HBR, b.num, b.c1, b.c2, b.c3, b.z, false));
+
+      // 3D 金色推桿
+      hCtx.save();
+      const rg = hCtx.createLinearGradient(HCX - 14, 0, HCX + 14, 0);
+      rg.addColorStop(0, '#92400e'); rg.addColorStop(0.45, '#fef08a'); rg.addColorStop(0.75, '#f59e0b'); rg.addColorStop(1, '#78350f');
+      hCtx.fillStyle = rg; hCtx.fillRect(HCX - 11, hRodY + 8, 22, (HDRUM_B + 75) - hRodY);
+      hCtx.fillStyle = '#f59e0b'; hCtx.beginPath(); hCtx.arc(HCX, hRodY - 2, HPIPE_W - 2, 0.1 * Math.PI, 0.9 * Math.PI); hCtx.lineTo(HCX - HPIPE_W + 4, hRodY + 10); hCtx.lineTo(HCX + HPIPE_W - 4, hRodY + 10); hCtx.closePath(); hCtx.fill();
+      hCtx.restore();
+
+      if (hLift) draw3DHandBall(hLift.x, hLift.y, HBR + 2, hLift.num, hLift.c1, hLift.c2, hLift.c3, 0.9, true);
+
+      for (let i = hSlide.length - 1; i >= 0; i--) {
+        const p = hSlide[i];
+        if (p.stage === 'right') { p.x += 14; if (p.x >= HDROP_X) { p.x = HDROP_X; p.stage = 'down'; p.vy = 5; } }
+        else {
+          p.vy += 1.45; p.y += p.vy; p.r += (HTBR - p.r) * 0.14;
+          if (p.y >= HTF) {
+            playTrayDropDing(p.slot);
+            hTray.push({ num: p.num, x: p.x, y: HTF, vx: (132 + p.slot * 108 - p.x) * 0.14, vy: -Math.abs(p.vy) * 0.35, tx: 132 + p.slot * 108, r: HTBR, c1: p.c1, c2: p.c2, c3: p.c3 });
+            hSlide.splice(i, 1);
+            if (hTray.length === 5) saveHist('3D手搖攪珠機', hTray.map(k => k.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' · '));
+            updHandCount(); continue;
+          }
+        }
+        draw3DHandBall(p.x, p.y, p.r, p.num, p.c1, p.c2, p.c3, 0.8, true);
+      }
+
+      hTray.forEach(t => {
+        if (t.y < HTF || t.vy !== 0) { t.vy += 0.95; t.y += t.vy; if (t.y >= HTF) { t.y = HTF; t.vy = Math.abs(t.vy) > 2.2 ? -t.vy * 0.35 : 0; } }
+        t.vx = (t.vx + (t.tx - t.x) * 0.05) * 0.78; t.x += t.vx;
+        draw3DHandBall(t.x, t.y, t.r, t.num, t.c1, t.c2, t.c3, 0.6, false);
+      });
+
+      hCtx.save();
+      hCtx.strokeStyle = act ? '#4ade80' : (hSpin > 3 ? '#38bdf8' : (hSpin < -3 ? '#f472b6' : '#f59e0b'));
+      hCtx.lineWidth = 7; hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR, 0, Math.PI * 2); hCtx.stroke();
+      hCtx.strokeStyle = 'rgba(255,255,255,0.24)'; hCtx.lineWidth = 10; hCtx.lineCap = 'round';
+      hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR - 18, Math.PI * 1.12, Math.PI * 1.42); hCtx.stroke();
+      hCtx.restore();
+
+      hSpin *= 0.982;
+      hAid = requestAnimationFrame(tickHand);
+    }
+
+    function startHand() { if (!hAid) hAid = requestAnimationFrame(tickHand); }
+    function stopHand() { if (hAid) { cancelAnimationFrame(hAid); hAid = null; } }
+
+    document.getElementById('handDrawOneBtn').onclick = () => {
       ensureAudio();
-      initDrum();
+      const tot = (hLift ? 1 : 0) + hSlide.length + hTray.length;
+      if (tot >= 5) return alert('已抽滿 5 顆號碼！按「🔄 重置」可重新再抽。');
+      if (hState !== 'idle') return;
+      hTarget = tot + 1; hState = 'waiting'; playBallClack(0.5);
+    };
+    document.getElementById('handDrawAllBtn').onclick = () => {
+      ensureAudio();
+      if ((hLift ? 1 : 0) + hSlide.length + hTray.length >= 5) initHand();
+      hTarget = 5; if (hState === 'idle') hState = 'waiting'; applyHandTorque(1, 18, true);
+    };
+    document.getElementById('handResetBtn').onclick = () => { ensureAudio(); initHand(); applyHandTorque(-1, 14, true); };
+    document.getElementById('handCopyBtn').onclick = () => {
+      if (hTray.length !== 5) return alert('請先讓 5 顆號碼球都進中獎艙再複製！');
+      const f = hTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0'));
+      navigator.clipboard.writeText(`3D手搖攪珠機 539：${f.join(', ')}`); alert(`已複製（由小到大）：${f.join(', ')}`);
+    };
+    document.getElementById('motionBtn').onclick = async () => {
+      ensureAudio();
+      if (hShakeOk) return applyHandTorque(hSpin >= 0 ? -1 : 1, 20, true);
+      try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          if (await DeviceMotionEvent.requestPermission() !== 'granted') return alert('未允許動作感應');
+        }
+        let last = 0;
+        window.addEventListener('devicemotion', e => {
+          if (document.getElementById('p2').style.display === 'none') return;
+          const acc = e.acceleration || e.accelerationIncludingGravity;
+          if (!acc) return;
+          if (Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0) > 22 && Date.now() - last > 220) {
+            last = Date.now(); applyHandTorque((acc.x || 0) >= 0 ? 1 : -1, 18, true);
+          }
+        });
+        hShakeOk = true; document.getElementById('motionBtn').textContent = '✅ 搖手機已啟用'; applyHandTorque(1, 16, true);
+      } catch (e) { alert('不支援動作感應'); }
     };
 
-    document.getElementById('copyShakeBtn').onclick = () => {
-      if (trayBalls.length !== 5) return alert('請先抽滿 5 顆號碼球再複製！');
-      const f = trayBalls.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0'));
-      navigator.clipboard.writeText(`圓柱風洞開獎機 539：${f.join(', ')}`);
-      alert(`已複製（由小到大）：${f.join(', ')}`);
-    };
-
+    // 預設開啟分頁 1（3D 風洞吸球機）
     setTab(1);
   </script>
 </body>
