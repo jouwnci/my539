@@ -51,7 +51,7 @@
   <div class="container">
     <header>
       <h1>✨ AI 幸運 539 助手</h1>
-      <p>3D 風洞機 × 3D 手搖機 × 近10期 × 生日推演</p>
+      <p>3D 風洞機 × 3D 自由旋轉攪珠機 × 近10期 × 生日推演</p>
     </header>
     <div class="tabs">
       <button type="button" class="tab-btn active" id="t1">🌬️ 風洞機</button>
@@ -80,7 +80,7 @@
       </div>
     </div>
 
-    <!-- 分頁 2：3D 透視玻璃球體攪珠機（沉重球體 + 降速平穩轉動） -->
+    <!-- 分頁 2：360° 自由旋轉 3D 攪珠機 -->
     <div id="p2" style="display:none;">
       <div class="card" style="padding:14px;">
         <div class="row">
@@ -305,7 +305,7 @@
         document.getElementById('t' + i).classList.toggle('active', i === n);
       });
       if (n === 1) startWind(); else stopWind();
-      if (n === 2) { startHand(); applyHandTorque(1, 5, false); } else { stopHand(); stopLiftServoSound(); }
+      if (n === 2) { startHand(); applyHandTorque(1, 4, false); } else { stopHand(); stopLiftServoSound(); }
       if (n === 3 && !draws.length) loadDraws();
     }
     [1,2,3,4].forEach(i => { document.getElementById('t' + i).onclick = () => setTab(i); });
@@ -430,19 +430,14 @@
       finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
     };
 
-    // ==================== 分頁 1：加強 3D 透視圓柱體風洞吸球機（自動間隔 3 秒） ====================
+    // ==================== 分頁 1：3D 透視圓柱風洞吸球機（自動間隔 3 秒） ====================
     const wCvs = document.getElementById('windCanvas'), wCtx = wCvs.getContext('2d');
-    const WCX = 370;
-    const CYL_RAD = 230;
-    const CYL_TOP_Y = 278;
-    const CYL_BOT_Y = 796;
-    const ELLIPSE_RY = 56;         // 加深 3D 俯視透視角
+    const WCX = 370, CYL_RAD = 230, CYL_TOP_Y = 278, CYL_BOT_Y = 796, ELLIPSE_RY = 56;
     const TUBE_HW = 28, FUNNEL_Y = 532, TUBE_TOP_Y = 98;
     const BOX_L = 172, BOX_R = 568, BOX_T = 76, BOX_B = 258;
     const RAMP_X1 = 192, RAMP_Y1 = 152, RAMP_X2 = 548, RAMP_Y2 = 230;
     const W_BR = 22, W_TBR = 25;
-    const TOP_VENT_Y1 = 305, TOP_VENT_Y2 = 395;
-    const BOT_VENT_Y1 = 678, BOT_VENT_Y2 = 768;
+    const TOP_VENT_Y1 = 305, TOP_VENT_Y2 = 395, BOT_VENT_Y1 = 678, BOT_VENT_Y2 = 768;
 
     let wBalls = [], suckedBall = null, wTray = [], wParticles = [];
     let airOn = false, suctionOn = false, wAutoTimer = null, wAutoRem = 0, wAid = null;
@@ -462,100 +457,50 @@
       wParticles = [];
       for (let i = 0; i < 48; i++) {
         const ang = Math.random() * Math.PI * 2, rad = Math.random() * (CYL_RAD - 25);
-        wParticles.push({
-          x: Math.cos(ang) * rad, z: Math.sin(ang) * rad,
-          y: CYL_TOP_Y + Math.random() * (CYL_BOT_Y - CYL_TOP_Y),
-          vy: -(3.5 + Math.random() * 5.5), alpha: 0.14 + Math.random() * 0.28
-        });
+        wParticles.push({ x: Math.cos(ang) * rad, z: Math.sin(ang) * rad, y: CYL_TOP_Y + Math.random() * (CYL_BOT_Y - CYL_TOP_Y), vy: -(3.5 + Math.random() * 5.5), alpha: 0.14 + Math.random() * 0.28 });
       }
     }
     initWindParticles();
 
     function initWind() {
-      stopWindAuto();
-      wBalls = []; suckedBall = null; wTray = []; suctionOn = false; airOn = false;
-      updateAirBtn();
+      stopWindAuto(); wBalls = []; suckedBall = null; wTray = []; suctionOn = false; airOn = false; updateAirBtn();
       for (let i = 1; i <= 39; i++) {
-        const ang = (i * 2.39996);
-        const rad = 28 + Math.sqrt(i / 39) * (CYL_RAD - 54);
-        wBalls.push({
-          num: i,
-          x: Math.cos(ang) * rad,
-          z: Math.sin(ang) * rad,
-          y: CYL_BOT_Y - W_BR - Math.floor((i - 1) / 10) * 44,
-          vx: (Math.random() - 0.5) * 2,
-          vz: (Math.random() - 0.5) * 2,
-          vy: 0
-        });
+        const ang = i * 2.39996, rad = 28 + Math.sqrt(i / 39) * (CYL_RAD - 54);
+        wBalls.push({ num: i, x: Math.cos(ang) * rad, z: Math.sin(ang) * rad, y: CYL_BOT_Y - W_BR - Math.floor((i - 1) / 10) * 44, vx: (Math.random() - 0.5) * 2, vz: (Math.random() - 0.5) * 2, vy: 0 });
       }
       updWindCount();
     }
     initWind();
 
-    function updWindCount() {
-      document.getElementById('windCount').textContent = Math.min(5, (suckedBall ? 1 : 0) + wTray.length);
-    }
-
-    // 加重 3D 透視投影（拉大前後景深縮放差）
-    function proj3D(x, y, z) {
-      const camDist = 720;
-      const scale = camDist / (camDist - z * 0.85);
-      const sx = WCX + x * scale;
-      const sy = y + (z / CYL_RAD) * ELLIPSE_RY * 0.92;
-      return { sx, sy, scale };
-    }
+    function updWindCount() { document.getElementById('windCount').textContent = Math.min(5, (suckedBall ? 1 : 0) + wTray.length); }
+    function proj3D(x, y, z) { const camDist = 720, scale = camDist / (camDist - z * 0.85); return { sx: WCX + x * scale, sy: y + (z / CYL_RAD) * ELLIPSE_RY * 0.92, scale }; }
+    function rrClamp(v) { return Math.max(1, v); }
 
     function draw3DBallSprite(ctx, sx, sy, r, num, depthNorm, glow = false) {
       ctx.save();
       ctx.shadowColor = glow ? 'rgba(253,224,71,0.95)' : 'rgba(0,0,0,0.62)';
       ctx.shadowBlur = glow ? 26 : (6 + depthNorm * 12);
       ctx.shadowOffsetY = glow ? 0 : (3 + depthNorm * 6);
-
       const g = ctx.createRadialGradient(sx - r * 0.36, sy - r * 0.38, r * 0.05, sx, sy, r);
-      g.addColorStop(0, '#fffbeb');
-      g.addColorStop(0.22, '#fde047');
-      g.addColorStop(0.58, '#f59e0b');
-      g.addColorStop(0.88, '#9a3412');
-      g.addColorStop(1, '#431407');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
-
+      g.addColorStop(0, '#fffbeb'); g.addColorStop(0.22, '#fde047'); g.addColorStop(0.58, '#f59e0b'); g.addColorStop(0.88, '#9a3412'); g.addColorStop(1, '#431407');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
       ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-      // 加強遠近暗影層次
-      if (depthNorm < 0.62) {
-        ctx.fillStyle = `rgba(4, 10, 22, ${(0.62 - depthNorm) * 0.65})`;
-        ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.fillStyle = '#0f172a';
-      ctx.font = `900 ${Math.round(r * 0.92)}px -apple-system, sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(String(num).padStart(2, '0'), sx, sy + 1.2);
-
-      // 雙層立體高光
-      ctx.fillStyle = 'rgba(255,255,255,0.62)';
-      ctx.beginPath(); ctx.ellipse(sx - r * 0.36, sy - r * 0.4, r * 0.28, rrClamp(r * 0.13), -Math.PI / 4, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(sx, sy, r - 1, Math.PI * 0.1, Math.PI * 0.45); ctx.stroke();
+      if (depthNorm < 0.62) { ctx.fillStyle = `rgba(4,10,22,${(0.62 - depthNorm) * 0.65})`; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#0f172a'; ctx.font = `900 ${Math.round(r * 0.92)}px -apple-system, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(num).padStart(2, '0'), sx, sy + 1.2);
+      ctx.fillStyle = 'rgba(255,255,255,0.62)'; ctx.beginPath(); ctx.ellipse(sx - r * 0.36, sy - r * 0.4, r * 0.28, rrClamp(r * 0.13), -Math.PI / 4, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
-    function rrClamp(v) { return Math.max(1, v); }
 
     function draw3DVent(ctx, xEdge, y1, y2, isLeft, isIntake) {
       ctx.save();
-      const w = 26, h = y2 - y1;
-      const vx = isLeft ? xEdge - w + 4 : xEdge - 4;
-      const g = ctx.createLinearGradient(vx, 0, vx + w, 0);
-      g.addColorStop(0, '#0f172a'); g.addColorStop(0.5, '#cbd5e1'); g.addColorStop(1, '#1e293b');
+      const w = 26, h = y2 - y1, vx = isLeft ? xEdge - w + 4 : xEdge - 4;
+      const g = ctx.createLinearGradient(vx, 0, vx + w, 0); g.addColorStop(0, '#0f172a'); g.addColorStop(0.5, '#cbd5e1'); g.addColorStop(1, '#1e293b');
       ctx.fillStyle = g; ctx.fillRect(vx, y1, w, h);
-      ctx.strokeStyle = airOn ? (isIntake ? '#38bdf8' : '#7dd3fc') : 'rgba(203,213,225,0.5)';
-      ctx.lineWidth = 2.2; ctx.strokeRect(vx, y1, w, h);
+      ctx.strokeStyle = airOn ? (isIntake ? '#38bdf8' : '#7dd3fc') : 'rgba(203,213,225,0.5)'; ctx.lineWidth = 2.2; ctx.strokeRect(vx, y1, w, h);
       ctx.strokeStyle = '#020617'; ctx.lineWidth = 3.2;
-      for (let y = y1 + 12; y < y2 - 6; y += 13) {
-        ctx.beginPath(); ctx.moveTo(vx + 3, y); ctx.lineTo(vx + w - 3, y + (isLeft ? -4 : 4)); ctx.stroke();
-      }
+      for (let y = y1 + 12; y < y2 - 6; y += 13) { ctx.beginPath(); ctx.moveTo(vx + 3, y); ctx.lineTo(vx + w - 3, y + (isLeft ? -4 : 4)); ctx.stroke(); }
       if (airOn) {
-        ctx.strokeStyle = isIntake ? 'rgba(56,189,248,0.88)' : 'rgba(186,230,253,0.72)';
-        ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.strokeStyle = isIntake ? 'rgba(56,189,248,0.88)' : 'rgba(186,230,253,0.72)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
         const phase = (performance.now() * 0.085) % 24;
         for (let i = 0; i < 3; i++) {
           const py = y1 + 20 + i * 26;
@@ -566,232 +511,124 @@
       ctx.restore();
     }
 
-    function triggerWindSuction() {
-      if (suckedBall || wTray.length >= 5) return;
-      if (!airOn) { airOn = true; updateAirBtn(); playAirWhoosh(); }
-      suctionOn = true;
-    }
+    function triggerWindSuction() { if (suckedBall || wTray.length >= 5) return; if (!airOn) { airOn = true; updateAirBtn(); playAirWhoosh(); } suctionOn = true; }
 
     function tickWind() {
       wCtx.clearRect(0, 0, 740, 940);
-
-      // 1. 3D 鏡面金屬斜切底座
       wCtx.save();
       const baseGrad = wCtx.createLinearGradient(0, CYL_BOT_Y, 0, 934);
       baseGrad.addColorStop(0, '#64748b'); baseGrad.addColorStop(0.18, '#0f172a'); baseGrad.addColorStop(1, '#020617');
-      wCtx.fillStyle = baseGrad;
-      wCtx.beginPath(); wCtx.moveTo(74, CYL_BOT_Y + 6); wCtx.lineTo(666, CYL_BOT_Y + 6); wCtx.lineTo(726, 928); wCtx.lineTo(14, 928); wCtx.closePath(); wCtx.fill();
+      wCtx.fillStyle = baseGrad; wCtx.beginPath(); wCtx.moveTo(74, CYL_BOT_Y + 6); wCtx.lineTo(666, CYL_BOT_Y + 6); wCtx.lineTo(726, 928); wCtx.lineTo(14, 928); wCtx.closePath(); wCtx.fill();
       wCtx.strokeStyle = 'rgba(226,232,240,0.42)'; wCtx.lineWidth = 2.8; wCtx.stroke();
-
       const ringGrad = wCtx.createLinearGradient(WCX - CYL_RAD - 32, 0, WCX + CYL_RAD + 32, 0);
       ringGrad.addColorStop(0, '#1e293b'); ringGrad.addColorStop(0.28, '#cbd5e1'); ringGrad.addColorStop(0.5, '#ffffff'); ringGrad.addColorStop(0.72, '#94a3b8'); ringGrad.addColorStop(1, '#0f172a');
-      wCtx.fillStyle = ringGrad;
-      wCtx.beginPath(); wCtx.ellipse(WCX, CYL_BOT_Y + 14, CYL_RAD + 30, ELLIPSE_RY + 12, 0, 0, Math.PI * 2); wCtx.fill();
+      wCtx.fillStyle = ringGrad; wCtx.beginPath(); wCtx.ellipse(WCX, CYL_BOT_Y + 14, CYL_RAD + 30, ELLIPSE_RY + 12, 0, 0, Math.PI * 2); wCtx.fill();
+      wCtx.fillStyle = airOn ? '#38bdf8' : '#ef4444'; wCtx.shadowColor = airOn ? '#38bdf8' : '#ef4444'; wCtx.shadowBlur = airOn ? 18 : 6;
+      wCtx.beginPath(); wCtx.arc(WCX, 892, 7.5, 0, Math.PI * 2); wCtx.fill(); wCtx.shadowBlur = 0; wCtx.restore();
 
-      wCtx.fillStyle = airOn ? '#38bdf8' : '#ef4444';
-      wCtx.shadowColor = airOn ? '#38bdf8' : '#ef4444'; wCtx.shadowBlur = airOn ? 18 : 6;
-      wCtx.beginPath(); wCtx.arc(WCX, 892, 7.5, 0, Math.PI * 2); wCtx.fill();
-      wCtx.shadowBlur = 0;
-      wCtx.restore();
-
-      // 2. 3D 圓柱體後壁玻璃層與底盤進氣格柵
       wCtx.save();
       const cylBack = wCtx.createLinearGradient(WCX - CYL_RAD, 0, WCX + CYL_RAD, 0);
-      cylBack.addColorStop(0, 'rgba(255,255,255,0.28)'); cylBack.addColorStop(0.18, 'rgba(186,230,253,0.06)');
-      cylBack.addColorStop(0.5, 'rgba(6,16,32,0.42)'); cylBack.addColorStop(0.82, 'rgba(186,230,253,0.06)'); cylBack.addColorStop(1, 'rgba(255,255,255,0.28)');
-      wCtx.fillStyle = cylBack;
-      wCtx.fillRect(WCX - CYL_RAD, CYL_TOP_Y, CYL_RAD * 2, CYL_BOT_Y - CYL_TOP_Y);
-
-      wCtx.fillStyle = airOn ? 'rgba(56,189,248,0.4)' : 'rgba(226,232,240,0.22)';
-      wCtx.beginPath(); wCtx.ellipse(WCX, CYL_BOT_Y, CYL_RAD, ELLIPSE_RY, 0, 0, Math.PI * 2); wCtx.fill();
+      cylBack.addColorStop(0, 'rgba(255,255,255,0.28)'); cylBack.addColorStop(0.18, 'rgba(186,230,253,0.06)'); cylBack.addColorStop(0.5, 'rgba(6,16,32,0.42)'); cylBack.addColorStop(0.82, 'rgba(186,230,253,0.06)'); cylBack.addColorStop(1, 'rgba(255,255,255,0.28)');
+      wCtx.fillStyle = cylBack; wCtx.fillRect(WCX - CYL_RAD, CYL_TOP_Y, CYL_RAD * 2, CYL_BOT_Y - CYL_TOP_Y);
+      wCtx.fillStyle = airOn ? 'rgba(56,189,248,0.4)' : 'rgba(226,232,240,0.22)'; wCtx.beginPath(); wCtx.ellipse(WCX, CYL_BOT_Y, CYL_RAD, ELLIPSE_RY, 0, 0, Math.PI * 2); wCtx.fill();
       wCtx.strokeStyle = airOn ? 'rgba(125,211,252,0.88)' : 'rgba(148,163,184,0.45)'; wCtx.lineWidth = 2.8;
       wCtx.beginPath(); wCtx.ellipse(WCX, CYL_BOT_Y, CYL_RAD * 0.65, ELLIPSE_RY * 0.65, 0, 0, Math.PI * 2); wCtx.stroke();
       wCtx.beginPath(); wCtx.ellipse(WCX, CYL_BOT_Y, CYL_RAD * 0.32, ELLIPSE_RY * 0.32, 0, 0, Math.PI * 2); wCtx.stroke();
+      wCtx.strokeStyle = 'rgba(255,255,255,0.45)'; wCtx.lineWidth = 3; wCtx.beginPath(); wCtx.ellipse(WCX, CYL_TOP_Y, CYL_RAD, ELLIPSE_RY, 0, Math.PI, 0); wCtx.stroke(); wCtx.restore();
 
-      // 圓柱頂部後側圓弧
-      wCtx.strokeStyle = 'rgba(255,255,255,0.45)'; wCtx.lineWidth = 3;
-      wCtx.beginPath(); wCtx.ellipse(WCX, CYL_TOP_Y, CYL_RAD, ELLIPSE_RY, 0, Math.PI, 0); wCtx.stroke();
-      wCtx.restore();
-
-      // 3. 3D 氣流粒子
       if (airOn) {
         wCtx.save(); wCtx.lineCap = 'round';
         wParticles.forEach(pt => {
-          pt.y += pt.vy;
-          if (pt.y < CYL_TOP_Y + 12) {
-            const ang = Math.random() * Math.PI * 2, rad = Math.random() * (CYL_RAD - 25);
-            pt.x = Math.cos(ang) * rad; pt.z = Math.sin(ang) * rad; pt.y = CYL_BOT_Y - 4;
-          }
-          const p = proj3D(pt.x, pt.y, pt.z);
-          wCtx.strokeStyle = `rgba(186,230,253,${pt.alpha})`; wCtx.lineWidth = 2.2 * p.scale;
-          wCtx.beginPath(); wCtx.moveTo(p.sx, p.sy); wCtx.lineTo(p.sx, p.sy + 20 * p.scale); wCtx.stroke();
+          pt.y += pt.vy; if (pt.y < CYL_TOP_Y + 12) { const ang = Math.random() * Math.PI * 2, rad = Math.random() * (CYL_RAD - 25); pt.x = Math.cos(ang) * rad; pt.z = Math.sin(ang) * rad; pt.y = CYL_BOT_Y - 4; }
+          const p = proj3D(pt.x, pt.y, pt.z); wCtx.strokeStyle = `rgba(186,230,253,${pt.alpha})`; wCtx.lineWidth = 2.2 * p.scale; wCtx.beginPath(); wCtx.moveTo(p.sx, p.sy); wCtx.lineTo(p.sx, p.sy + 20 * p.scale); wCtx.stroke();
         });
         wCtx.restore();
       }
 
-      // 4. 中央垂直透明吸球管
       wCtx.save();
-      const tubeG = wCtx.createLinearGradient(WCX - TUBE_HW, 0, WCX + TUBE_HW, 0);
-      tubeG.addColorStop(0, 'rgba(255,255,255,0.38)'); tubeG.addColorStop(0.5, 'rgba(10,20,38,0.28)'); tubeG.addColorStop(1, 'rgba(255,255,255,0.38)');
+      const tubeG = wCtx.createLinearGradient(WCX - TUBE_HW, 0, WCX + TUBE_HW, 0); tubeG.addColorStop(0, 'rgba(255,255,255,0.38)'); tubeG.addColorStop(0.5, 'rgba(10,20,38,0.28)'); tubeG.addColorStop(1, 'rgba(255,255,255,0.38)');
       wCtx.fillStyle = tubeG; wCtx.fillRect(WCX - TUBE_HW, TUBE_TOP_Y, TUBE_HW * 2, FUNNEL_Y - TUBE_TOP_Y);
-      wCtx.strokeStyle = suctionOn ? 'rgba(253,224,71,0.95)' : 'rgba(226,232,240,0.55)'; wCtx.lineWidth = 2.8;
-      wCtx.strokeRect(WCX - TUBE_HW, TUBE_TOP_Y, TUBE_HW * 2, FUNNEL_Y - TUBE_TOP_Y);
-      wCtx.restore();
+      wCtx.strokeStyle = suctionOn ? 'rgba(253,224,71,0.95)' : 'rgba(226,232,240,0.55)'; wCtx.lineWidth = 2.8; wCtx.strokeRect(WCX - TUBE_HW, TUBE_TOP_Y, TUBE_HW * 2, FUNNEL_Y - TUBE_TOP_Y); wCtx.restore();
 
-      // 5. 真實 3D 圓柱空間物理更新
       for (let i = wBalls.length - 1; i >= 0; i--) {
-        const b = wBalls[i];
-        b.vy += 0.46;
+        const b = wBalls[i]; b.vy += 0.46;
         if (airOn) {
           const rHoriz = Math.hypot(b.x, b.z);
-          if (rHoriz < CYL_RAD * 0.72) {
-            if (b.y > CYL_BOT_Y - 210) b.vy -= (1.58 + Math.random() * 0.9);
-            else if (b.y > CYL_TOP_Y + 135) b.vy -= (0.68 + Math.random() * 0.42);
-          }
-          if (b.y > BOT_VENT_Y1 - 20 && Math.abs(b.x) > 125) {
-            b.vx += (b.x > 0 ? -0.85 : 0.85);
-            b.vy -= (1.1 + Math.random() * 0.5);
-          }
-          if (b.y < CYL_TOP_Y + 165) {
-            b.vx += (b.x >= 0 ? 0.48 : -0.48);
-            b.vz += (Math.random() - 0.5) * 0.4;
-            b.vy += 0.28;
-          }
-          b.vx += -b.z * 0.002 + (Math.random() - 0.5) * 0.45;
-          b.vz += b.x * 0.002 + (Math.random() - 0.5) * 0.45;
+          if (rHoriz < CYL_RAD * 0.72) { if (b.y > CYL_BOT_Y - 210) b.vy -= (1.58 + Math.random() * 0.9); else if (b.y > CYL_TOP_Y + 135) b.vy -= (0.68 + Math.random() * 0.42); }
+          if (b.y > BOT_VENT_Y1 - 20 && Math.abs(b.x) > 125) { b.vx += (b.x > 0 ? -0.85 : 0.85); b.vy -= (1.1 + Math.random() * 0.5); }
+          if (b.y < CYL_TOP_Y + 165) { b.vx += (b.x >= 0 ? 0.48 : -0.48); b.vz += (Math.random() - 0.5) * 0.4; b.vy += 0.28; }
+          b.vx += -b.z * 0.002 + (Math.random() - 0.5) * 0.45; b.vz += b.x * 0.002 + (Math.random() - 0.5) * 0.45;
         }
-
         if (suctionOn && !suckedBall) {
           const distF = Math.hypot(b.x, FUNNEL_Y - b.y, b.z);
-          if (distF < 250) {
-            b.vx += (-b.x / (distF + 1)) * 1.65;
-            b.vz += (-b.z / (distF + 1)) * 1.65;
-            b.vy += ((FUNNEL_Y - b.y) / (distF + 1)) * 1.8;
-          }
+          if (distF < 250) { b.vx += (-b.x / (distF + 1)) * 1.65; b.vz += (-b.z / (distF + 1)) * 1.65; b.vy += ((FUNNEL_Y - b.y) / (distF + 1)) * 1.8; }
           if (Math.hypot(b.x, b.z) < 42 && Math.abs(b.y - FUNNEL_Y) < 38) {
-            const cap = wBalls.splice(i, 1)[0];
-            suctionOn = false; playSuctionPop();
-            suckedBall = { num: cap.num, x: WCX, y: FUNNEL_Y, vy: -15, slot: wTray.length };
-            updWindCount(); continue;
+            const cap = wBalls.splice(i, 1)[0]; suctionOn = false; playSuctionPop();
+            suckedBall = { num: cap.num, x: WCX, y: FUNNEL_Y, vy: -15, slot: wTray.length }; updWindCount(); continue;
           }
         }
-
-        b.vx *= 0.985; b.vz *= 0.985; b.vy *= 0.985;
-        b.x += b.vx; b.z += b.vz; b.y += b.vy;
-
+        b.vx *= 0.985; b.vz *= 0.985; b.vy *= 0.985; b.x += b.vx; b.z += b.vz; b.y += b.vy;
         const r = Math.hypot(b.x, b.z), maxR = CYL_RAD - W_BR - 4;
-        if (r > maxR) {
-          const nx = b.x / r, nz = b.z / r;
-          b.x = nx * maxR; b.z = nz * maxR;
-          const dot = b.vx * nx + b.vz * nz;
-          b.vx = (b.vx - 2 * dot * nx) * 0.8; b.vz = (b.vz - 2 * dot * nz) * 0.8;
-        }
+        if (r > maxR) { const nx = b.x / r, nz = b.z / r; b.x = nx * maxR; b.z = nz * maxR; const dot = b.vx * nx + b.vz * nz; b.vx = (b.vx - 2 * dot * nx) * 0.8; b.vz = (b.vz - 2 * dot * nz) * 0.8; }
         if (b.y < CYL_TOP_Y + W_BR + 8) { b.y = CYL_TOP_Y + W_BR + 8; b.vy = Math.abs(b.vy) * 0.65; }
-        if (b.y > CYL_BOT_Y - W_BR) {
-          b.y = CYL_BOT_Y - W_BR;
-          if (Math.abs(b.vy) > 4.5 && airOn) playBallClack(Math.abs(b.vy) / 16);
-          b.vy = -Math.abs(b.vy) * (airOn ? 0.72 : 0.35);
-        }
+        if (b.y > CYL_BOT_Y - W_BR) { b.y = CYL_BOT_Y - W_BR; if (Math.abs(b.vy) > 4.5 && airOn) playBallClack(Math.abs(b.vy) / 16); b.vy = -Math.abs(b.vy) * (airOn ? 0.72 : 0.35); }
       }
 
       for (let i = 0; i < wBalls.length; i++) for (let j = i + 1; j < wBalls.length; j++) {
-        const a = wBalls[i], b = wBalls[j];
-        const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
-        const dist = Math.hypot(dx, dy, dz), minD = W_BR * 2;
+        const a = wBalls[i], b = wBalls[j], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, dist = Math.hypot(dx, dy, dz), minD = W_BR * 2;
         if (dist > 0 && dist < minD) {
           const nx = dx / dist, ny = dy / dist, nz = dz / dist, ov = (minD - dist) * 0.5;
-          a.x -= nx * ov; a.y -= ny * ov; a.z -= nz * ov;
-          b.x += nx * ov; b.y += ny * ov; b.z += nz * ov;
+          a.x -= nx * ov; a.y -= ny * ov; a.z -= nz * ov; b.x += nx * ov; b.y += ny * ov; b.z += nz * ov;
           const imp = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz;
-          if (imp < 0) {
-            if (Math.abs(imp) > 4.8 && airOn) playBallClack(Math.abs(imp) / 16);
-            a.vx += imp * nx * 0.82; a.vy += imp * ny * 0.82; a.vz += imp * nz * 0.82;
-            b.vx -= imp * nx * 0.82; b.vy -= imp * ny * 0.82; b.vz -= imp * nz * 0.82;
-          }
+          if (imp < 0) { if (Math.abs(imp) > 4.8 && airOn) playBallClack(Math.abs(imp) / 16); a.vx += imp * nx * 0.82; a.vy += imp * ny * 0.82; a.vz += imp * nz * 0.82; b.vx -= imp * nx * 0.82; b.vy -= imp * ny * 0.82; b.vz -= imp * nz * 0.82; }
         }
       }
 
-      // 底部真實投影軟陰影
       wCtx.save();
-      wBalls.forEach(b => {
-        const p = proj3D(b.x, CYL_BOT_Y, b.z);
-        const hRatio = Math.max(0.22, 1 - (CYL_BOT_Y - b.y) / 500);
-        wCtx.fillStyle = `rgba(0,0,0,${0.38 * hRatio})`;
-        wCtx.beginPath(); wCtx.ellipse(p.sx, p.sy, W_BR * 0.92 * hRatio * p.scale, 8 * hRatio, 0, 0, Math.PI * 2); wCtx.fill();
-      });
+      wBalls.forEach(b => { const p = proj3D(b.x, CYL_BOT_Y, b.z), hR = Math.max(0.22, 1 - (CYL_BOT_Y - b.y) / 500); wCtx.fillStyle = `rgba(0,0,0,${0.38 * hR})`; wCtx.beginPath(); wCtx.ellipse(p.sx, p.sy, W_BR * 0.92 * hR * p.scale, 8 * hR, 0, 0, Math.PI * 2); wCtx.fill(); });
       wCtx.restore();
+      [...wBalls].sort((a, b) => a.z - b.z).forEach(b => { const p = proj3D(b.x, b.y, b.z); draw3DBallSprite(wCtx, p.sx, p.sy, W_BR * p.scale, b.num, (b.z + CYL_RAD) / (CYL_RAD * 2), false); });
 
-      [...wBalls].sort((a, b) => a.z - b.z).forEach(b => {
-        const p = proj3D(b.x, b.y, b.z);
-        const depthNorm = (b.z + CYL_RAD) / (CYL_RAD * 2);
-        draw3DBallSprite(wCtx, p.sx, p.sy, W_BR * p.scale, b.num, depthNorm, false);
-      });
-
-      // 6. 白色喇叭吸球口
       wCtx.save();
-      const fg = wCtx.createLinearGradient(WCX - 50, FUNNEL_Y, WCX + 50, FUNNEL_Y);
-      fg.addColorStop(0, 'rgba(203,213,225,0.86)'); fg.addColorStop(0.5, 'rgba(255,255,255,0.98)'); fg.addColorStop(1, 'rgba(148,163,184,0.86)');
-      wCtx.fillStyle = fg;
-      wCtx.beginPath(); wCtx.moveTo(WCX - TUBE_HW, FUNNEL_Y - 38); wCtx.lineTo(WCX + TUBE_HW, FUNNEL_Y - 38); wCtx.lineTo(WCX + 54, FUNNEL_Y + 28); wCtx.lineTo(WCX - 54, FUNNEL_Y + 28); wCtx.closePath(); wCtx.fill();
+      const fg = wCtx.createLinearGradient(WCX - 50, FUNNEL_Y, WCX + 50, FUNNEL_Y); fg.addColorStop(0, 'rgba(203,213,225,0.86)'); fg.addColorStop(0.5, 'rgba(255,255,255,0.98)'); fg.addColorStop(1, 'rgba(148,163,184,0.86)');
+      wCtx.fillStyle = fg; wCtx.beginPath(); wCtx.moveTo(WCX - TUBE_HW, FUNNEL_Y - 38); wCtx.lineTo(WCX + TUBE_HW, FUNNEL_Y - 38); wCtx.lineTo(WCX + 54, FUNNEL_Y + 28); wCtx.lineTo(WCX - 54, FUNNEL_Y + 28); wCtx.closePath(); wCtx.fill();
       wCtx.strokeStyle = 'rgba(255,255,255,0.92)'; wCtx.lineWidth = 2.2; wCtx.stroke();
-      if (suctionOn) {
-        const sg = wCtx.createRadialGradient(WCX, FUNNEL_Y + 32, 4, WCX, FUNNEL_Y + 40, 74);
-        sg.addColorStop(0, 'rgba(253,224,71,0.65)'); sg.addColorStop(1, 'rgba(253,224,71,0)');
-        wCtx.fillStyle = sg; wCtx.beginPath(); wCtx.arc(WCX, FUNNEL_Y + 36, 74, 0, Math.PI * 2); wCtx.fill();
-      }
+      if (suctionOn) { const sg = wCtx.createRadialGradient(WCX, FUNNEL_Y + 32, 4, WCX, FUNNEL_Y + 40, 74); sg.addColorStop(0, 'rgba(253,224,71,0.65)'); sg.addColorStop(1, 'rgba(253,224,71,0)'); wCtx.fillStyle = sg; wCtx.beginPath(); wCtx.arc(WCX, FUNNEL_Y + 36, 74, 0, Math.PI * 2); wCtx.fill(); }
       wCtx.restore();
 
-      // 7. 頂部 3D 壓克力集球箱與斜坡滑軌
       wCtx.save();
-      const bgx = wCtx.createLinearGradient(BOX_L, BOX_T, BOX_R, BOX_B);
-      bgx.addColorStop(0, 'rgba(255,255,255,0.32)'); bgx.addColorStop(0.5, 'rgba(186,230,253,0.08)'); bgx.addColorStop(1, 'rgba(255,255,255,0.24)');
+      const bgx = wCtx.createLinearGradient(BOX_L, BOX_T, BOX_R, BOX_B); bgx.addColorStop(0, 'rgba(255,255,255,0.32)'); bgx.addColorStop(0.5, 'rgba(186,230,253,0.08)'); bgx.addColorStop(1, 'rgba(255,255,255,0.24)');
       wCtx.fillStyle = bgx; wCtx.fillRect(BOX_L, BOX_T, BOX_R - BOX_L, BOX_B - BOX_T);
       wCtx.strokeStyle = 'rgba(241,245,249,0.72)'; wCtx.lineWidth = 3; wCtx.strokeRect(BOX_L, BOX_T, BOX_R - BOX_L, BOX_B - BOX_T);
-      wCtx.strokeStyle = 'rgba(15,23,42,0.42)'; wCtx.lineWidth = 11; wCtx.lineCap = 'round';
-      wCtx.beginPath(); wCtx.moveTo(RAMP_X1, RAMP_Y1 + 2); wCtx.lineTo(RAMP_X2, RAMP_Y2 + 2); wCtx.stroke();
-      wCtx.strokeStyle = 'rgba(255,255,255,0.92)'; wCtx.lineWidth = 5;
-      wCtx.beginPath(); wCtx.moveTo(RAMP_X1, RAMP_Y1); wCtx.lineTo(RAMP_X2, RAMP_Y2); wCtx.stroke();
-      wCtx.strokeStyle = 'rgba(255,255,255,0.58)'; wCtx.lineWidth = 2;
-      wCtx.beginPath(); wCtx.ellipse(WCX, BOX_T + 14, 34, 9, 0, 0, Math.PI * 2); wCtx.stroke();
-      wCtx.restore();
+      wCtx.strokeStyle = 'rgba(15,23,42,0.42)'; wCtx.lineWidth = 11; wCtx.lineCap = 'round'; wCtx.beginPath(); wCtx.moveTo(RAMP_X1, RAMP_Y1 + 2); wCtx.lineTo(RAMP_X2, RAMP_Y2 + 2); wCtx.stroke();
+      wCtx.strokeStyle = 'rgba(255,255,255,0.92)'; wCtx.lineWidth = 5; wCtx.beginPath(); wCtx.moveTo(RAMP_X1, RAMP_Y1); wCtx.lineTo(RAMP_X2, RAMP_Y2); wCtx.stroke();
+      wCtx.strokeStyle = 'rgba(255,255,255,0.58)'; wCtx.lineWidth = 2; wCtx.beginPath(); wCtx.ellipse(WCX, BOX_T + 14, 34, 9, 0, 0, Math.PI * 2); wCtx.stroke(); wCtx.restore();
 
       if (suckedBall) {
         suckedBall.y += suckedBall.vy; suckedBall.vy = Math.max(-18, suckedBall.vy - 0.5);
         draw3DBallSprite(wCtx, suckedBall.x, suckedBall.y, W_BR + 2, suckedBall.num, 0.96, true);
         if (suckedBall.y <= TUBE_TOP_Y + 6) {
-          const slotIdx = suckedBall.slot;
-          const targetX = (RAMP_X2 - 30) - slotIdx * (W_TBR * 2 + 2);
+          const slotIdx = suckedBall.slot, targetX = (RAMP_X2 - 30) - slotIdx * (W_TBR * 2 + 2);
           wTray.push({ num: suckedBall.num, x: WCX, y: TUBE_TOP_Y + 18, vx: 4.5, vy: 2, targetX });
           playTrayDropDing(slotIdx); suckedBall = null;
-          if (wTray.length === 5) {
-            stopWindAuto();
-            saveHist('3D風洞吸球機', wTray.map(k => k.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' · '));
-          } else if (wAutoRem > 0) {
-            wAutoRem--;
-            if (wAutoRem > 0) wAutoTimer = setTimeout(() => { triggerWindSuction(); }, 3000); // 改為 3 秒間隔
-          }
+          if (wTray.length === 5) { stopWindAuto(); saveHist('3D風洞吸球機', wTray.map(k => k.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' · ')); }
+          else if (wAutoRem > 0) { wAutoRem--; if (wAutoRem > 0) wAutoTimer = setTimeout(() => { triggerWindSuction(); }, 3000); }
           updWindCount();
         }
       }
 
       wTray.forEach(tb => {
         const sy = getRampY(tb.x) - W_TBR;
-        if (tb.y < sy) { tb.vy += 0.95; tb.y += tb.vy; if (tb.y >= sy) { tb.y = sy; tb.vy = -Math.abs(tb.vy) * 0.25; if (Math.abs(tb.vy) < 1.5) tb.vy = 0; } }
-        else { tb.y = sy; tb.vy = 0; }
+        if (tb.y < sy) { tb.vy += 0.95; tb.y += tb.vy; if (tb.y >= sy) { tb.y = sy; tb.vy = -Math.abs(tb.vy) * 0.25; if (Math.abs(tb.vy) < 1.5) tb.vy = 0; } } else { tb.y = sy; tb.vy = 0; }
         tb.vx = (tb.vx + (tb.targetX - tb.x) * 0.04) * 0.82; tb.x += tb.vx;
         draw3DBallSprite(wCtx, tb.x, tb.y, W_TBR, tb.num, 0.9, false);
       });
 
-      // 8. 3D 圓柱體前壁玻璃折射層＋厚實高光框線
       wCtx.save();
       wCtx.strokeStyle = 'rgba(255,255,255,0.68)'; wCtx.lineWidth = 4;
       wCtx.beginPath(); wCtx.ellipse(WCX, CYL_TOP_Y, CYL_RAD, ELLIPSE_RY, 0, 0, Math.PI * 2); wCtx.stroke();
       wCtx.beginPath(); wCtx.ellipse(WCX, CYL_BOT_Y, CYL_RAD, ELLIPSE_RY, 0, 0, Math.PI); wCtx.stroke();
-      wCtx.beginPath();
-      wCtx.moveTo(WCX - CYL_RAD, CYL_TOP_Y); wCtx.lineTo(WCX - CYL_RAD, CYL_BOT_Y);
-      wCtx.moveTo(WCX + CYL_RAD, CYL_TOP_Y); wCtx.lineTo(WCX + CYL_RAD, CYL_BOT_Y);
-      wCtx.stroke();
-
+      wCtx.beginPath(); wCtx.moveTo(WCX - CYL_RAD, CYL_TOP_Y); wCtx.lineTo(WCX - CYL_RAD, CYL_BOT_Y); wCtx.moveTo(WCX + CYL_RAD, CYL_TOP_Y); wCtx.lineTo(WCX + CYL_RAD, CYL_BOT_Y); wCtx.stroke();
       wCtx.fillStyle = 'rgba(255,255,255,0.18)'; wCtx.fillRect(WCX - CYL_RAD + 18, CYL_TOP_Y + 26, 24, CYL_BOT_Y - CYL_TOP_Y - 46);
       wCtx.fillStyle = 'rgba(255,255,255,0.08)'; wCtx.fillRect(WCX - CYL_RAD + 50, CYL_TOP_Y + 26, 9, CYL_BOT_Y - CYL_TOP_Y - 46);
       wCtx.fillStyle = 'rgba(255,255,255,0.12)'; wCtx.fillRect(WCX + CYL_RAD - 28, CYL_TOP_Y + 26, 13, CYL_BOT_Y - CYL_TOP_Y - 46);
@@ -801,34 +638,18 @@
       draw3DVent(wCtx, WCX + CYL_RAD, TOP_VENT_Y1, TOP_VENT_Y2, false, false);
       draw3DVent(wCtx, WCX - CYL_RAD, BOT_VENT_Y1, BOT_VENT_Y2, true, true);
       draw3DVent(wCtx, WCX + CYL_RAD, BOT_VENT_Y1, BOT_VENT_Y2, false, true);
-
       wAid = requestAnimationFrame(tickWind);
     }
 
     function startWind() { if (!wAid) wAid = requestAnimationFrame(tickWind); }
     function stopWind() { if (wAid) { cancelAnimationFrame(wAid); wAid = null; } }
-
     document.getElementById('airBtn').onclick = () => { ensureAudio(); airOn = !airOn; updateAirBtn(); if (airOn) playAirWhoosh(); };
-    document.getElementById('windDrawOneBtn').onclick = () => {
-      ensureAudio();
-      if (wTray.length + (suckedBall ? 1 : 0) >= 5) return alert('上方展示箱已經滿 5 顆號碼囉！按「🔄 重置」可重新再抽。');
-      if (suctionOn || suckedBall) return;
-      stopWindAuto(); triggerWindSuction();
-    };
-    document.getElementById('windDrawAllBtn').onclick = () => {
-      ensureAudio();
-      if ((suckedBall ? 1 : 0) + wTray.length >= 5) initWind();
-      if (suctionOn || suckedBall) return;
-      wAutoRem = 5 - ((suckedBall ? 1 : 0) + wTray.length); triggerWindSuction();
-    };
+    document.getElementById('windDrawOneBtn').onclick = () => { ensureAudio(); if (wTray.length + (suckedBall ? 1 : 0) >= 5) return alert('上方展示箱已經滿 5 顆號碼囉！'); if (suctionOn || suckedBall) return; stopWindAuto(); triggerWindSuction(); };
+    document.getElementById('windDrawAllBtn').onclick = () => { ensureAudio(); if ((suckedBall ? 1 : 0) + wTray.length >= 5) initWind(); if (suctionOn || suckedBall) return; wAutoRem = 5 - ((suckedBall ? 1 : 0) + wTray.length); triggerWindSuction(); };
     document.getElementById('windResetBtn').onclick = () => { ensureAudio(); initWind(); };
-    document.getElementById('windCopyBtn').onclick = () => {
-      if (wTray.length !== 5) return alert('請先抽滿 5 顆號碼球再複製！');
-      const f = wTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0'));
-      navigator.clipboard.writeText(`3D風洞吸球機 539：${f.join(', ')}`); alert(`已複製（由小到大）：${f.join(', ')}`);
-    };
+    document.getElementById('windCopyBtn').onclick = () => { if (wTray.length !== 5) return alert('請先抽滿 5 顆！'); const f = wTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')); navigator.clipboard.writeText(`3D風洞吸球機 539：${f.join(', ')}`); alert(`已複製：${f.join(', ')}`); };
 
-    // ==================== 分頁 2：加重球體 + 降速平穩 + 加強 3D 透視玻璃球體攪珠機 ====================
+    // ==================== 分頁 2：360° 自由旋轉 3D 球體／圓筒攪珠機 ====================
     const hCvs = document.getElementById('handCanvas'), hCtx = hCvs.getContext('2d');
     const HCX = 305, HCY = 375, HDR = 248, HBR = 25, HPIPE_W = 30;
     const HDRUM_B = HCY + HDR, HTOP_Y = 54, HDROP_X = 665;
@@ -841,23 +662,34 @@
     let hBalls = [], hLift = null, hSlide = [], hTray = [], hAid = null;
     let hSpin = 0, hBlade = 0, hShakeOk = false, hState = 'idle', hRodY = HDRUM_B, hTarget = 0;
 
+    // 自由 3D 視角旋轉歐拉角 (Yaw 左右旋轉, Pitch 上下傾仰)
+    let rotX = 0.18, rotY = 0.25, velRotX = 0, velRotY = 0;
+
+    function rotate3DPoint(x, y, z) {
+      // 繞 Y 軸旋轉 (Yaw)
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const x1 = x * cosY + z * sinY;
+      const z1 = -x * sinY + z * cosY;
+      // 繞 X 軸旋轉 (Pitch)
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+      return { x: x1, y: y2, z: z2 };
+    }
+
     function initHand() {
       stopLiftServoSound();
       hBalls = []; hLift = null; hSlide = []; hTray = [];
       hState = 'idle'; hRodY = HDRUM_B; hTarget = 0; hSpin = 0;
+      rotX = 0.18; rotY = 0.25; velRotX = 0; velRotY = 0;
       for (let i = 1; i <= 39; i++) {
         const phi = Math.acos(1 - 2 * (i - 0.5) / 39);
         const theta = Math.PI * (1 + Math.sqrt(5)) * i;
         const rad = 60 + Math.random() * 145;
         const c = HCOLS[i % 5];
         hBalls.push({
-          num: i,
-          x: rad * Math.sin(phi) * Math.cos(theta),
-          y: rad * Math.cos(phi) * 0.78,
-          z: rad * Math.sin(phi) * Math.sin(theta),
-          vx: (Math.random() - 0.5) * 1.6,
-          vy: (Math.random() - 0.5) * 1.6,
-          vz: (Math.random() - 0.5) * 1.6,
+          num: i, x: rad * Math.sin(phi) * Math.cos(theta), y: rad * Math.cos(phi) * 0.78, z: rad * Math.sin(phi) * Math.sin(theta),
+          vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.5) * 1.4, vz: (Math.random() - 0.5) * 1.4,
           c1: c[0], c2: c[1], c3: c[2]
         });
       }
@@ -865,14 +697,11 @@
     }
     initHand();
 
-    function updHandCount() {
-      document.getElementById('handCount').textContent = Math.min(5, (hLift ? 1 : 0) + hSlide.length + hTray.length);
-    }
+    function updHandCount() { document.getElementById('handCount').textContent = Math.min(5, (hLift ? 1 : 0) + hSlide.length + hTray.length); }
 
-    // 降低轉速上限與扭力係數，呈現沉穩厚重的機械攪珠感
-    function applyHandTorque(dir = 1, power = 8, withSound = true) {
+    function applyHandTorque(dir = 1, power = 6, withSound = true) {
       if (withSound) playAirWhoosh();
-      hSpin = Math.max(-16, Math.min(16, hSpin + dir * power));
+      hSpin = Math.max(-15, Math.min(15, hSpin + dir * power));
       hBalls.forEach(b => {
         const r = Math.hypot(b.x, b.y) || 1;
         b.vx += (-b.y / r) * dir * (power * 0.22) + (Math.random() - 0.5) * 0.8;
@@ -881,29 +710,33 @@
       });
     }
 
-    let hDrag = false, hLastAng = null;
-    function getHandAng(cx, cy) {
-      const r = hCvs.getBoundingClientRect();
-      return Math.atan2((cy - r.top) * (hCvs.height / r.height) - HCY, (cx - r.left) * (hCvs.width / r.width) - HCX);
-    }
-    hCvs.addEventListener('touchstart', e => { if (e.touches[0]) { ensureAudio(); hDrag = true; hLastAng = getHandAng(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: true });
-    hCvs.addEventListener('touchmove', e => {
-      if (!hDrag || !e.touches[0]) return; e.preventDefault();
-      const a = getHandAng(e.touches[0].clientX, e.touches[0].clientY);
-      let dAng = a - hLastAng; if (dAng > Math.PI) dAng -= Math.PI * 2; if (dAng < -Math.PI) dAng += Math.PI * 2;
-      hLastAng = a;
-      if (Math.abs(dAng) > 0.018) applyHandTorque(dAng > 0 ? 1 : -1, Math.min(6, Math.abs(dAng) * 20), Math.abs(dAng) > 0.08);
-    }, { passive: false });
-    hCvs.addEventListener('touchend', () => { hDrag = false; hLastAng = null; });
-    hCvs.addEventListener('mousedown', e => { ensureAudio(); hDrag = true; hLastAng = getHandAng(e.clientX, e.clientY); });
-    window.addEventListener('mousemove', e => {
+    // 自由 3D 拖曳旋轉：上下左右任意拖曳即可旋轉整顆 3D 球艙並帶動球體翻滾
+    let hDrag = false, hLastX = 0, hLastY = 0;
+    function startHandDrag(cx, cy) { ensureAudio(); hDrag = true; hLastX = cx; hLastY = cy; }
+    function moveHandDrag(cx, cy) {
       if (!hDrag) return;
-      const a = getHandAng(e.clientX, e.clientY);
-      let dAng = a - hLastAng; if (dAng > Math.PI) dAng -= Math.PI * 2; if (dAng < -Math.PI) dAng += Math.PI * 2;
-      hLastAng = a;
-      if (Math.abs(dAng) > 0.018) applyHandTorque(dAng > 0 ? 1 : -1, Math.min(6, Math.abs(dAng) * 20), Math.abs(dAng) > 0.08);
-    });
-    window.addEventListener('mouseup', () => { hDrag = false; hLastAng = null; });
+      const dx = cx - hLastX, dy = cy - hLastY;
+      hLastX = cx; hLastY = cy;
+      velRotY = dx * 0.0085;
+      velRotX = dy * 0.0085;
+      rotY += velRotY;
+      rotX += velRotX;
+      // 同步推動球體產生真實慣性翻滾
+      hBalls.forEach(b => {
+        b.vx += dx * 0.045;
+        b.vy += dy * 0.045;
+        b.vz += (Math.random() - 0.5) * 0.35;
+      });
+      if (Math.hypot(dx, dy) > 10) playAirWhoosh();
+    }
+    function endHandDrag() { hDrag = false; }
+
+    hCvs.addEventListener('touchstart', e => { if (e.touches[0]) startHandDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    hCvs.addEventListener('touchmove', e => { if (e.touches[0]) { e.preventDefault(); moveHandDrag(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+    hCvs.addEventListener('touchend', endHandDrag);
+    hCvs.addEventListener('mousedown', e => startHandDrag(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => moveHandDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endHandDrag);
 
     function draw3DSphereBall(sx, sy, r, num, c1, c2, c3, depthNorm, glow = false) {
       hCtx.save();
@@ -914,10 +747,7 @@
       g.addColorStop(0, c1); g.addColorStop(0.58, c2); g.addColorStop(1, c3);
       hCtx.fillStyle = g; hCtx.beginPath(); hCtx.arc(sx, sy, r, 0, Math.PI * 2); hCtx.fill();
       hCtx.shadowBlur = 0; hCtx.shadowOffsetY = 0;
-      if (depthNorm < 0.62) {
-        hCtx.fillStyle = `rgba(3,6,12,${(0.62 - depthNorm) * 0.64})`;
-        hCtx.beginPath(); hCtx.arc(sx, sy, r, 0, Math.PI * 2); hCtx.fill();
-      }
+      if (depthNorm < 0.62) { hCtx.fillStyle = `rgba(3,6,12,${(0.62 - depthNorm) * 0.64})`; hCtx.beginPath(); hCtx.arc(sx, sy, r, 0, Math.PI * 2); hCtx.fill(); }
       hCtx.fillStyle = 'rgba(255,255,255,0.94)'; hCtx.beginPath(); hCtx.arc(sx, sy, r * 0.58, 0, Math.PI * 2); hCtx.fill();
       hCtx.fillStyle = '#0f172a'; hCtx.font = `900 ${Math.round(r * 0.84)}px -apple-system, sans-serif`;
       hCtx.textAlign = 'center'; hCtx.textBaseline = 'middle'; hCtx.fillText(String(num).padStart(2, '0'), sx, sy + 1.5);
@@ -925,9 +755,35 @@
       hCtx.restore();
     }
 
+    // 繪製跟著歐拉角自由旋轉的 3D 球體經緯度線框
+    function draw3DRotatingRing(radius, plane) {
+      hCtx.beginPath();
+      const steps = 48;
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        let x = 0, y = 0, z = 0;
+        if (plane === 'xy') { x = Math.cos(a) * radius; y = Math.sin(a) * radius; }
+        else if (plane === 'xz') { x = Math.cos(a) * radius; z = Math.sin(a) * radius; }
+        else { y = Math.cos(a) * radius; z = Math.sin(a) * radius; }
+        const rp = rotate3DPoint(x, y, z);
+        const sc = 690 / (690 - rp.z * 0.85);
+        const px = HCX + rp.x * sc, py = HCY + rp.y * sc;
+        if (i === 0) hCtx.moveTo(px, py); else hCtx.lineTo(px, py);
+      }
+      hCtx.stroke();
+    }
+
     function tickHand() {
       hCtx.clearRect(0, 0, 740, 890);
       const tot = (hLift ? 1 : 0) + hSlide.length + hTray.length, absS = Math.abs(hSpin);
+
+      // 自由旋轉慣性滑行
+      if (!hDrag) {
+        rotY += velRotY;
+        rotX += velRotX;
+        velRotY *= 0.94;
+        velRotX *= 0.94;
+      }
 
       // 中獎艙
       hCtx.save();
@@ -945,22 +801,26 @@
       hCtx.fillStyle = bg; hCtx.fillRect(HCX - 150, HDRUM_B - 8, 300, 32);
       hCtx.fillStyle = '#1e293b'; hCtx.fillRect(HCX - 170, HDRUM_B + 24, 340, 22);
 
-      // 加強 3D 球體玻璃背景層與內壁陰影
       const dg = hCtx.createRadialGradient(HCX - 88, HCY - 108, 18, HCX, HCY, HDR);
       dg.addColorStop(0, 'rgba(56,189,248,0.24)'); dg.addColorStop(0.58, 'rgba(15,23,42,0.82)'); dg.addColorStop(0.88, 'rgba(8,14,26,0.96)'); dg.addColorStop(1, 'rgba(30,41,59,1)');
       hCtx.fillStyle = dg; hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR, 0, Math.PI * 2); hCtx.fill();
 
-      // 3D 球體經緯度弧形折射環（後側）
-      hCtx.strokeStyle = 'rgba(186,230,253,0.18)'; hCtx.lineWidth = 2.4;
-      hCtx.beginPath(); hCtx.ellipse(HCX, HCY, HDR - 2, 68, 0, Math.PI, 0); hCtx.stroke();
-      hCtx.beginPath(); hCtx.ellipse(HCX, HCY, 74, HDR - 2, 0, Math.PI * 0.5, Math.PI * 1.5); hCtx.stroke();
+      // 跟著 3D 歐拉角自由旋轉的立體球艙經緯度環
+      hCtx.strokeStyle = 'rgba(186,230,253,0.22)'; hCtx.lineWidth = 2.4;
+      draw3DRotatingRing(HDR - 2, 'xz');
+      draw3DRotatingRing(HDR - 2, 'yz');
+      hCtx.strokeStyle = 'rgba(253,224,71,0.16)'; hCtx.lineWidth = 2;
+      draw3DRotatingRing(HDR - 2, 'xy');
 
-      // 降速後的 3D 攪拌葉片
+      // 3D 攪拌葉片
       hBlade += hSpin * 0.0045;
-      hCtx.strokeStyle = hSpin >= 0 ? 'rgba(56,189,248,0.24)' : 'rgba(244,114,182,0.26)'; hCtx.lineWidth = 18; hCtx.lineCap = 'round';
+      hCtx.strokeStyle = hSpin >= 0 ? 'rgba(56,189,248,0.28)' : 'rgba(244,114,182,0.3)'; hCtx.lineWidth = 18; hCtx.lineCap = 'round';
       for (let k = 0; k < 2; k++) {
         const ang = hBlade + k * Math.PI;
-        hCtx.beginPath(); hCtx.moveTo(HCX + Math.cos(ang) * 45, HCY + Math.sin(ang) * 45); hCtx.lineTo(HCX + Math.cos(ang) * (HDR - 35), HCY + Math.sin(ang) * (HDR - 35)); hCtx.stroke();
+        const p1 = rotate3DPoint(Math.cos(ang) * 45, Math.sin(ang) * 45, 0);
+        const p2 = rotate3DPoint(Math.cos(ang) * (HDR - 35), Math.sin(ang) * (HDR - 35), 0);
+        const s1 = 690 / (690 - p1.z * 0.85), s2 = 690 / (690 - p2.z * 0.85);
+        hCtx.beginPath(); hCtx.moveTo(HCX + p1.x * s1, HCY + p1.y * s1); hCtx.lineTo(HCX + p2.x * s2, HCY + p2.y * s2); hCtx.stroke();
       }
       hCtx.restore();
 
@@ -992,14 +852,12 @@
         if (hRodY >= HDRUM_B) { hRodY = HDRUM_B; if (tot < hTarget && tot < 5) { hState = 'waiting'; applyHandTorque(tot % 2 === 0 ? 1 : -1, 5, false); } else hState = 'idle'; updHandCount(); }
       }
 
-      // 加重球體物理：較強重力 + 沉重阻尼 + 低彈性反彈（消除乒乓球輕飄感）
       const wellOpen = (hState === 'waiting' && hRodY >= WELL_B - 2 && !hLift);
       for (let i = hBalls.length - 1; i >= 0; i--) {
         const b = hBalls[i];
-        b.vy += 0.72; // 加重重力（原本 0.44 -> 0.72）
+        b.vy += 0.72;
         if (absS > 0.35) {
-          b.vx += -b.y * 0.0014 * hSpin;
-          b.vy += b.x * 0.0014 * hSpin;
+          b.vx += -b.y * 0.0014 * hSpin; b.vy += b.x * 0.0014 * hSpin;
           b.vz += (Math.random() - 0.5) * 0.04 * absS;
           if (b.y > 40 && Math.abs(b.x) > 40) b.vy -= (0.45 + absS * 0.045);
         }
@@ -1008,7 +866,7 @@
           hLift = { num: cap.num, x: HCX + cap.x, y: HCY + cap.y, vy: 0.6, slot: tot, c1: cap.c1, c2: cap.c2, c3: cap.c3 };
           hState = 'settling'; updHandCount(); continue;
         }
-        b.vx *= 0.962; b.vy *= 0.962; b.vz *= 0.962; // 加重阻尼讓滾動更沉穩
+        b.vx *= 0.962; b.vy *= 0.962; b.vz *= 0.962;
         b.x += b.vx; b.y += b.vy; b.z += b.vz;
 
         const dist = Math.hypot(b.x, b.y, b.z), maxD = HDR - HBR - 4;
@@ -1017,40 +875,36 @@
           b.x = nx * maxD; b.y = ny * maxD; b.z = nz * maxD;
           const dot = b.vx * nx + b.vy * ny + b.vz * nz;
           if (Math.abs(dot) > 4.2 && absS > 1.5) playBallClack(Math.abs(dot) / 14);
-          // 降低碰撞反彈係數（0.85 -> 0.58），像有份量的實心球
           b.vx = (b.vx - 2 * dot * nx) * 0.58; b.vy = (b.vy - 2 * dot * ny) * 0.58; b.vz = (b.vz - 2 * dot * nz) * 0.58;
           if (wellOpen && b.y > 140 && Math.abs(b.x) < 160) b.vx += (b.x > 0 ? -0.45 : 0.45);
-        }
-        if (hRodY < HDRUM_B - 5 && (HCY + b.y) > hRodY - HBR && Math.abs(b.x) < HPIPE_W + HBR) {
-          const dir = b.x >= 0 ? 1 : -1; b.x = dir * (HPIPE_W + HBR); b.vx += dir * 2.2;
         }
       }
 
       for (let i = 0; i < hBalls.length; i++) for (let j = i + 1; j < hBalls.length; j++) {
-        const a = hBalls[i], b = hBalls[j];
-        const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
-        const dist = Math.hypot(dx, dy, dz), minD = HBR * 2;
+        const a = hBalls[i], b = hBalls[j], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, dist = Math.hypot(dx, dy, dz), minD = HBR * 2;
         if (dist > 0 && dist < minD) {
           const nx = dx / dist, ny = dy / dist, nz = dz / dist, ov = (minD - dist) * 0.5;
           a.x -= nx * ov; a.y -= ny * ov; a.z -= nz * ov; b.x += nx * ov; b.y += ny * ov; b.z += nz * ov;
           const imp = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz;
           if (imp < 0) {
             if (Math.abs(imp) > 3.8) playBallClack(Math.abs(imp) / 14);
-            // 沉重球互撞恢復係數降至 0.58
             a.vx += imp * nx * 0.58; a.vy += imp * ny * 0.58; a.vz += imp * nz * 0.58;
             b.vx -= imp * nx * 0.58; b.vy -= imp * ny * 0.58; b.vz -= imp * nz * 0.58;
           }
         }
       }
 
-      // 加大 Z 軸透視縮放差，強化 3D 前後距離感
-      [...hBalls].sort((a, b) => a.z - b.z).forEach(b => {
-        const scale = 690 / (690 - b.z * 0.85);
-        const depthNorm = (b.z + HDR) / (HDR * 2);
-        draw3DSphereBall(HCX + b.x * scale, HCY + b.y * scale, HBR * scale, b.num, b.c1, b.c2, b.c3, depthNorm, false);
+      // 依自由旋轉後的 3D Z 軸深度排序並投影渲染
+      hBalls.map(b => {
+        const rp = rotate3DPoint(b.x, b.y, b.z);
+        return { b, rp };
+      }).sort((u, v) => u.rp.z - v.rp.z).forEach(({ b, rp }) => {
+        const scale = 690 / (690 - rp.z * 0.85);
+        const depthNorm = (rp.z + HDR) / (HDR * 2);
+        draw3DSphereBall(HCX + rp.x * scale, HCY + rp.y * scale, HBR * scale, b.num, b.c1, b.c2, b.c3, depthNorm, false);
       });
 
-      // 3D 金色推桿
+      // 金色推桿
       hCtx.save();
       const rg = hCtx.createLinearGradient(HCX - 14, 0, HCX + 14, 0);
       rg.addColorStop(0, '#92400e'); rg.addColorStop(0.45, '#fef08a'); rg.addColorStop(0.75, '#f59e0b'); rg.addColorStop(1, '#78350f');
@@ -1082,20 +936,9 @@
         draw3DSphereBall(t.x, t.y, t.r, t.num, t.c1, t.c2, t.c3, 0.9, false);
       });
 
-      // 3D 前景球體玻璃曲率高光與赤道／子午線前弧
       hCtx.save();
-      hCtx.strokeStyle = 'rgba(186,230,253,0.28)'; hCtx.lineWidth = 2.6;
-      hCtx.beginPath(); hCtx.ellipse(HCX, HCY, HDR - 2, 68, 0, 0, Math.PI); hCtx.stroke();
-      hCtx.beginPath(); hCtx.ellipse(HCX, HCY, 74, HDR - 2, 0, -Math.PI * 0.5, Math.PI * 0.5); hCtx.stroke();
-
-      hCtx.strokeStyle = act ? '#4ade80' : (hSpin > 2 ? '#38bdf8' : (hSpin < -2 ? '#f472b6' : '#f59e0b'));
-      hCtx.lineWidth = 7.5; hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR, 0, Math.PI * 2); hCtx.stroke();
-
-      // 雙層壓克力鏡面反光弧線
-      hCtx.strokeStyle = 'rgba(255,255,255,0.34)'; hCtx.lineWidth = 11; hCtx.lineCap = 'round';
-      hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR - 18, Math.PI * 1.12, Math.PI * 1.42); hCtx.stroke();
-      hCtx.strokeStyle = 'rgba(255,255,255,0.16)'; hCtx.lineWidth = 5;
-      hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR - 32, Math.PI * 1.18, Math.PI * 1.35); hCtx.stroke();
+      hCtx.strokeStyle = act ? '#4ade80' : '#f59e0b'; hCtx.lineWidth = 7.5; hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR, 0, Math.PI * 2); hCtx.stroke();
+      hCtx.strokeStyle = 'rgba(255,255,255,0.34)'; hCtx.lineWidth = 11; hCtx.lineCap = 'round'; hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR - 18, Math.PI * 1.12, Math.PI * 1.42); hCtx.stroke();
       hCtx.restore();
 
       hSpin *= 0.968;
@@ -1105,24 +948,10 @@
     function startHand() { if (!hAid) hAid = requestAnimationFrame(tickHand); }
     function stopHand() { if (hAid) { cancelAnimationFrame(hAid); hAid = null; } }
 
-    document.getElementById('handDrawOneBtn').onclick = () => {
-      ensureAudio();
-      const tot = (hLift ? 1 : 0) + hSlide.length + hTray.length;
-      if (tot >= 5) return alert('已抽滿 5 顆號碼！按「🔄 重置」可重新再抽。');
-      if (hState !== 'idle') return;
-      hTarget = tot + 1; hState = 'waiting'; playBallClack(0.5);
-    };
-    document.getElementById('handDrawAllBtn').onclick = () => {
-      ensureAudio();
-      if ((hLift ? 1 : 0) + hSlide.length + hTray.length >= 5) initHand();
-      hTarget = 5; if (hState === 'idle') hState = 'waiting'; applyHandTorque(1, 7, true);
-    };
+    document.getElementById('handDrawOneBtn').onclick = () => { ensureAudio(); const tot = (hLift ? 1 : 0) + hSlide.length + hTray.length; if (tot >= 5) return alert('已抽滿 5 顆！'); if (hState !== 'idle') return; hTarget = tot + 1; hState = 'waiting'; playBallClack(0.5); };
+    document.getElementById('handDrawAllBtn').onclick = () => { ensureAudio(); if ((hLift ? 1 : 0) + hSlide.length + hTray.length >= 5) initHand(); hTarget = 5; if (hState === 'idle') hState = 'waiting'; applyHandTorque(1, 7, true); };
     document.getElementById('handResetBtn').onclick = () => { ensureAudio(); initHand(); applyHandTorque(-1, 5, true); };
-    document.getElementById('handCopyBtn').onclick = () => {
-      if (hTray.length !== 5) return alert('請先讓 5 顆號碼球都進中獎艙再複製！');
-      const f = hTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0'));
-      navigator.clipboard.writeText(`3D手搖攪珠機 539：${f.join(', ')}`); alert(`已複製（由小到大）：${f.join(', ')}`);
-    };
+    document.getElementById('handCopyBtn').onclick = () => { if (hTray.length !== 5) return alert('請先抽滿 5 顆！'); const f = hTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')); navigator.clipboard.writeText(`3D手搖攪珠機 539：${f.join(', ')}`); alert(`已複製：${f.join(', ')}`); };
     document.getElementById('motionBtn').onclick = async () => {
       ensureAudio();
       if (hShakeOk) return applyHandTorque(hSpin >= 0 ? -1 : 1, 7, true);
@@ -1136,7 +965,10 @@
           const acc = e.acceleration || e.accelerationIncludingGravity;
           if (!acc) return;
           if (Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0) > 22 && Date.now() - last > 240) {
-            last = Date.now(); applyHandTorque((acc.x || 0) >= 0 ? 1 : -1, 6, true);
+            last = Date.now();
+            velRotY += (acc.x || 0) * 0.015;
+            velRotX += (acc.y || 0) * 0.01;
+            applyHandTorque((acc.x || 0) >= 0 ? 1 : -1, 6, true);
           }
         });
         hShakeOk = true; document.getElementById('motionBtn').textContent = '✅ 搖手機已啟用'; applyHandTorque(1, 5, true);
