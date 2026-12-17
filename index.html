@@ -51,7 +51,7 @@
   <div class="container">
     <header>
       <h1>✨ AI 幸運 539 助手</h1>
-      <p>3D 風洞機 × 固定球艙攪棒機 × 近10期 × 生日推演</p>
+      <p>3D 風洞機 × 斜角3D攪棒機 × 近10期 × 生日推演</p>
     </header>
     <div class="tabs">
       <button type="button" class="tab-btn active" id="t1">🌬️ 風洞機</button>
@@ -60,7 +60,7 @@
       <button type="button" class="tab-btn" id="t4">🔮 生日算號</button>
     </div>
 
-    <!-- 分頁 1：3D 透視圓柱風洞吸球機 -->
+    <!-- 分頁 1：3D 透視圓柱風洞吸球機（取滿 5 球自動關氣流） -->
     <div id="p1">
       <div class="card" style="padding:14px;">
         <div class="row">
@@ -80,11 +80,11 @@
       </div>
     </div>
 
-    <!-- 分頁 2：固定球艙 ＋ 獨立旋轉攪棒（完全無離心力問題） -->
+    <!-- 分頁 2：斜對角 3D 透視固定球艙攪棒機 -->
     <div id="p2" style="display:none;">
       <div class="card" style="padding:14px;">
         <div class="row">
-          <span class="label">固定球艙攪棒機（<strong id="handCount" style="color:#fde047;">0</strong> / 5）</span>
+          <span class="label">3D 斜角攪棒機（<strong id="handCount" style="color:#fde047;">0</strong> / 5）</span>
           <div style="display:flex;gap:6px;">
             <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn2">🔊 音效開</button>
             <button type="button" class="btn-del" style="color:#7dd3fc;border-color:#38bdf8;" id="motionBtn">📱 搖手機</button>
@@ -430,7 +430,7 @@
       finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
     };
 
-    // ==================== 分頁 1：3D 透視圓柱風洞吸球機（自動間隔 3 秒） ====================
+    // ==================== 分頁 1：3D 透視圓柱風洞吸球機（取完 5 球自動關氣流） ====================
     const wCvs = document.getElementById('windCanvas'), wCtx = wCvs.getContext('2d');
     const WCX = 370, CYL_RAD = 230, CYL_TOP_Y = 278, CYL_BOT_Y = 796, ELLIPSE_RY = 56;
     const TUBE_HW = 28, FUNNEL_Y = 532, TUBE_TOP_Y = 98;
@@ -611,8 +611,17 @@
           const slotIdx = suckedBall.slot, targetX = (RAMP_X2 - 30) - slotIdx * (W_TBR * 2 + 2);
           wTray.push({ num: suckedBall.num, x: WCX, y: TUBE_TOP_Y + 18, vx: 4.5, vy: 2, targetX });
           playTrayDropDing(slotIdx); suckedBall = null;
-          if (wTray.length === 5) { stopWindAuto(); saveHist('3D風洞吸球機', wTray.map(k => k.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' · ')); }
-          else if (wAutoRem > 0) { wAutoRem--; if (wAutoRem > 0) wAutoTimer = setTimeout(() => { triggerWindSuction(); }, 3000); }
+          if (wTray.length === 5) {
+            stopWindAuto();
+            // 取完 5 顆球自動關閉氣流
+            airOn = false;
+            suctionOn = false;
+            updateAirBtn();
+            saveHist('3D風洞吸球機', wTray.map(k => k.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' · '));
+          } else if (wAutoRem > 0) {
+            wAutoRem--;
+            if (wAutoRem > 0) wAutoTimer = setTimeout(() => { triggerWindSuction(); }, 3000);
+          }
           updWindCount();
         }
       }
@@ -649,7 +658,7 @@
     document.getElementById('windResetBtn').onclick = () => { ensureAudio(); initWind(); };
     document.getElementById('windCopyBtn').onclick = () => { if (wTray.length !== 5) return alert('請先抽滿 5 顆！'); const f = wTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')); navigator.clipboard.writeText(`3D風洞吸球機 539：${f.join(', ')}`); alert(`已複製：${f.join(', ')}`); };
 
-    // ==================== 分頁 2：全新設計「固定球艙 ＋ 獨立旋轉攪棒」 ====================
+    // ==================== 分頁 2：斜對角 3D 透視固定球艙攪棒機 ====================
     const hCvs = document.getElementById('handCanvas'), hCtx = hCvs.getContext('2d');
     const HCX = 305, HCY = 375, HDR = 248, HBR = 25, HPIPE_W = 30;
     const HDRUM_B = HCY + HDR, HTOP_Y = 54, HDROP_X = 665;
@@ -659,7 +668,37 @@
       ['#fecdd3','#e11d48','#881337'], ['#bbf7d0','#16a34a','#14532d'], ['#e9d5ff','#9333ea','#4c1d95']
     ];
 
-    // 4 根固定於球艙內部的彈珠台式打散柱
+    // 固定斜對角 3D 透視角度（球艙固定不動，但呈現真實立體斜角）
+    const ISO_YAW = 0.42;   // 水平向右轉約 24°
+    const ISO_PITCH = -0.30; // 略微俯視斜角約 17°
+
+    function projHand3D(x, y, z) {
+      const cosY = Math.cos(ISO_YAW), sinY = Math.sin(ISO_YAW);
+      const x1 = x * cosY + z * sinY;
+      const z1 = -x * sinY + z * cosY;
+      const cosP = Math.cos(ISO_PITCH), sinP = Math.sin(ISO_PITCH);
+      const y2 = y * cosP - z1 * sinP;
+      const z2 = y * sinP + z1 * cosP;
+      const cam = 760;
+      const sc = cam / (cam - z2 * 0.78);
+      return { sx: HCX + x1 * sc, sy: HCY + y2 * sc, z: z2, sc };
+    }
+
+    function drawHand3DRing(radius, plane) {
+      hCtx.beginPath();
+      const steps = 56;
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        let x = 0, y = 0, z = 0;
+        if (plane === 'xy') { x = Math.cos(a) * radius; y = Math.sin(a) * radius; }
+        else if (plane === 'xz') { x = Math.cos(a) * radius; z = Math.sin(a) * radius; }
+        else { y = Math.cos(a) * radius; z = Math.sin(a) * radius; }
+        const p = projHand3D(x, y, z);
+        if (i === 0) hCtx.moveTo(p.sx, p.sy); else hCtx.lineTo(p.sx, p.sy);
+      }
+      hCtx.stroke();
+    }
+
     const PEGS = [
       { x: -102, y: -62, r: 15 },
       { x:  102, y: -62, r: 15 },
@@ -680,6 +719,7 @@
           num: i,
           x: Math.cos(ang) * rad,
           y: 35 + Math.floor((i - 1) / 8) * 32,
+          z: (Math.sin(ang * 2) * 38), // 微幅前後深度錯落，增加立體堆疊感
           vx: (Math.random() - 0.5) * 1.2,
           vy: 0,
           c1: c[0], c2: c[1], c3: c[2]
@@ -698,7 +738,6 @@
       hSpin = Math.max(-24, Math.min(24, hSpin + dir * power));
     }
 
-    // 觸控只轉動「裡面的攪棒」，球艙完全不動
     let hDrag = false, hLastAngle = null;
     function getPointerAngle(cx, cy) {
       const rect = hCvs.getBoundingClientRect();
@@ -706,11 +745,7 @@
       const py = (cy - rect.top) * (hCvs.height / rect.height);
       return Math.atan2(py - HCY, px - HCX);
     }
-    function startHandDrag(cx, cy) {
-      ensureAudio();
-      hDrag = true;
-      hLastAngle = getPointerAngle(cx, cy);
-    }
+    function startHandDrag(cx, cy) { ensureAudio(); hDrag = true; hLastAngle = getPointerAngle(cx, cy); }
     function moveHandDrag(cx, cy) {
       if (!hDrag || hLastAngle === null) return;
       const a = getPointerAngle(cx, cy);
@@ -733,15 +768,19 @@
     window.addEventListener('mousemove', e => moveHandDrag(e.clientX, e.clientY));
     window.addEventListener('mouseup', endHandDrag);
 
-    function drawHandBall(sx, sy, r, num, c1, c2, c3, glow = false) {
+    function drawHandBall(sx, sy, r, num, c1, c2, c3, depthNorm = 0.8, glow = false) {
       hCtx.save();
-      hCtx.shadowColor = glow ? 'rgba(253,224,71,0.95)' : 'rgba(0,0,0,0.6)';
-      hCtx.shadowBlur = glow ? 26 : 9;
-      hCtx.shadowOffsetY = glow ? 0 : 4;
+      hCtx.shadowColor = glow ? 'rgba(253,224,71,0.95)' : 'rgba(0,0,0,0.62)';
+      hCtx.shadowBlur = glow ? 26 : (6 + depthNorm * 10);
+      hCtx.shadowOffsetY = glow ? 0 : (3 + depthNorm * 4);
       const g = hCtx.createRadialGradient(sx - r * 0.36, sy - r * 0.38, r * 0.05, sx, sy, r);
       g.addColorStop(0, c1); g.addColorStop(0.58, c2); g.addColorStop(1, c3);
       hCtx.fillStyle = g; hCtx.beginPath(); hCtx.arc(sx, sy, r, 0, Math.PI * 2); hCtx.fill();
       hCtx.shadowBlur = 0; hCtx.shadowOffsetY = 0;
+      if (depthNorm < 0.6) {
+        hCtx.fillStyle = `rgba(3,6,12,${(0.6 - depthNorm) * 0.58})`;
+        hCtx.beginPath(); hCtx.arc(sx, sy, r, 0, Math.PI * 2); hCtx.fill();
+      }
       hCtx.fillStyle = 'rgba(255,255,255,0.94)'; hCtx.beginPath(); hCtx.arc(sx, sy, r * 0.58, 0, Math.PI * 2); hCtx.fill();
       hCtx.fillStyle = '#0f172a'; hCtx.font = `900 ${Math.round(r * 0.84)}px -apple-system, sans-serif`;
       hCtx.textAlign = 'center'; hCtx.textBaseline = 'middle'; hCtx.fillText(String(num).padStart(2, '0'), sx, sy + 1.5);
@@ -749,7 +788,6 @@
       hCtx.restore();
     }
 
-    // 計算球心到攪棒線段的最近點
     function closestPointOnBlade(px, py, ex, ey) {
       const len2 = ex * ex + ey * ey;
       const t = Math.max(0.14, Math.min(1, (px * ex + py * ey) / len2));
@@ -769,43 +807,49 @@
       hCtx.fillStyle = '#fde047'; hCtx.font = '800 19px sans-serif'; hCtx.textAlign = 'center'; hCtx.fillText('🏆 中獎號碼展示艙', 375, HTB + 28);
       hCtx.restore();
 
-      // 固定金屬底座與球艙
+      // 3D 斜角金屬底座
       hCtx.save();
-      const bg = hCtx.createLinearGradient(HCX - 160, 0, HCX + 160, 0);
-      bg.addColorStop(0, '#78350f'); bg.addColorStop(0.3, '#f59e0b'); bg.addColorStop(0.5, '#fde047'); bg.addColorStop(0.7, '#f59e0b'); bg.addColorStop(1, '#78350f');
-      hCtx.fillStyle = bg; hCtx.fillRect(HCX - 150, HDRUM_B - 8, 300, 32);
-      hCtx.fillStyle = '#1e293b'; hCtx.fillRect(HCX - 170, HDRUM_B + 24, 340, 22);
+      const bg = hCtx.createLinearGradient(HCX - 180, 0, HCX + 180, 0);
+      bg.addColorStop(0, '#78350f'); bg.addColorStop(0.28, '#f59e0b'); bg.addColorStop(0.5, '#fde047'); bg.addColorStop(0.72, '#f59e0b'); bg.addColorStop(1, '#451a03');
+      hCtx.fillStyle = bg;
+      hCtx.beginPath(); hCtx.ellipse(HCX, HDRUM_B + 4, 155, 22, 0, 0, Math.PI * 2); hCtx.fill();
+      hCtx.fillStyle = '#1e293b';
+      hCtx.beginPath(); hCtx.ellipse(HCX, HDRUM_B + 24, 185, 20, 0, 0, Math.PI * 2); hCtx.fill();
 
-      const dg = hCtx.createRadialGradient(HCX - 88, HCY - 108, 18, HCX, HCY, HDR);
-      dg.addColorStop(0, 'rgba(56,189,248,0.22)'); dg.addColorStop(0.58, 'rgba(15,23,42,0.84)'); dg.addColorStop(0.88, 'rgba(8,14,26,0.96)'); dg.addColorStop(1, 'rgba(30,41,59,1)');
+      // 3D 透明球艙背景＋斜角後側折射環
+      const dg = hCtx.createRadialGradient(HCX - 95, HCY - 110, 18, HCX, HCY, HDR);
+      dg.addColorStop(0, 'rgba(56,189,248,0.24)'); dg.addColorStop(0.58, 'rgba(15,23,42,0.82)'); dg.addColorStop(0.88, 'rgba(8,14,26,0.96)'); dg.addColorStop(1, 'rgba(30,41,59,1)');
       hCtx.fillStyle = dg; hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR, 0, Math.PI * 2); hCtx.fill();
 
-      // 固定 3D 球艙參考環（不動）
-      hCtx.strokeStyle = 'rgba(186,230,253,0.14)'; hCtx.lineWidth = 2;
-      hCtx.beginPath(); hCtx.ellipse(HCX, HCY, HDR - 4, 62, 0, 0, Math.PI * 2); hCtx.stroke();
-      hCtx.beginPath(); hCtx.ellipse(HCX, HCY, 68, HDR - 4, 0, 0, Math.PI * 2); hCtx.stroke();
+      // 斜對角 3D 經緯度玻璃環（後層）
+      hCtx.strokeStyle = 'rgba(186,230,253,0.18)'; hCtx.lineWidth = 2.4;
+      drawHand3DRing(HDR - 2, 'xz');
+      drawHand3DRing(HDR - 2, 'yz');
+      hCtx.strokeStyle = 'rgba(253,224,71,0.16)'; hCtx.lineWidth = 2;
+      drawHand3DRing(HDR - 2, 'xy');
 
-      // 只有「攪棒」獨立旋轉
+      // 3D 斜角攪棒（只有攪棒轉動）
       if (!hDrag) hBlade += hSpin * 0.0085;
       hCtx.strokeStyle = hSpin >= 0 ? '#38bdf8' : '#f472b6';
       hCtx.lineWidth = 20; hCtx.lineCap = 'round';
       for (let k = 0; k < 2; k++) {
         const ang = hBlade + k * Math.PI;
-        hCtx.beginPath();
-        hCtx.moveTo(HCX + Math.cos(ang) * 32, HCY + Math.sin(ang) * 32);
-        hCtx.lineTo(HCX + Math.cos(ang) * (HDR - 22), HCY + Math.sin(ang) * (HDR - 22));
-        hCtx.stroke();
+        const p1 = projHand3D(Math.cos(ang) * 32, Math.sin(ang) * 32, 0);
+        const p2 = projHand3D(Math.cos(ang) * (HDR - 22), Math.sin(ang) * (HDR - 22), 0);
+        hCtx.beginPath(); hCtx.moveTo(p1.sx, p1.sy); hCtx.lineTo(p2.sx, p2.sy); hCtx.stroke();
       }
-      // 中央攪棒轉軸
-      hCtx.fillStyle = '#e2e8f0'; hCtx.beginPath(); hCtx.arc(HCX, HCY, 18, 0, Math.PI * 2); hCtx.fill();
-      hCtx.fillStyle = '#0f172a'; hCtx.beginPath(); hCtx.arc(HCX, HCY, 8, 0, Math.PI * 2); hCtx.fill();
+      // 3D 中央轉軸
+      const cAxis = projHand3D(0, 0, 12);
+      hCtx.fillStyle = '#e2e8f0'; hCtx.beginPath(); hCtx.arc(cAxis.sx, cAxis.sy, 19 * cAxis.sc, 0, Math.PI * 2); hCtx.fill();
+      hCtx.fillStyle = '#0f172a'; hCtx.beginPath(); hCtx.arc(cAxis.sx, cAxis.sy, 8 * cAxis.sc, 0, Math.PI * 2); hCtx.fill();
 
-      // 4 根固定打散柱
+      // 3D 固定打散柱
       PEGS.forEach(pg => {
-        const px = HCX + pg.x, py = HCY + pg.y, pr = pg.r;
-        const pGrad = hCtx.createRadialGradient(px - pr * 0.3, py - pr * 0.3, 2, px, py, pr);
+        const p = projHand3D(pg.x, pg.y, 8);
+        const pr = pg.r * p.sc;
+        const pGrad = hCtx.createRadialGradient(p.sx - pr * 0.3, p.sy - pr * 0.3, 2, p.sx, p.sy, pr);
         pGrad.addColorStop(0, '#fef08a'); pGrad.addColorStop(0.55, '#d97706'); pGrad.addColorStop(1, '#451a03');
-        hCtx.fillStyle = pGrad; hCtx.beginPath(); hCtx.arc(px, py, pr, 0, Math.PI * 2); hCtx.fill();
+        hCtx.fillStyle = pGrad; hCtx.beginPath(); hCtx.arc(p.sx, p.sy, pr, 0, Math.PI * 2); hCtx.fill();
         hCtx.strokeStyle = 'rgba(255,255,255,0.45)'; hCtx.lineWidth = 2; hCtx.stroke();
       });
       hCtx.restore();
@@ -821,7 +865,6 @@
       hCtx.fillStyle = '#d97706'; hCtx.fillRect(HCX - HPIPE_W - 6, HCY - HDR - 8, (HPIPE_W + 6) * 2, 14); hCtx.fillRect(HCX - HPIPE_W - 6, HDRUM_B - 4, (HPIPE_W + 6) * 2, 14);
       hCtx.restore();
 
-      // 推桿狀態機
       const WELL_B = HDRUM_B + 54;
       if (hState === 'waiting') { if (hRodY < WELL_B) hRodY = Math.min(WELL_B, hRodY + 1.35); }
       else if (hState === 'settling' && hLift) {
@@ -839,7 +882,6 @@
         if (hRodY >= HDRUM_B) { hRodY = HDRUM_B; if (tot < hTarget && tot < 5) { hState = 'waiting'; applyHandTorque(tot % 2 === 0 ? 1 : -1, 10, false); } else hState = 'idle'; updHandCount(); }
       }
 
-      // 純 2D 固定球艙物理：重力往下，只有被旋轉的攪棒打到的球才會彈飛
       const wellOpen = (hState === 'waiting' && hRodY >= WELL_B - 2 && !hLift);
       for (let i = hBalls.length - 1; i >= 0; i--) {
         const b = hBalls[i];
@@ -868,14 +910,14 @@
 
         if (wellOpen && Math.abs(b.x) <= HPIPE_W - 2 && b.y >= HDR - 32 && b.vy > -2) {
           const cap = hBalls.splice(i, 1)[0];
-          hLift = { num: cap.num, x: HCX + cap.x, y: HCY + cap.y, vy: 0.6, slot: tot, c1: cap.c1, c2: cap.c2, c3: cap.c3 };
+          const pCap = projHand3D(cap.x, cap.y, cap.z || 0);
+          hLift = { num: cap.num, x: pCap.sx, y: pCap.sy, vy: 0.6, slot: tot, c1: cap.c1, c2: cap.c2, c3: cap.c3 };
           hState = 'settling'; updHandCount(); continue;
         }
 
         b.vx *= 0.985; b.vy *= 0.985;
         b.x += b.vx; b.y += b.vy;
 
-        // 固定打散柱碰撞
         PEGS.forEach(pg => {
           const dxP = b.x - pg.x, dyP = b.y - pg.y, distP = Math.hypot(dxP, dyP), minP = HBR + pg.r;
           if (distP > 0 && distP < minP) {
@@ -890,7 +932,6 @@
           }
         });
 
-        // 固定球艙內壁反彈
         const dist = Math.hypot(b.x, b.y), maxD = HDR - HBR - 4;
         if (dist > maxD && !(wellOpen && b.y > 0 && Math.abs(b.x) <= HPIPE_W - 4)) {
           const nx = b.x / dist, ny = b.y / dist;
@@ -902,7 +943,6 @@
         }
       }
 
-      // 球與球彈性碰撞
       for (let i = 0; i < hBalls.length; i++) for (let j = i + 1; j < hBalls.length; j++) {
         const a = hBalls[i], b = hBalls[j], dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = HBR * 2;
         if (dist > 0 && dist < minD) {
@@ -917,7 +957,14 @@
         }
       }
 
-      hBalls.forEach(b => drawHandBall(HCX + b.x, HCY + b.y, HBR, b.num, b.c1, b.c2, b.c3, false));
+      // 依斜對角 3D 深度排序渲染彩球
+      hBalls.map(b => {
+        const p = projHand3D(b.x, b.y, b.z || 0);
+        return { b, p };
+      }).sort((u, v) => u.p.z - v.p.z).forEach(({ b, p }) => {
+        const depthNorm = Math.max(0.2, Math.min(1, (p.z + 180) / 360));
+        drawHandBall(p.sx, p.sy, HBR * p.sc, b.num, b.c1, b.c2, b.c3, depthNorm, false);
+      });
 
       // 金色機械推桿
       hCtx.save();
@@ -927,7 +974,7 @@
       hCtx.fillStyle = '#f59e0b'; hCtx.beginPath(); hCtx.arc(HCX, hRodY - 2, HPIPE_W - 2, 0.1 * Math.PI, 0.9 * Math.PI); hCtx.lineTo(HCX - HPIPE_W + 4, hRodY + 10); hCtx.lineTo(HCX + HPIPE_W - 4, hRodY + 10); hCtx.closePath(); hCtx.fill();
       hCtx.restore();
 
-      if (hLift) drawHandBall(hLift.x, hLift.y, HBR + 2, hLift.num, hLift.c1, hLift.c2, hLift.c3, true);
+      if (hLift) drawHandBall(hLift.x, hLift.y, HBR + 2, hLift.num, hLift.c1, hLift.c2, hLift.c3, 0.96, true);
 
       for (let i = hSlide.length - 1; i >= 0; i--) {
         const p = hSlide[i];
@@ -938,19 +985,20 @@
             playTrayDropDing(p.slot);
             hTray.push({ num: p.num, x: p.x, y: HTF, vx: (132 + p.slot * 108 - p.x) * 0.14, vy: -Math.abs(p.vy) * 0.25, tx: 132 + p.slot * 108, r: HTBR, c1: p.c1, c2: p.c2, c3: p.c3 });
             hSlide.splice(i, 1);
-            if (hTray.length === 5) saveHist('固定球艙攪棒機', hTray.map(k => k.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' · '));
+            if (hTray.length === 5) saveHist('3D斜角攪棒機', hTray.map(k => k.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' · '));
             updHandCount(); continue;
           }
         }
-        drawHandBall(p.x, p.y, p.r, p.num, p.c1, p.c2, p.c3, true);
+        drawHandBall(p.x, p.y, p.r, p.num, p.c1, p.c2, p.c3, 0.95, true);
       }
 
       hTray.forEach(t => {
         if (t.y < HTF || t.vy !== 0) { t.vy += 1.1; t.y += t.vy; if (t.y >= HTF) { t.y = HTF; t.vy = Math.abs(t.vy) > 2.2 ? -t.vy * 0.28 : 0; } }
         t.vx = (t.vx + (t.tx - t.x) * 0.05) * 0.78; t.x += t.vx;
-        drawHandBall(t.x, t.y, t.r, t.num, t.c1, t.c2, t.c3, false);
+        drawHandBall(t.x, t.y, t.r, t.num, t.c1, t.c2, t.c3, 0.92, false);
       });
 
+      // 前景 3D 球體外框與鏡面高光弧線
       hCtx.save();
       hCtx.strokeStyle = act ? '#4ade80' : '#f59e0b'; hCtx.lineWidth = 7.5; hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR, 0, Math.PI * 2); hCtx.stroke();
       hCtx.strokeStyle = 'rgba(255,255,255,0.34)'; hCtx.lineWidth = 11; hCtx.lineCap = 'round'; hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR - 18, Math.PI * 1.12, Math.PI * 1.42); hCtx.stroke();
@@ -966,7 +1014,7 @@
     document.getElementById('handDrawOneBtn').onclick = () => { ensureAudio(); const tot = (hLift ? 1 : 0) + hSlide.length + hTray.length; if (tot >= 5) return alert('已抽滿 5 顆！'); if (hState !== 'idle') return; hTarget = tot + 1; hState = 'waiting'; playBallClack(0.5); };
     document.getElementById('handDrawAllBtn').onclick = () => { ensureAudio(); if ((hLift ? 1 : 0) + hSlide.length + hTray.length >= 5) initHand(); hTarget = 5; if (hState === 'idle') hState = 'waiting'; applyHandTorque(1, 14, true); };
     document.getElementById('handResetBtn').onclick = () => { ensureAudio(); initHand(); };
-    document.getElementById('handCopyBtn').onclick = () => { if (hTray.length !== 5) return alert('請先抽滿 5 顆！'); const f = hTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')); navigator.clipboard.writeText(`固定球艙攪棒機 539：${f.join(', ')}`); alert(`已複製：${f.join(', ')}`); };
+    document.getElementById('handCopyBtn').onclick = () => { if (hTray.length !== 5) return alert('請先抽滿 5 顆！'); const f = hTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')); navigator.clipboard.writeText(`3D斜角攪棒機 539：${f.join(', ')}`); alert(`已複製：${f.join(', ')}`); };
     document.getElementById('motionBtn').onclick = async () => {
       ensureAudio();
       if (hShakeOk) return applyHandTorque(hSpin >= 0 ? -1 : 1, 14, true);
