@@ -32,7 +32,7 @@
     .sub-actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
     .btn-sub { flex:1; min-width:95px; padding:10px 8px; border-radius:10px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.05); color:var(--text); font-size:13px; cursor:pointer; }
     .btn-air { flex:1; padding:14px; border-radius:14px; border:1px solid rgba(56,189,248,0.45); background:rgba(56,189,248,0.14); color:#7dd3fc; font-size:15px; font-weight:700; cursor:pointer; }
-    .btn-air.on { background:linear-gradient(135deg,#0ea5e9,#0284c7); color:#fff; border-color:#7dd3fc; }
+    .btn-air.on { background:linear-gradient(135deg,#0ea5e9,#0284c7); color:#fff; border-color:#7dd3fc; box-shadow:0 0 16px rgba(56,189,248,0.45); }
     .pool-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:12px 0; }
     .pool-ball { padding:10px 0; border-radius:12px; border:1px solid rgba(255,255,255,0.14); background:rgba(15,23,42,0.8); color:#e2e8f0; font-size:16px; font-weight:700; text-align:center; cursor:pointer; }
     .pool-ball.selected { background:linear-gradient(135deg,#fde047,#f59e0b); color:#0f172a; }
@@ -40,7 +40,7 @@
     .draw-list { max-height:220px; overflow-y:auto; margin-top:8px; }
     .draw-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12px; }
     .draw-chip { background:rgba(56,189,248,0.14); color:#7dd3fc; padding:3px 7px; border-radius:6px; font-weight:700; margin-left:4px; }
-    #lotteryCanvas { width:100%; max-width:368px; height:auto; display:block; margin:0 auto; border-radius:20px; background:linear-gradient(180deg, #1d4e89 0%, #0f2947 68%, #091321 100%); border:1px solid rgba(186,230,253,0.28); box-shadow:0 12px 28px rgba(0,0,0,0.55); }
+    #lotteryCanvas { width:100%; max-width:368px; height:auto; display:block; margin:0 auto; border-radius:20px; background:radial-gradient(circle at 50% 35%, #1e4e85 0%, #0d2542 62%, #060d18 100%); border:1px solid rgba(186,230,253,0.32); box-shadow:0 14px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18); }
     .history-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12.5px; }
     .btn-del { background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; font-size:12px; padding:4px 9px; border-radius:8px; cursor:pointer; }
   </style>
@@ -57,7 +57,7 @@
       <button type="button" class="tab-btn" id="t3">🔮 生日算號</button>
     </div>
 
-    <!-- 第 1 頁（首頁）：台彩風格圓柱風洞吸球機 -->
+    <!-- 第 1 頁（首頁）：精工圓柱風洞吸球機 -->
     <div id="p1">
       <div class="card" style="padding:14px;">
         <div class="row">
@@ -372,7 +372,7 @@
       finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
     };
 
-    // ===== 台彩風格圓柱風洞吸球機 (氣流開關 + 穩定單吸 + 5秒間隔連吸) =====
+    // ===== 精工圓柱風洞吸球機（底部進風 + 頂部左右雙出風口對流循環） =====
     const cvs = document.getElementById('lotteryCanvas'), ctx = cvs.getContext('2d');
     const CYL_L = 135, CYL_R = 605, CYL_CX = 370;
     const CYL_T = 260, CYL_B = 825, FLOOR_Y = 795;
@@ -381,11 +381,15 @@
     const RAMP_X1 = 195, RAMP_Y1 = 148, RAMP_X2 = 545, RAMP_Y2 = 228;
     const BR = 23, TRAY_BR = 26;
 
+    // 頂部左右兩側出風口位置
+    const VENT_Y1 = 288, VENT_Y2 = 382;
+
     let balls = [], suckedBall = null, trayBalls = [];
-    let airOn = false;          // 氣流開關狀態
-    let suctionOn = false;      // 吸球狀態
-    let autoTimer = null;       // 連吸5球間隔5秒計時器
-    let autoRemaining = 0;      // 連吸剩餘球數
+    let airParticles = [];
+    let airOn = false;
+    let suctionOn = false;
+    let autoTimer = null;
+    let autoRemaining = 0;
     let aid = null;
 
     function getRampY(x) {
@@ -403,6 +407,21 @@
       if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
       autoRemaining = 0;
     }
+
+    function initParticles() {
+      airParticles = [];
+      for (let i = 0; i < 42; i++) {
+        airParticles.push({
+          x: CYL_CX + (Math.random() - 0.5) * 260,
+          y: CYL_T + Math.random() * (FLOOR_Y - CYL_T),
+          vy: -(3 + Math.random() * 5),
+          vx: (Math.random() - 0.5) * 1.4,
+          len: 14 + Math.random() * 20,
+          alpha: 0.12 + Math.random() * 0.28
+        });
+      }
+    }
+    initParticles();
 
     function initDrum() {
       stopAutoDraw();
@@ -432,28 +451,73 @@
 
     function drawOrangeBall(x, y, r, num, glow = false) {
       ctx.save();
-      ctx.shadowColor = glow ? 'rgba(253, 224, 71, 0.9)' : 'rgba(0, 0, 0, 0.35)';
-      ctx.shadowBlur = glow ? 20 : 7;
-      ctx.shadowOffsetY = glow ? 0 : 3;
+      ctx.shadowColor = glow ? 'rgba(253, 224, 71, 0.92)' : 'rgba(0, 0, 0, 0.42)';
+      ctx.shadowBlur = glow ? 22 : 8;
+      ctx.shadowOffsetY = glow ? 0 : 4;
 
-      const g = ctx.createRadialGradient(x - r * 0.32, y - r * 0.32, r * 0.1, x, y, r);
-      g.addColorStop(0, '#fef08a');
-      g.addColorStop(0.45, '#f59e0b');
-      g.addColorStop(1, '#c2410c');
+      const g = ctx.createRadialGradient(x - r * 0.34, y - r * 0.34, r * 0.08, x, y, r);
+      g.addColorStop(0, '#fff7ed');
+      g.addColorStop(0.22, '#fde047');
+      g.addColorStop(0.62, '#f59e0b');
+      g.addColorStop(1, '#9a3412');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
 
       ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.beginPath(); ctx.arc(x, y, r * 0.62, 0, Math.PI * 2); ctx.fill();
+
       ctx.fillStyle = '#0f172a';
-      ctx.font = `900 ${Math.round(r * 0.95)}px -apple-system, sans-serif`;
+      ctx.font = `900 ${Math.round(r * 0.92)}px -apple-system, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(num).padStart(2, '0'), x, y + 1.5);
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
       ctx.beginPath();
-      ctx.ellipse(x - r * 0.35, y - r * 0.38, r * 0.24, r * 0.12, -Math.PI / 4, 0, Math.PI * 2);
+      ctx.ellipse(x - r * 0.34, y - r * 0.38, r * 0.25, r * 0.12, -Math.PI / 4, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+
+    // 繪製圓柱上方左右兩側金屬排氣出風口
+    function drawSideVent(x, isLeft) {
+      ctx.save();
+      const w = 22, h = VENT_Y2 - VENT_Y1;
+      const vx = isLeft ? x - w + 4 : x - 4;
+      const g = ctx.createLinearGradient(vx, 0, vx + w, 0);
+      g.addColorStop(0, '#334155'); g.addColorStop(0.5, '#64748b'); g.addColorStop(1, '#1e293b');
+      ctx.fillStyle = g;
+      ctx.fillRect(vx, VENT_Y1, w, h);
+      ctx.strokeStyle = airOn ? '#7dd3fc' : 'rgba(203,213,225,0.45)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(vx, VENT_Y1, w, h);
+
+      // 金屬百葉柵欄
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      for (let y = VENT_Y1 + 12; y < VENT_Y2 - 6; y += 13) {
+        ctx.beginPath();
+        ctx.moveTo(vx + 3, y);
+        ctx.lineTo(vx + w - 3, y + (isLeft ? -4 : 4));
+        ctx.stroke();
+      }
+
+      // 開啟氣流時的向外排氣微光箭頭線
+      if (airOn) {
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        const phase = (performance.now() * 0.08) % 24;
+        for (let i = 0; i < 3; i++) {
+          const py = VENT_Y1 + 20 + i * 28;
+          const ox = isLeft ? vx - 8 - phase : vx + w + 8 + phase;
+          ctx.beginPath();
+          ctx.moveTo(ox, py);
+          ctx.lineTo(ox + (isLeft ? -16 : 16), py);
+          ctx.stroke();
+        }
+      }
       ctx.restore();
     }
 
@@ -466,72 +530,139 @@
     function tick() {
       ctx.clearRect(0, 0, 740, 940);
 
-      // 1. 底部黑色機台底座
+      // 1. 底部黑色鏡面金屬底座＋狀態指示燈
       ctx.save();
-      const baseGrad = ctx.createLinearGradient(0, CYL_B, 0, 920);
-      baseGrad.addColorStop(0, '#1e293b');
-      baseGrad.addColorStop(0.3, '#090d16');
+      const baseGrad = ctx.createLinearGradient(0, CYL_B - 10, 0, 926);
+      baseGrad.addColorStop(0, '#334155');
+      baseGrad.addColorStop(0.18, '#0f172a');
       baseGrad.addColorStop(1, '#020617');
       ctx.fillStyle = baseGrad;
       ctx.beginPath();
-      ctx.moveTo(80, CYL_B - 10); ctx.lineTo(660, CYL_B - 10);
-      ctx.lineTo(715, 925); ctx.lineTo(25, 925); ctx.closePath();
+      ctx.moveTo(78, CYL_B - 8); ctx.lineTo(662, CYL_B - 8);
+      ctx.lineTo(718, 926); ctx.lineTo(22, 926); ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = 'rgba(226, 232, 240, 0.25)'; ctx.lineWidth = 3; ctx.stroke();
-      ctx.fillStyle = 'rgba(241, 245, 249, 0.16)';
-      ctx.beginPath(); ctx.ellipse(CYL_CX, CYL_B - 2, 255, 26, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      // 底座金屬盤圈
+      const ringGrad = ctx.createLinearGradient(110, 0, 630, 0);
+      ringGrad.addColorStop(0, '#64748b'); ringGrad.addColorStop(0.5, '#e2e8f0'); ringGrad.addColorStop(1, '#475569');
+      ctx.fillStyle = ringGrad;
+      ctx.beginPath(); ctx.ellipse(CYL_CX, CYL_B - 2, 252, 22, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 前面板氣流電源指示燈
+      ctx.fillStyle = airOn ? '#38bdf8' : '#ef4444';
+      ctx.shadowColor = airOn ? '#38bdf8' : '#ef4444';
+      ctx.shadowBlur = airOn ? 14 : 6;
+      ctx.beginPath(); ctx.arc(CYL_CX, 882, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
       ctx.restore();
 
-      // 2. 圓柱透明主艙
+      // 2. 圓柱透明壓克力主艙（含底部進風口格柵與光暈）
       ctx.save();
       const cylBg = ctx.createLinearGradient(CYL_L, 0, CYL_R, 0);
-      cylBg.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
-      cylBg.addColorStop(0.18, 'rgba(186, 230, 253, 0.08)');
-      cylBg.addColorStop(0.5, 'rgba(15, 23, 42, 0.22)');
-      cylBg.addColorStop(0.82, 'rgba(186, 230, 253, 0.08)');
-      cylBg.addColorStop(1, 'rgba(255, 255, 255, 0.24)');
+      cylBg.addColorStop(0, 'rgba(255, 255, 255, 0.25)');
+      cylBg.addColorStop(0.14, 'rgba(186, 230, 253, 0.08)');
+      cylBg.addColorStop(0.5, 'rgba(15, 23, 42, 0.24)');
+      cylBg.addColorStop(0.86, 'rgba(186, 230, 253, 0.08)');
+      cylBg.addColorStop(1, 'rgba(255, 255, 255, 0.26)');
       ctx.fillStyle = cylBg;
       ctx.fillRect(CYL_L, CYL_T, CYL_R - CYL_L, CYL_B - CYL_T);
-      ctx.fillStyle = airOn ? 'rgba(186, 230, 253, 0.42)' : 'rgba(241, 245, 249, 0.28)';
-      ctx.beginPath(); ctx.ellipse(CYL_CX, FLOOR_Y + 12, 230, 24, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 底部導風進氣盤
+      ctx.fillStyle = airOn ? 'rgba(56, 189, 248, 0.35)' : 'rgba(226, 232, 240, 0.22)';
+      ctx.beginPath(); ctx.ellipse(CYL_CX, FLOOR_Y + 10, 228, 22, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 底部中央進氣格柵環
+      ctx.strokeStyle = airOn ? 'rgba(125, 211, 252, 0.78)' : 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(CYL_CX, FLOOR_Y + 10, 125, 11, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(CYL_CX, FLOOR_Y + 10, 62, 6, 0, 0, Math.PI * 2); ctx.stroke();
+
+      // 底部向上吹氣光暈
+      if (airOn) {
+        const upGlow = ctx.createRadialGradient(CYL_CX, FLOOR_Y + 10, 15, CYL_CX, FLOOR_Y - 120, 280);
+        upGlow.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+        upGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = upGlow;
+        ctx.fillRect(CYL_L, CYL_T, CYL_R - CYL_L, CYL_B - CYL_T);
+      }
       ctx.restore();
 
-      // 3. 中央垂直吸球管
+      // 動態氣流粒子（從底部中央吹上來，往左右兩側上方出風口分流）
+      if (airOn) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        airParticles.forEach(pt => {
+          pt.y += pt.vy;
+          // 越往上越往左右兩側出風口擴散
+          if (pt.y < CYL_T + 190) {
+            pt.vx += (pt.x < CYL_CX ? -0.35 : 0.35);
+          }
+          pt.x += pt.vx;
+          if (pt.y < CYL_T + 10 || pt.x < CYL_L + 10 || pt.x > CYL_R - 10) {
+            pt.x = CYL_CX + (Math.random() - 0.5) * 240;
+            pt.y = FLOOR_Y - 6;
+            pt.vx = (Math.random() - 0.5) * 1.4;
+            pt.vy = -(5 + Math.random() * 6);
+          }
+          ctx.strokeStyle = `rgba(186, 230, 253, ${pt.alpha})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y);
+          ctx.lineTo(pt.x - pt.vx * 1.6, pt.y - pt.vy * 2.1);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      // 3. 中央垂直透明吸球管
       ctx.save();
       const tubeGrad = ctx.createLinearGradient(TUBE_X - TUBE_HALF_W, 0, TUBE_X + TUBE_HALF_W, 0);
-      tubeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+      tubeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.3)');
       tubeGrad.addColorStop(0.5, 'rgba(15, 23, 42, 0.22)');
-      tubeGrad.addColorStop(1, 'rgba(255, 255, 255, 0.28)');
+      tubeGrad.addColorStop(1, 'rgba(255, 255, 255, 0.3)');
       ctx.fillStyle = tubeGrad;
       ctx.fillRect(TUBE_X - TUBE_HALF_W, TUBE_TOP_Y, TUBE_HALF_W * 2, FUNNEL_Y - TUBE_TOP_Y);
-      ctx.strokeStyle = suctionOn ? 'rgba(253, 224, 71, 0.8)' : 'rgba(226, 232, 240, 0.45)';
+      ctx.strokeStyle = suctionOn ? 'rgba(253, 224, 71, 0.85)' : 'rgba(226, 232, 240, 0.45)';
       ctx.lineWidth = 2.5;
       ctx.strokeRect(TUBE_X - TUBE_HALF_W, TUBE_TOP_Y, TUBE_HALF_W * 2, FUNNEL_Y - TUBE_TOP_Y);
       ctx.restore();
 
-      // 4. 物理更新：溫和循環風洞，不會把球全頂在天花板
+      // 4. 物理更新：強勁且均勻的「底進風、頂側排氣」雙渦流循環
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
-        b.vy += 0.42; // 穩定重力
+        b.vy += 0.46; // 自然重力
 
         if (airOn) {
-          // 只有靠近底部的球才會被吹起來，在中間區域自然迴旋，避免全部卡在最上面
-          if (b.y > FLOOR_Y - 110) {
-            b.vy -= (0.95 + Math.random() * 0.65);
-            b.vx += (Math.random() - 0.5) * 1.6;
-          } else if (b.y > CYL_T + 140) {
-            // 中層輕微擾動與向兩側分散迴流
-            const sidePush = (b.x < CYL_CX ? -1 : 1) * 0.08;
-            b.vx += sidePush + (Math.random() - 0.5) * 0.35;
-            b.vy += (Math.random() - 0.52) * 0.45;
-          } else {
-            // 高處稍微壓回下層，防止球貼在天花板
-            b.vy += 0.28;
+          const distFromCenter = b.x - CYL_CX;
+          const absDist = Math.abs(distFromCenter);
+
+          // 底部中央進風區：強力向上托舉（足夠讓整堆球活潑起飛翻滾）
+          if (absDist < 155) {
+            if (b.y > FLOOR_Y - 190) {
+              b.vy -= (1.45 + Math.random() * 0.9);
+            } else if (b.y > CYL_T + 140) {
+              b.vy -= (0.65 + Math.random() * 0.45);
+            }
           }
-          // 輕微往中央下方集中
-          if (b.y > FLOOR_Y - 150 && Math.abs(b.x - CYL_CX) > 120) {
-            b.vx += (b.x > CYL_CX ? -0.35 : 0.35);
+
+          // 上方左右兩側出風口產生橫向分流推力，避免球全擠在中間天花板
+          if (b.y < CYL_T + 170) {
+            const outDir = distFromCenter >= 0 ? 1 : -1;
+            b.vx += outDir * (0.48 + Math.random() * 0.25);
+            b.vy += 0.25;
           }
+
+          // 左右兩側壁回流區：氣壓較低，球會自然沿著兩側往下掉回底部進風口
+          if (absDist > 165 && b.y < FLOOR_Y - 40) {
+            b.vy += 0.22;
+            if (b.y > FLOOR_Y - 120) {
+              b.vx += (distFromCenter > 0 ? -0.65 : 0.65);
+            }
+          }
+
+          // 微幅亂流讓球彼此打散
+          b.vx += (Math.random() - 0.5) * 0.55;
         }
 
         // 開啟吸球時，穩定把靠近喇叭口範圍的球吸進去
@@ -539,33 +670,32 @@
           const dxF = TUBE_X - b.x;
           const dyF = FUNNEL_Y - b.y;
           const distF = Math.hypot(dxF, dyF);
-          if (distF < 210) {
-            b.vx += (dxF / (distF + 1)) * 1.15;
-            b.vy += (dyF / (distF + 1)) * 1.35;
+          if (distF < 230) {
+            b.vx += (dxF / (distF + 1)) * 1.35;
+            b.vy += (dyF / (distF + 1)) * 1.5;
           }
           if (Math.abs(dxF) < 34 && Math.abs(b.y - FUNNEL_Y) < 34) {
             const cap = balls.splice(i, 1)[0];
             suctionOn = false;
             playSuctionPop();
-            suckedBall = { num: cap.num, x: TUBE_X, y: FUNNEL_Y, vy: -14, slot: trayBalls.length };
+            suckedBall = { num: cap.num, x: TUBE_X, y: FUNNEL_Y, vy: -15, slot: trayBalls.length };
             updCount();
             continue;
           }
         }
 
         b.vx *= 0.985; b.vy *= 0.985;
-        // 限制最大速度避免穿透
-        b.vx = Math.max(-14, Math.min(14, b.vx));
-        b.vy = Math.max(-15, Math.min(15, b.vy));
+        b.vx = Math.max(-15, Math.min(15, b.vx));
+        b.vy = Math.max(-16, Math.min(16, b.vy));
         b.x += b.vx; b.y += b.vy;
 
         if (b.x < CYL_L + BR + 4) { b.x = CYL_L + BR + 4; b.vx = Math.abs(b.vx) * 0.78; }
         if (b.x > CYL_R - BR - 4) { b.x = CYL_R - BR - 4; b.vx = -Math.abs(b.vx) * 0.78; }
-        if (b.y < CYL_T + BR + 4) { b.y = CYL_T + BR + 4; b.vy = Math.abs(b.vy) * 0.65; }
+        if (b.y < CYL_T + BR + 4) { b.y = CYL_T + BR + 4; b.vy = Math.abs(b.vy) * 0.68; }
         if (b.y > FLOOR_Y - BR) {
           b.y = FLOOR_Y - BR;
           if (Math.abs(b.vy) > 4.5 && airOn) playBallClack(Math.abs(b.vy) / 16);
-          b.vy = -Math.abs(b.vy) * (airOn ? 0.68 : 0.35);
+          b.vy = -Math.abs(b.vy) * (airOn ? 0.74 : 0.35);
         }
       }
 
@@ -578,8 +708,8 @@
           const imp = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
           if (imp < 0) {
             if (Math.abs(imp) > 4.8 && airOn) playBallClack(Math.abs(imp) / 16);
-            a.vx += imp * nx * 0.8; a.vy += imp * ny * 0.8;
-            b.vx -= imp * nx * 0.8; b.vy -= imp * ny * 0.8;
+            a.vx += imp * nx * 0.82; a.vy += imp * ny * 0.82;
+            b.vx -= imp * nx * 0.82; b.vy -= imp * ny * 0.82;
           }
         }
       }
@@ -589,9 +719,9 @@
       // 5. 白色喇叭吸球口
       ctx.save();
       const funGrad = ctx.createLinearGradient(TUBE_X - 48, FUNNEL_Y, TUBE_X + 48, FUNNEL_Y);
-      funGrad.addColorStop(0, 'rgba(226, 232, 240, 0.78)');
-      funGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.94)');
-      funGrad.addColorStop(1, 'rgba(203, 213, 225, 0.78)');
+      funGrad.addColorStop(0, 'rgba(226, 232, 240, 0.8)');
+      funGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.96)');
+      funGrad.addColorStop(1, 'rgba(203, 213, 225, 0.8)');
       ctx.fillStyle = funGrad;
       ctx.beginPath();
       ctx.moveTo(TUBE_X - TUBE_HALF_W, FUNNEL_Y - 38);
@@ -599,32 +729,35 @@
       ctx.lineTo(TUBE_X + 52, FUNNEL_Y + 28);
       ctx.lineTo(TUBE_X - 52, FUNNEL_Y + 28);
       ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 2; ctx.stroke();
 
       if (suctionOn) {
-        const sg = ctx.createRadialGradient(TUBE_X, FUNNEL_Y + 32, 4, TUBE_X, FUNNEL_Y + 40, 68);
-        sg.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+        const sg = ctx.createRadialGradient(TUBE_X, FUNNEL_Y + 32, 4, TUBE_X, FUNNEL_Y + 40, 72);
+        sg.addColorStop(0, 'rgba(253, 224, 71, 0.62)');
         sg.addColorStop(1, 'rgba(253, 224, 71, 0)');
         ctx.fillStyle = sg;
-        ctx.beginPath(); ctx.arc(TUBE_X, FUNNEL_Y + 36, 68, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(TUBE_X, FUNNEL_Y + 36, 72, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
 
-      // 6. 頂部透明集球箱與斜坡滑軌
+      // 6. 頂部透明壓克力展示箱與斜坡滑軌
       ctx.save();
       const boxGrad = ctx.createLinearGradient(BOX_L, BOX_T, BOX_R, BOX_B);
-      boxGrad.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
+      boxGrad.addColorStop(0, 'rgba(255, 255, 255, 0.25)');
       boxGrad.addColorStop(0.5, 'rgba(186, 230, 253, 0.08)');
-      boxGrad.addColorStop(1, 'rgba(255, 255, 255, 0.2)');
+      boxGrad.addColorStop(1, 'rgba(255, 255, 255, 0.22)');
       ctx.fillStyle = boxGrad;
       ctx.fillRect(BOX_L, BOX_T, BOX_R - BOX_L, BOX_B - BOX_T);
-      ctx.strokeStyle = 'rgba(241, 245, 249, 0.6)'; ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(241, 245, 249, 0.65)'; ctx.lineWidth = 3;
       ctx.strokeRect(BOX_L, BOX_T, BOX_R - BOX_L, BOX_B - BOX_T);
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      // 斜坡雙層透明滑軌
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(RAMP_X1, RAMP_Y1 + 2); ctx.lineTo(RAMP_X2, RAMP_Y2 + 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(RAMP_X1, RAMP_Y1); ctx.lineTo(RAMP_X2, RAMP_Y2); ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)'; ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(TUBE_X, BOX_T + 14, 34, 9, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
 
@@ -648,7 +781,6 @@
           } else if (autoRemaining > 0) {
             autoRemaining--;
             if (autoRemaining > 0) {
-              // 間隔 5 秒再吸下一顆
               autoTimer = setTimeout(() => { triggerSingleSuction(); }, 5000);
             }
           }
@@ -674,13 +806,24 @@
         drawOrangeBall(tb.x, tb.y, TRAY_BR, tb.num, false);
       });
 
-      // 9. 圓柱透明外框高光
+      // 9. 圓柱透明壓克力外框、雙金屬飾邊與上方左右出風口
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)'; ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.56)'; ctx.lineWidth = 4;
       ctx.strokeRect(CYL_L, CYL_T, CYL_R - CYL_L, CYL_B - CYL_T);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)'; ctx.fillRect(CYL_L + 18, CYL_T + 8, 22, CYL_B - CYL_T - 20);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.09)'; ctx.fillRect(CYL_R - 28, CYL_T + 8, 12, CYL_B - CYL_T - 20);
+
+      // 頂部金屬壓邊
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.32)';
+      ctx.fillRect(CYL_L - 4, CYL_T - 4, (CYL_R - CYL_L) + 8, 9);
+
+      // 左側與右側壓克力反光條
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)'; ctx.fillRect(CYL_L + 16, CYL_T + 8, 20, CYL_B - CYL_T - 20);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)'; ctx.fillRect(CYL_L + 44, CYL_T + 8, 7, CYL_B - CYL_T - 20);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.11)'; ctx.fillRect(CYL_R - 26, CYL_T + 8, 12, CYL_B - CYL_T - 20);
       ctx.restore();
+
+      // 繪製左右兩側出風口
+      drawSideVent(CYL_L, true);
+      drawSideVent(CYL_R, false);
 
       aid = requestAnimationFrame(tick);
     }
