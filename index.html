@@ -40,7 +40,6 @@
     .draw-chip { background:rgba(56,189,248,0.14); color:#7dd3fc; padding:3px 7px; border-radius:6px; font-weight:700; margin-left:4px; }
     #lotteryCanvas { width:100%; max-width:368px; height:auto; display:block; margin:0 auto; border-radius:20px; background:radial-gradient(circle at 50% 35%, #162238 0%, #070b14 100%); border:1px solid rgba(245,158,11,0.28); box-shadow:0 12px 28px rgba(0,0,0,0.55), inset 0 0 30px rgba(56,189,248,0.08); touch-action:none; cursor:grab; }
     #lotteryCanvas:active { cursor:grabbing; }
-    .status-bar { text-align:center; font-size:12.5px; color:#7dd3fc; margin-top:10px; min-height:20px; }
     .history-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12.5px; }
     .btn-del { background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; font-size:12px; padding:4px 9px; border-radius:8px; cursor:pointer; }
   </style>
@@ -68,8 +67,7 @@
           </div>
         </div>
         <canvas id="lotteryCanvas" width="740" height="890"></canvas>
-        <div class="status-bar" id="gateStatus">👆 手指在球艙滑動可正轉/逆轉攪拌，或晃動手機！</div>
-        <div class="sub-actions">
+        <div class="sub-actions" style="margin-top:14px;">
           <button type="button" class="primary" id="drawOneBtn">⬆️ 推桿頂升抽 1 碼</button>
         </div>
         <div class="sub-actions">
@@ -421,7 +419,7 @@
       finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
     };
 
-    // ===== 精工大球版六合彩推桿攪珠機（支援手指正反轉觸控攪拌 + 搖手機正反轉） =====
+    // ===== 精工大球版六合彩推桿攪珠機（緩慢推桿下降 + 緩慢沉降接球） =====
     const cvs = document.getElementById('lotteryCanvas'), ctx = cvs.getContext('2d');
     const CX = 305, CY = 375, DR = 250, BR = 25;
     const PIPE_HALF_W = 30;
@@ -438,7 +436,8 @@
     ];
 
     let balls = [], activeLiftedBall = null, slidingBalls = [], tray = [];
-    let aid = null, spinVel = 0, bladeAngle = 0, shakeOk = false; // spinVel: 正值=順時針正轉, 負值=逆時針逆轉
+    let aid = null, spinVel = 0, bladeAngle = 0, shakeOk = false;
+    // rodState: 'idle' | 'waiting'(緩慢降下開凹槽) | 'settling'(彩球緩慢沉進凹槽) | 'lifting'(緩慢推升) | 'returning'(緩慢復位)
     let rodState = 'idle', rodTopY = DRUM_BOTTOM, targetCount = 0;
 
     function initDrum() {
@@ -460,34 +459,8 @@
     function updUI() {
       const tot = (activeLiftedBall ? 1 : 0) + slidingBalls.length + tray.length;
       document.getElementById('shakeCount').textContent = Math.min(5, tot);
-      const st = document.getElementById('gateStatus');
-      if (tot >= 5 && !activeLiftedBall && slidingBalls.length === 0) {
-        st.textContent = '🎉 5 顆大獎球已全數由推桿頂升選出！';
-        st.style.color = '#fde047';
-      } else if (rodState === 'waiting') {
-        st.textContent = `🟡 底部凹槽已開啟！等待第 ${tot + 1} 顆彩球滾進管口...`;
-        st.style.color = '#4ade80';
-      } else if (rodState === 'lifting') {
-        st.textContent = `⬆️ 金色推桿正托著第 ${tot} 號球緩慢往上升起...`;
-        st.style.color = '#fde047';
-      } else if (rodState === 'returning') {
-        st.textContent = `⬇️ 推桿正降回底座復位...`;
-        st.style.color = '#38bdf8';
-      } else if (Math.abs(spinVel) > 2.5) {
-        if (spinVel > 0) {
-          st.textContent = '↻ 順時針正轉攪拌中...';
-          st.style.color = '#38bdf8';
-        } else {
-          st.textContent = '↺ 逆時針逆轉攪拌中...';
-          st.style.color = '#f472b6';
-        }
-      } else {
-        st.textContent = '👆 手指在球艙畫圈可正轉/逆轉攪拌，或晃動手機！';
-        st.style.color = '#7dd3fc';
-      }
     }
 
-    // dir: +1 順時針正轉, -1 逆時針逆轉
     function applySpinTorque(dir = 1, power = 16, withSound = true) {
       if (withSound) playAirWhoosh();
       spinVel = Math.max(-42, Math.min(42, spinVel + dir * power));
@@ -495,16 +468,13 @@
         const rx = b.x - CX;
         const ry = b.y - CY;
         const dist = Math.hypot(rx, ry) || 1;
-        // 切線方向向量 (-ry, rx) 為順時針；乘上 dir 控制正反轉
         const tx = (-ry / dist) * dir;
         const ty = (rx / dist) * dir;
         b.vx += tx * (power * 0.55) + (Math.random() - 0.5) * 3;
         b.vy += ty * (power * 0.55) - 3.5;
       });
-      updUI();
     }
 
-    // ===== 觸控與滑鼠畫圈正反轉手勢偵測 =====
     let isDraggingDrum = false, lastPointerAngle = null;
 
     function getCanvasAngle(clientX, clientY) {
@@ -526,7 +496,6 @@
       if (!isDraggingDrum || lastPointerAngle === null) return;
       const curAngle = getCanvasAngle(clientX, clientY);
       let delta = curAngle - lastPointerAngle;
-      // 處理跨越 -PI ~ +PI 的角度跳變
       if (delta > Math.PI) delta -= Math.PI * 2;
       if (delta < -Math.PI) delta += Math.PI * 2;
       lastPointerAngle = curAngle;
@@ -544,9 +513,7 @@
     }
 
     cvs.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 0) {
-        onPointerStart(e.touches[0].clientX, e.touches[0].clientY);
-      }
+      if (e.touches.length > 0) onPointerStart(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
     cvs.addEventListener('touchmove', (e) => {
       if (e.touches.length > 0) {
@@ -648,7 +615,6 @@
       ctx.fillStyle = drumGrad;
       ctx.beginPath(); ctx.arc(CX, CY, DR, 0, Math.PI * 2); ctx.fill();
 
-      // 雙螺旋攪拌葉片隨 spinVel 正轉（順時針）或逆轉（逆時針）
       bladeAngle += spinVel * 0.008;
       ctx.strokeStyle = spinVel >= 0 ? 'rgba(56, 189, 248, 0.18)' : 'rgba(244, 114, 182, 0.2)';
       ctx.lineWidth = 16;
@@ -679,7 +645,8 @@
       ctx.lineTo(DROP_X, TT + 6);
       ctx.stroke();
 
-      ctx.strokeStyle = (rodState === 'waiting' || rodState === 'lifting') ? 'rgba(74, 222, 128, 0.75)' : 'rgba(186, 230, 253, 0.48)';
+      const activeRod = (rodState === 'waiting' || rodState === 'settling' || rodState === 'lifting');
+      ctx.strokeStyle = activeRod ? 'rgba(74, 222, 128, 0.75)' : 'rgba(186, 230, 253, 0.48)';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(CX - PIPE_HALF_W, DRUM_BOTTOM + 60);
@@ -698,12 +665,31 @@
       ctx.fillRect(CX - PIPE_HALF_W - 6, DRUM_BOTTOM - 4, (PIPE_HALF_W + 6) * 2, 14);
       ctx.restore();
 
-      // 4. 推桿狀態機
+      // 4. 推桿狀態機（放慢推桿下降接球速度 + 彩球緩慢掉進凹槽）
       const WELL_BOTTOM_Y = DRUM_BOTTOM + 54;
       if (rodState === 'waiting') {
-        if (rodTopY < WELL_BOTTOM_Y) rodTopY = Math.min(WELL_BOTTOM_Y, rodTopY + 5.5);
+        // 推桿慢慢下降開啟凹槽（每幀 1.35px，約 0.65 秒緩慢降到底）
+        if (rodTopY < WELL_BOTTOM_Y) {
+          rodTopY = Math.min(WELL_BOTTOM_Y, rodTopY + 1.35);
+        }
+      } else if (rodState === 'settling' && activeLiftedBall) {
+        // 彩球受柔和重力慢慢沉降進凹槽托盤上
+        const seatY = rodTopY - BR;
+        activeLiftedBall.x += (CX - activeLiftedBall.x) * 0.14;
+        activeLiftedBall.vy = Math.min(2.1, (activeLiftedBall.vy || 0.4) + 0.08);
+        activeLiftedBall.y += activeLiftedBall.vy;
+
+        if (activeLiftedBall.y >= seatY) {
+          activeLiftedBall.x = CX;
+          activeLiftedBall.y = seatY;
+          rodState = 'lifting';
+          playBallClack(0.75);
+          startLiftServoSound();
+          updUI();
+        }
       } else if (rodState === 'lifting' && activeLiftedBall) {
-        rodTopY -= 4.0;
+        // 推桿托著球緩慢穩定往上頂升
+        rodTopY -= 3.6;
         activeLiftedBall.x = CX;
         activeLiftedBall.y = rodTopY - BR;
         if (activeLiftedBall.y <= TOP_ARC_Y) {
@@ -720,7 +706,8 @@
           updUI();
         }
       } else if (rodState === 'returning') {
-        rodTopY += 8.0;
+        // 推桿緩慢降回底部基準線
+        rodTopY += 4.5;
         if (rodTopY >= DRUM_BOTTOM) {
           rodTopY = DRUM_BOTTOM;
           if (tot < targetCount && tot < 5) {
@@ -733,8 +720,8 @@
         }
       }
 
-      // 5. 艙內大球物理碰撞＋正反轉切線渦流力
-      const wellOpen = (rodState === 'waiting' && rodTopY >= WELL_BOTTOM_Y - 5 && !activeLiftedBall);
+      // 5. 艙內大球物理碰撞＋凹槽捕獲判定
+      const wellOpen = (rodState === 'waiting' && rodTopY >= WELL_BOTTOM_Y - 2 && !activeLiftedBall);
 
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
@@ -743,24 +730,27 @@
         if (absSpin > 0.4) {
           const rx = b.x - CX;
           const ry = b.y - CY;
-          // 根據 spinVel 正負號產生順時針或逆時針旋轉渦流推力
           b.vx += -ry * 0.0024 * spinVel;
           b.vy += rx * 0.0024 * spinVel;
-          // 底部上升托力讓彩球隨旋轉翻騰至上半球
           if (b.y > CY + 10 && Math.abs(rx) > 35) {
             b.vy -= (1.1 + absSpin * 0.09);
           }
         }
 
+        // 當凹槽完全降下開啟，球滾入管口上方時進入 'settling' 緩慢沉降階段
         if (wellOpen && Math.abs(b.x - CX) <= PIPE_HALF_W - 4 && b.y >= DRUM_BOTTOM - 30 && b.vy > -2) {
           const cap = balls.splice(i, 1)[0];
           activeLiftedBall = {
-            num: cap.num, x: CX, y: rodTopY - BR,
-            slot: tot, c1: cap.c1, c2: cap.c2, c3: cap.c3
+            num: cap.num,
+            x: cap.x,
+            y: cap.y,
+            vy: 0.6,
+            slot: tot,
+            c1: cap.c1,
+            c2: cap.c2,
+            c3: cap.c3
           };
-          rodState = 'lifting';
-          playBallClack(0.8);
-          startLiftServoSound();
+          rodState = 'settling';
           updUI();
           continue;
         }
@@ -778,7 +768,7 @@
           b.vx = (b.vx - 2 * dot * nx) * 0.85;
           b.vy = (b.vy - 2 * dot * ny) * 0.85;
           if (wellOpen && dy > 150 && Math.abs(dx) < 160) {
-            b.vx += (dx > 0 ? -0.6 : 0.6);
+            b.vx += (dx > 0 ? -0.45 : 0.45);
           }
         }
 
@@ -829,7 +819,7 @@
       ctx.fill();
       ctx.restore();
 
-      // 7. 頂升中的彩球
+      // 7. 沉降進凹槽或頂升中的彩球
       if (activeLiftedBall) {
         drawB(activeLiftedBall.x, activeLiftedBall.y, BR + 2, activeLiftedBall.num, activeLiftedBall.c1, activeLiftedBall.c2, activeLiftedBall.c3, true);
       }
@@ -875,9 +865,9 @@
         drawB(t.x, t.y, t.r, t.num, t.c1, t.c2, t.c3, false);
       });
 
-      // 10. 前景玻璃光澤環（正轉藍光、逆轉粉紫光）
+      // 10. 前景玻璃光澤環
       ctx.save();
-      if (rodState === 'waiting' || rodState === 'lifting') {
+      if (activeRod) {
         ctx.strokeStyle = '#4ade80';
       } else if (spinVel > 3) {
         ctx.strokeStyle = '#38bdf8';
@@ -897,10 +887,7 @@
       ctx.stroke();
       ctx.restore();
 
-      const prevHigh = absSpin > 2.5;
       spinVel *= 0.982;
-      if (prevHigh && Math.abs(spinVel) <= 2.5) updUI();
-
       aid = requestAnimationFrame(tick);
     }
 
@@ -934,7 +921,6 @@
       alert(`已複製（由小到大）：${f.join(', ')}`);
     };
 
-    // 搖手機感應（根據左右甩動方向觸發正轉或逆轉）
     document.getElementById('motionBtn').onclick = async () => {
       ensureAudio();
       if (shakeOk) return applySpinTorque(spinVel >= 0 ? -1 : 1, 20, true);
@@ -951,7 +937,6 @@
           const mag = Math.abs(ax) + Math.abs(ay) + Math.abs(az);
           if (mag > 22 && Date.now() - lastShake > 220) {
             lastShake = Date.now();
-            // 依據手機左右甩動的方向決定正轉 (+1) 或逆轉 (-1)
             const dir = ax >= 0 ? 1 : -1;
             applySpinTorque(dir, 18, true);
           }
@@ -962,7 +947,6 @@
       } catch (e) { alert('不支援動作感應'); }
     };
 
-    // 預設啟動首頁手搖開獎機動畫
     setTab(1);
   </script>
 </body>
