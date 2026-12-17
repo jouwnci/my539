@@ -51,7 +51,7 @@
   <div class="container">
     <header>
       <h1>✨ AI 幸運 539 助手</h1>
-      <p>3D 風洞機 × 3D 自由旋轉攪珠機 × 近10期 × 生日推演</p>
+      <p>3D 風洞機 × 3D 攪棒打球機 × 近10期 × 生日推演</p>
     </header>
     <div class="tabs">
       <button type="button" class="tab-btn active" id="t1">🌬️ 風洞機</button>
@@ -80,7 +80,7 @@
       </div>
     </div>
 
-    <!-- 分頁 2：360° 自由旋轉 3D 攪珠機（含內壁擋板與打散柱障礙物） -->
+    <!-- 分頁 2：360° 自由旋轉 3D 攪珠機（純攪棒碰撞驅動，無離心力貼壁） -->
     <div id="p2" style="display:none;">
       <div class="card" style="padding:14px;">
         <div class="row">
@@ -305,7 +305,7 @@
         document.getElementById('t' + i).classList.toggle('active', i === n);
       });
       if (n === 1) startWind(); else stopWind();
-      if (n === 2) { startHand(); applyHandTorque(1, 6, false); } else { stopHand(); stopLiftServoSound(); }
+      if (n === 2) { startHand(); applyHandTorque(1, 10, false); } else { stopHand(); stopLiftServoSound(); }
       if (n === 3 && !draws.length) loadDraws();
     }
     [1,2,3,4].forEach(i => { document.getElementById('t' + i).onclick = () => setTab(i); });
@@ -649,7 +649,7 @@
     document.getElementById('windResetBtn').onclick = () => { ensureAudio(); initWind(); };
     document.getElementById('windCopyBtn').onclick = () => { if (wTray.length !== 5) return alert('請先抽滿 5 顆！'); const f = wTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')); navigator.clipboard.writeText(`3D風洞吸球機 539：${f.join(', ')}`); alert(`已複製：${f.join(', ')}`); };
 
-    // ==================== 分頁 2：360° 自由旋轉 3D 攪珠機（含旋轉內壁擋板 + 固定打散柱障礙物） ====================
+    // ==================== 分頁 2：純攪棒碰撞驅動 3D 攪珠機（完全無離心力貼壁問題） ====================
     const hCvs = document.getElementById('handCanvas'), hCtx = hCvs.getContext('2d');
     const HCX = 305, HCY = 375, HDR = 248, HBR = 25, HPIPE_W = 30;
     const HDRUM_B = HCY + HDR, HTOP_Y = 54, HDROP_X = 665;
@@ -659,7 +659,6 @@
       ['#fecdd3','#e11d48','#881337'], ['#bbf7d0','#16a34a','#14532d'], ['#e9d5ff','#9333ea','#4c1d95']
     ];
 
-    // 4 根固定於球艙內部的彈珠台式打散障礙柱（強制打亂球體堆疊）
     const PEGS = [
       { x: -105, y: -65, r: 16 },
       { x:  105, y: -65, r: 16 },
@@ -684,10 +683,10 @@
       hState = 'idle'; hRodY = HDRUM_B; hTarget = 0; hSpin = 0;
       rotX = 0.16; rotY = 0.24; velRotX = 0; velRotY = 0;
       for (let i = 1; i <= 39; i++) {
-        const ang = i * 2.39996, rad = 45 + Math.sqrt(i / 39) * 145, c = HCOLS[i % 5];
+        const ang = i * 2.39996, rad = 40 + Math.sqrt(i / 39) * 140, c = HCOLS[i % 5];
         hBalls.push({
-          num: i, x: Math.cos(ang) * rad, y: 35 + Math.floor((i - 1) / 8) * 32, z: Math.sin(ang) * rad * 0.78,
-          vx: (Math.random() - 0.5) * 3, vy: (Math.random() - 0.5) * 2, vz: (Math.random() - 0.5) * 3,
+          num: i, x: Math.cos(ang) * rad, y: 40 + Math.floor((i - 1) / 8) * 32, z: Math.sin(ang) * rad * 0.72,
+          vx: (Math.random() - 0.5) * 1.5, vy: 0, vz: (Math.random() - 0.5) * 1.5,
           c1: c[0], c2: c[1], c3: c[2]
         });
       }
@@ -697,15 +696,10 @@
 
     function updHandCount() { document.getElementById('handCount').textContent = Math.min(5, (hLift ? 1 : 0) + hSlide.length + hTray.length); }
 
+    // 轉動攪棒：只改變攪棒旋轉速度，不對球施加離心力
     function applyHandTorque(dir = 1, power = 10, withSound = true) {
       if (withSound) playAirWhoosh();
-      hSpin = Math.max(-20, Math.min(20, hSpin + dir * power));
-      hBalls.forEach(b => {
-        const r = Math.hypot(b.x, b.y) || 1;
-        b.vx += (-b.y / r) * dir * (power * 0.48) + (Math.random() - 0.5) * 1.4;
-        b.vy += (b.x / r) * dir * (power * 0.48) - 2.2;
-        b.vz += (Math.random() - 0.5) * 2.2;
-      });
+      hSpin = Math.max(-22, Math.min(22, hSpin + dir * power));
     }
 
     let hDrag = false, hLastX = 0, hLastY = 0;
@@ -714,14 +708,10 @@
       if (!hDrag) return;
       const dx = cx - hLastX, dy = cy - hLastY;
       hLastX = cx; hLastY = cy;
-      velRotY = dx * 0.0085; velRotX = dy * 0.0085;
+      velRotY = dx * 0.008; velRotX = dy * 0.008;
       rotY += velRotY; rotX += velRotX;
-      hSpin = Math.max(-20, Math.min(20, hSpin + (dx - dy * 0.5) * 0.14));
-      hBalls.forEach(b => {
-        b.vx += dx * 0.18 + (Math.random() - 0.5) * 0.8;
-        b.vy += dy * 0.18 - Math.abs(dx) * 0.08;
-        b.vz += (Math.random() - 0.5) * 1.2;
-      });
+      // 拖曳帶動攪棒旋轉速度（球只被攪棒打到才動）
+      hSpin = Math.max(-22, Math.min(22, hSpin + (dx - dy * 0.5) * 0.22));
       if (Math.hypot(dx, dy) > 8) playAirWhoosh();
     }
     function endHandDrag() { hDrag = false; }
@@ -766,6 +756,13 @@
       hCtx.stroke();
     }
 
+    // 計算點 (px, py) 到線段 (0,0)-(ex,ey) 的最近點，用來做真實的「攪棒打球」碰撞判定
+    function closestPointOnBlade(px, py, ex, ey) {
+      const len2 = ex * ex + ey * ey;
+      const t = Math.max(0.15, Math.min(1, (px * ex + py * ey) / len2));
+      return { cx: ex * t, cy: ey * t };
+    }
+
     function tickHand() {
       hCtx.clearRect(0, 0, 740, 890);
       const tot = (hLift ? 1 : 0) + hSlide.length + hTray.length, absS = Math.abs(hSpin);
@@ -795,27 +792,20 @@
       hCtx.strokeStyle = 'rgba(253,224,71,0.16)'; hCtx.lineWidth = 2;
       draw3DRotatingRing(HDR - 2, 'xy');
 
-      // 3D 攪拌葉片與 3 片內壁導流擋板（障礙物一）
-      hBlade += hSpin * 0.0065;
-      hCtx.strokeStyle = hSpin >= 0 ? 'rgba(56,189,248,0.34)' : 'rgba(244,114,182,0.36)'; hCtx.lineWidth = 18; hCtx.lineCap = 'round';
+      // 2 支粗壯的 3D 攪棒（主動掃過球堆把球打飛）
+      const omega = hSpin * 0.0085;
+      hBlade += omega;
+      hCtx.strokeStyle = hSpin >= 0 ? '#38bdf8' : '#f472b6';
+      hCtx.lineWidth = 20; hCtx.lineCap = 'round';
       for (let k = 0; k < 2; k++) {
         const ang = hBlade + k * Math.PI;
-        const p1 = rotate3DPoint(Math.cos(ang) * 45, Math.sin(ang) * 45, 0);
-        const p2 = rotate3DPoint(Math.cos(ang) * (HDR - 35), Math.sin(ang) * (HDR - 35), 0);
+        const p1 = rotate3DPoint(Math.cos(ang) * 32, Math.sin(ang) * 32, 0);
+        const p2 = rotate3DPoint(Math.cos(ang) * (HDR - 18), Math.sin(ang) * (HDR - 18), 0);
         const s1 = 690 / (690 - p1.z * 0.85), s2 = 690 / (690 - p2.z * 0.85);
         hCtx.beginPath(); hCtx.moveTo(HCX + p1.x * s1, HCY + p1.y * s1); hCtx.lineTo(HCX + p2.x * s2, HCY + p2.y * s2); hCtx.stroke();
       }
-      // 3 片內壁金色導流擋板
-      hCtx.strokeStyle = '#f59e0b'; hCtx.lineWidth = 14;
-      for (let m = 0; m < 3; m++) {
-        const ba = hBlade + m * (Math.PI * 2 / 3);
-        const pOut = rotate3DPoint(Math.cos(ba) * (HDR - 6), Math.sin(ba) * (HDR - 6), 0);
-        const pIn  = rotate3DPoint(Math.cos(ba) * (HDR - 62), Math.sin(ba) * (HDR - 62), 0);
-        const sO = 690 / (690 - pOut.z * 0.85), sI = 690 / (690 - pIn.z * 0.85);
-        hCtx.beginPath(); hCtx.moveTo(HCX + pOut.x * sO, HCY + pOut.y * sO); hCtx.lineTo(HCX + pIn.x * sI, HCY + pIn.y * sI); hCtx.stroke();
-      }
 
-      // 4 根固定內部打散柱（障礙物二）
+      // 4 根固定內部打散柱
       PEGS.forEach(pg => {
         const rp = rotate3DPoint(pg.x, pg.y, 0);
         const sc = 690 / (690 - rp.z * 0.85);
@@ -852,41 +842,50 @@
         }
       } else if (hState === 'returning') {
         hRodY += 4.5;
-        if (hRodY >= HDRUM_B) { hRodY = HDRUM_B; if (tot < hTarget && tot < 5) { hState = 'waiting'; applyHandTorque(tot % 2 === 0 ? 1 : -1, 6, false); } else hState = 'idle'; updHandCount(); }
+        if (hRodY >= HDRUM_B) { hRodY = HDRUM_B; if (tot < hTarget && tot < 5) { hState = 'waiting'; applyHandTorque(tot % 2 === 0 ? 1 : -1, 8, false); } else hState = 'idle'; updHandCount(); }
       }
 
       const wellOpen = (hState === 'waiting' && hRodY >= WELL_B - 2 && !hLift);
       for (let i = hBalls.length - 1; i >= 0; i--) {
         const b = hBalls[i];
-        b.vy += 0.38;
-        if (absS > 0.25) {
-          b.vx += -b.y * 0.0022 * hSpin; b.vy += b.x * 0.0022 * hSpin;
-          b.vz += (Math.random() - 0.5) * 0.08 * absS;
-          if (b.y > 40 && Math.abs(b.x) > 35) b.vy -= (0.45 + absS * 0.055);
+        // 只保留自然重力（完全沒有離心力全域推力）
+        b.vy += 0.48;
+
+        // ===== 核心物理：只有被旋轉中的「攪棒」實際打到的球，才會彈飛攪散！ =====
+        if (absS > 0.15) {
+          const hitDir = hSpin >= 0 ? 1 : -1;
+          for (let k = 0; k < 2; k++) {
+            const ang = hBlade + k * Math.PI;
+            const ex = Math.cos(ang) * (HDR - 18), ey = Math.sin(ang) * (HDR - 18);
+            const { cx, cy } = closestPointOnBlade(b.x, b.y, ex, ey);
+            const dx = b.x - cx, dy = b.y - cy, dist = Math.hypot(dx, dy);
+            const hitDist = HBR + 11;
+            if (dist < hitDist && Math.abs(b.z) < 160) {
+              // 將球推離攪棒表面
+              const nx = dist > 0.01 ? dx / dist : Math.cos(ang + Math.PI * 0.5 * hitDir);
+              const ny = dist > 0.01 ? dy / dist : Math.sin(ang + Math.PI * 0.5 * hitDir);
+              b.x = cx + nx * hitDist; b.y = cy + ny * hitDist;
+              // 給予沿著攪棒轉動切線方向的真實撞擊速度（越外側速度越快）
+              const tanX = -Math.sin(ang) * hitDir, tanY = Math.cos(ang) * hitDir;
+              const hitSpeed = Math.min(18, 4.5 + absS * 0.65);
+              b.vx = tanX * hitSpeed + (Math.random() - 0.5) * 2.5;
+              b.vy = tanY * hitSpeed - 2.2 + (Math.random() - 0.5) * 2;
+              b.vz += (Math.random() - 0.5) * 3.5;
+              playBallClack(Math.min(1, hitSpeed / 14));
+            }
+          }
         }
+
         if (wellOpen && Math.abs(b.x) <= HPIPE_W - 2 && b.y >= HDR - 32 && b.vy > -2) {
           const cap = hBalls.splice(i, 1)[0];
           hLift = { num: cap.num, x: HCX + cap.x, y: HCY + cap.y, vy: 0.6, slot: tot, c1: cap.c1, c2: cap.c2, c3: cap.c3 };
           hState = 'settling'; updHandCount(); continue;
         }
-        b.vx *= 0.982; b.vy *= 0.982; b.vz *= 0.982;
+
+        b.vx *= 0.985; b.vy *= 0.985; b.vz *= 0.985;
         b.x += b.vx; b.y += b.vy; b.z += b.vz;
 
-        // 障礙物一碰撞：3 片旋轉內壁擋板（把貼在外圈的球鏟向球艙中央打散）
-        for (let m = 0; m < 3; m++) {
-          const ba = hBlade + m * (Math.PI * 2 / 3);
-          const bx = Math.cos(ba) * (HDR - 34), by = Math.sin(ba) * (HDR - 34);
-          const dxB = b.x - bx, dyB = b.y - by, distB = Math.hypot(dxB, dyB);
-          if (distB < HBR + 22) {
-            const len = Math.hypot(b.x, b.y) || 1;
-            b.vx += (-b.x / len) * (2.6 + absS * 0.14) + (Math.random() - 0.5) * 1.2;
-            b.vy += (-b.y / len) * (2.6 + absS * 0.14) - 1.2;
-            b.vz += (Math.random() - 0.5) * 1.6;
-            if (absS > 1.5) playBallClack(0.5);
-          }
-        }
-
-        // 障礙物二碰撞：4 根固定彈珠台式打散柱
+        // 4 根固定內部打散柱碰撞
         PEGS.forEach(pg => {
           const dxP = b.x - pg.x, dyP = b.y - pg.y, distP = Math.hypot(dxP, dyP), minP = HBR + pg.r;
           if (distP > 0 && distP < minP) {
@@ -894,9 +893,9 @@
             b.x = pg.x + nx * minP; b.y = pg.y + ny * minP;
             const dot = b.vx * nx + b.vy * ny;
             if (dot < 0) {
-              b.vx = (b.vx - 2 * dot * nx) * 0.85 + (Math.random() - 0.5) * 1.2;
-              b.vy = (b.vy - 2 * dot * ny) * 0.85 + (Math.random() - 0.5) * 1.2;
-              playBallClack(0.6);
+              b.vx = (b.vx - 2 * dot * nx) * 0.82 + (Math.random() - 0.5) * 0.8;
+              b.vy = (b.vy - 2 * dot * ny) * 0.82 + (Math.random() - 0.5) * 0.8;
+              playBallClack(0.55);
             }
           }
         });
@@ -906,8 +905,8 @@
           const nx = b.x / dist, ny = b.y / dist, nz = b.z / dist;
           b.x = nx * maxD; b.y = ny * maxD; b.z = nz * maxD;
           const dot = b.vx * nx + b.vy * ny + b.vz * nz;
-          if (Math.abs(dot) > 3.8 && absS > 1.2) playBallClack(Math.abs(dot) / 14);
-          b.vx = (b.vx - 2 * dot * nx) * 0.72; b.vy = (b.vy - 2 * dot * ny) * 0.72; b.vz = (b.vz - 2 * dot * nz) * 0.72;
+          if (Math.abs(dot) > 4.2) playBallClack(Math.abs(dot) / 14);
+          b.vx = (b.vx - 2 * dot * nx) * 0.65; b.vy = (b.vy - 2 * dot * ny) * 0.65; b.vz = (b.vz - 2 * dot * nz) * 0.65;
           if (wellOpen && b.y > 140 && Math.abs(b.x) < 160) b.vx += (b.x > 0 ? -0.45 : 0.45);
         }
       }
@@ -919,9 +918,9 @@
           a.x -= nx * ov; a.y -= ny * ov; a.z -= nz * ov; b.x += nx * ov; b.y += ny * ov; b.z += nz * ov;
           const imp = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz;
           if (imp < 0) {
-            if (Math.abs(imp) > 3.5) playBallClack(Math.abs(imp) / 14);
-            a.vx += imp * nx * 0.7; a.vy += imp * ny * 0.7; a.vz += imp * nz * 0.7;
-            b.vx -= imp * nx * 0.7; b.vy -= imp * ny * 0.7; b.vz -= imp * nz * 0.7;
+            if (Math.abs(imp) > 3.8) playBallClack(Math.abs(imp) / 14);
+            a.vx += imp * nx * 0.68; a.vy += imp * ny * 0.68; a.vz += imp * nz * 0.68;
+            b.vx -= imp * nx * 0.68; b.vy -= imp * ny * 0.68; b.vz -= imp * nz * 0.68;
           }
         }
       }
@@ -979,12 +978,12 @@
     function stopHand() { if (hAid) { cancelAnimationFrame(hAid); hAid = null; } }
 
     document.getElementById('handDrawOneBtn').onclick = () => { ensureAudio(); const tot = (hLift ? 1 : 0) + hSlide.length + hTray.length; if (tot >= 5) return alert('已抽滿 5 顆！'); if (hState !== 'idle') return; hTarget = tot + 1; hState = 'waiting'; playBallClack(0.5); };
-    document.getElementById('handDrawAllBtn').onclick = () => { ensureAudio(); if ((hLift ? 1 : 0) + hSlide.length + hTray.length >= 5) initHand(); hTarget = 5; if (hState === 'idle') hState = 'waiting'; applyHandTorque(1, 9, true); };
-    document.getElementById('handResetBtn').onclick = () => { ensureAudio(); initHand(); applyHandTorque(-1, 6, true); };
+    document.getElementById('handDrawAllBtn').onclick = () => { ensureAudio(); if ((hLift ? 1 : 0) + hSlide.length + hTray.length >= 5) initHand(); hTarget = 5; if (hState === 'idle') hState = 'waiting'; applyHandTorque(1, 14, true); };
+    document.getElementById('handResetBtn').onclick = () => { ensureAudio(); initHand(); applyHandTorque(-1, 10, true); };
     document.getElementById('handCopyBtn').onclick = () => { if (hTray.length !== 5) return alert('請先抽滿 5 顆！'); const f = hTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')); navigator.clipboard.writeText(`3D手搖攪珠機 539：${f.join(', ')}`); alert(`已複製：${f.join(', ')}`); };
     document.getElementById('motionBtn').onclick = async () => {
       ensureAudio();
-      if (hShakeOk) return applyHandTorque(hSpin >= 0 ? -1 : 1, 9, true);
+      if (hShakeOk) return applyHandTorque(hSpin >= 0 ? -1 : 1, 14, true);
       try {
         if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
           if (await DeviceMotionEvent.requestPermission() !== 'granted') return alert('未允許動作感應');
@@ -998,10 +997,10 @@
             last = Date.now();
             velRotY += (acc.x || 0) * 0.015;
             velRotX += (acc.y || 0) * 0.01;
-            applyHandTorque((acc.x || 0) >= 0 ? 1 : -1, 8, true);
+            applyHandTorque((acc.x || 0) >= 0 ? 1 : -1, 12, true);
           }
         });
-        hShakeOk = true; document.getElementById('motionBtn').textContent = '✅ 搖手機已啟用'; applyHandTorque(1, 6, true);
+        hShakeOk = true; document.getElementById('motionBtn').textContent = '✅ 搖手機已啟用'; applyHandTorque(1, 10, true);
       } catch (e) { alert('不支援動作感應'); }
     };
 
