@@ -41,8 +41,8 @@
     .draw-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12px; }
     .draw-chip { background:rgba(56,189,248,0.14); color:#7dd3fc; padding:3px 7px; border-radius:6px; font-weight:700; margin-left:4px; }
     canvas.machine-canvas { width:100%; max-width:368px; height:auto; display:block; margin:0 auto; border-radius:20px; background:radial-gradient(ellipse at 50% 24%, #225896 0%, #0b1f38 56%, #030711 100%); border:1px solid rgba(186,230,253,0.38); box-shadow:0 18px 40px rgba(0,0,0,0.7), inset 0 2px 12px rgba(255,255,255,0.22); }
-    #handCanvas { touch-action:none; cursor:grab; background:radial-gradient(ellipse at 45% 24%, #1b365d 0%, #0b172a 58%, #040812 100%); border-color:rgba(245,158,11,0.42); }
-    #handCanvas:active { cursor:grabbing; }
+    #garaponCanvas { touch-action:none; cursor:grab; background:radial-gradient(ellipse at 50% 20%, #3b2314 0%, #1d110a 58%, #0b0603 100%); border-color:rgba(217,119,6,0.48); }
+    #garaponCanvas:active { cursor:grabbing; }
     .history-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:12.5px; }
     .btn-del { background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; font-size:12px; padding:4px 9px; border-radius:8px; cursor:pointer; }
   </style>
@@ -51,11 +51,11 @@
   <div class="container">
     <header>
       <h1>✨ AI 幸運 539 助手</h1>
-      <p>3D 風洞機 × 港式六合彩攪珠機 × 近10期 × 生日推演</p>
+      <p>3D 風洞機 × 日本福引機 × 近10期 × 生日推演</p>
     </header>
     <div class="tabs">
       <button type="button" class="tab-btn active" id="t1">🌬️ 風洞機</button>
-      <button type="button" class="tab-btn" id="t2">🎱 手搖機</button>
+      <button type="button" class="tab-btn" id="t2">🏮 福引機</button>
       <button type="button" class="tab-btn" id="t3">📊 近10期</button>
       <button type="button" class="tab-btn" id="t4">🔮 生日算號</button>
     </div>
@@ -80,24 +80,21 @@
       </div>
     </div>
 
-    <!-- 分頁 2：香港六合彩（Mark Six）式「雙向攪拌葉片＋底部閘門＋斜坡出球軌道」 -->
+    <!-- 分頁 2：日本福引機（ガラポン / 八角木頭手搖抽獎機） -->
     <div id="p2" style="display:none;">
       <div class="card" style="padding:14px;">
         <div class="row">
-          <span class="label">港式六合彩攪珠機（<strong id="handCount" style="color:#fde047;">0</strong> / 5）</span>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn2">🔊 音效開</button>
-            <button type="button" class="btn-del" style="color:#7dd3fc;border-color:#38bdf8;" id="motionBtn">📱 搖手機</button>
-          </div>
+          <span class="label">日本福引機（<strong id="garaCount" style="color:#fde047;">0</strong> / 5）</span>
+          <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn2">🔊 音效開</button>
         </div>
-        <canvas class="machine-canvas" id="handCanvas" width="740" height="900"></canvas>
+        <canvas class="machine-canvas" id="garaponCanvas" width="740" height="900"></canvas>
         <div class="sub-actions" style="margin-top:12px;">
-          <button type="button" class="primary" id="handDrawOneBtn">🚪 開閘門落 1 碼</button>
+          <button type="button" class="primary" id="garaSpinOneBtn">🏮 手搖出 1 顆彩球</button>
         </div>
         <div class="sub-actions">
-          <button type="button" class="btn-sub" id="handDrawAllBtn">⚡ 連續落滿 5 球</button>
-          <button type="button" class="btn-sub" id="handResetBtn">🔄 重置</button>
-          <button type="button" class="btn-sub" id="handCopyBtn">📋 複製紀錄</button>
+          <button type="button" class="btn-sub" id="garaSpinAllBtn">⚡ 連搖 5 顆</button>
+          <button type="button" class="btn-sub" id="garaResetBtn">🔄 重置</button>
+          <button type="button" class="btn-sub" id="garaCopyBtn">📋 複製紀錄</button>
         </div>
       </div>
     </div>
@@ -161,7 +158,7 @@
     document.getElementById('todayText').textContent = `${yyyy}/${mm}/${dd}`;
 
     // ===== 共用 Web Audio API 擬真音效 =====
-    let audioCtx = null, soundEnabled = true, lastClickTime = 0, lastWhooshTime = 0;
+    let audioCtx = null, soundEnabled = true, lastClickTime = 0, lastWhooshTime = 0, lastWoodTime = 0;
 
     function ensureAudio() {
       if (!soundEnabled) return null;
@@ -188,6 +185,24 @@
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
       osc.connect(gain); gain.connect(ctxA.destination);
       osc.start(t); osc.stop(t + 0.06);
+    }
+
+    // 福引機專屬：溫潤木珠滾動「ガラガラ」木敲聲
+    function playWoodRattle() {
+      const ctxA = ensureAudio();
+      if (!ctxA) return;
+      const now = performance.now();
+      if (now - lastWoodTime < 95) return;
+      lastWoodTime = now;
+      const t = ctxA.currentTime;
+      const osc = ctxA.createOscillator(), gain = ctxA.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(290 + Math.random() * 140, t);
+      osc.frequency.exponentialRampToValueAtTime(115, t + 0.06);
+      gain.gain.setValueAtTime(0.16, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+      osc.connect(gain); gain.connect(ctxA.destination);
+      osc.start(t); osc.stop(t + 0.07);
     }
 
     function playAirWhoosh() {
@@ -227,20 +242,6 @@
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
       osc.connect(gain); gain.connect(ctxA.destination);
       osc.start(t); osc.stop(t + 0.24);
-    }
-
-    function playGateSnap() {
-      const ctxA = ensureAudio();
-      if (!ctxA) return;
-      const t = ctxA.currentTime;
-      const osc = ctxA.createOscillator(), gain = ctxA.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(320, t);
-      osc.frequency.exponentialRampToValueAtTime(110, t + 0.08);
-      gain.gain.setValueAtTime(0.14, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
-      osc.connect(gain); gain.connect(ctxA.destination);
-      osc.start(t); osc.stop(t + 0.09);
     }
 
     function playTrayDropDing(slotIndex) {
@@ -293,7 +294,7 @@
         document.getElementById('t' + i).classList.toggle('active', i === n);
       });
       if (n === 1) startWind(); else stopWind();
-      if (n === 2) { startHand(); applyHandStir(1, 7, false); } else stopHand();
+      if (n === 2) startGara(); else stopGara();
       if (n === 3 && !draws.length) loadDraws();
     }
     [1,2,3,4].forEach(i => { document.getElementById('t' + i).onclick = () => setTab(i); });
@@ -643,444 +644,284 @@
     document.getElementById('windResetBtn').onclick = () => { ensureAudio(); initWind(); };
     document.getElementById('windCopyBtn').onclick = () => { if (wTray.length !== 5) return alert('請先抽滿 5 顆！'); const f = wTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')); navigator.clipboard.writeText(`3D風洞吸球機 539：${f.join(', ')}`); alert(`已複製：${f.join(', ')}`); };
 
-    // ==================== 分頁 2：香港六合彩（Mark Six）經典機械攪珠機 ====================
-    // 結構：斜對角 3D 攪拌球艙 ＋ 雙向反轉金屬攪拌臂 ＋ 底部機械落球閘門 ＋ 傾斜透明出球滑軌
-    const hCvs = document.getElementById('handCanvas'), hCtx = hCvs.getContext('2d');
-    const HCX = 320, HCY = 325, HDR = 228, HBR = 23;
-    const GATE_HALF_W = 28;
-    const HTBR = 34; // 下方透明斜坡出球軌道的獎球半徑
-    const HCOLS = [
-      ['#fef08a','#f59e0b','#78350f'], // 琥珀黃
-      ['#bae6fd','#0284c7','#0c4a6e'], // 寶石藍
-      ['#fecdd3','#e11d48','#881337'], // 珊瑚紅
-      ['#bbf7d0','#16a34a','#14532d'], // 翡翠綠
-      ['#e9d5ff','#9333ea','#4c1d95']  // 紫水晶
+    // ==================== 分頁 2：日本福引機（ガラポン 八角木頭手搖抽獎機） ====================
+    const gCvs = document.getElementById('garaponCanvas'), gCtx = gCvs.getContext('2d');
+    const GCX = 350, GCY = 345, GRAD = 210;
+    const BALL_COLORS = [
+      ['#fef08a', '#f59e0b', '#78350f'], // 金黃（一等賞質感）
+      ['#fecaca', '#dc2626', '#7f1d1d'], // 朱紅
+      ['#bae6fd', '#0284c7', '#0c4a6e'], // 藍
+      ['#bbf7d0', '#16a34a', '#14532d'], // 綠
+      ['#f8fafc', '#cbd5e1', '#475569']  // 白珠
     ];
 
-    // 斜對角 3D 透視投影（讓球艙呈現經典香港六合彩機台的立體側視角度）
-    const MK_YAW = 0.44;
-    const MK_PITCH = -0.26;
-    function projMK(x, y, z) {
-      const cosY = Math.cos(MK_YAW), sinY = Math.sin(MK_YAW);
-      const x1 = x * cosY + z * sinY, z1 = -x * sinY + z * cosY;
-      const cosP = Math.cos(MK_PITCH), sinP = Math.sin(MK_PITCH);
-      const y2 = y * cosP - z1 * sinP, z2 = y * sinP + z1 * cosP;
-      const cam = 740, sc = cam / (cam - z2 * 0.78);
-      return { sx: HCX + x1 * sc, sy: HCY + y2 * sc, z: z2, sc };
+    let gAngle = 0, gVel = 0, gPool = [], gDrawn = [], gRollingBall = null;
+    let gSpinGoal = 0, gAutoTimer = null, gAutoRem = 0, gAid = null;
+
+    function stopGaraAuto() { if (gAutoTimer) { clearTimeout(gAutoTimer); gAutoTimer = null; } gAutoRem = 0; }
+
+    function initGara() {
+      stopGaraAuto();
+      gAngle = 0; gVel = 0; gSpinGoal = 0; gRollingBall = null; gDrawn = [];
+      gPool = [];
+      for (let i = 1; i <= 39; i++) gPool.push(i);
+      updGaraCount();
+    }
+    initGara();
+
+    function updGaraCount() {
+      document.getElementById('garaCount').textContent = Math.min(5, (gRollingBall ? 1 : 0) + gDrawn.length);
     }
 
-    function drawMK3DRing(radius, plane) {
-      hCtx.beginPath();
-      const steps = 60;
-      for (let i = 0; i <= steps; i++) {
-        const a = (i / steps) * Math.PI * 2;
-        let x = 0, y = 0, z = 0;
-        if (plane === 'xy') { x = Math.cos(a) * radius; y = Math.sin(a) * radius; }
-        else if (plane === 'xz') { x = Math.cos(a) * radius; z = Math.sin(a) * radius; }
-        else { y = Math.cos(a) * radius; z = Math.sin(a) * radius; }
-        const p = projMK(x, y, z);
-        if (i === 0) hCtx.moveTo(p.sx, p.sy); else hCtx.lineTo(p.sx, p.sy);
-      }
-      hCtx.stroke();
+    function ejectOneGaraBall() {
+      if (gRollingBall || gDrawn.length >= 5 || gPool.length === 0) return;
+      const idx = Math.floor(Math.random() * gPool.length);
+      const num = gPool.splice(idx, 1)[0];
+      const col = BALL_COLORS[gDrawn.length % BALL_COLORS.length];
+      gRollingBall = {
+        num,
+        x: GCX + 18,
+        y: GCY + GRAD + 12,
+        vx: 4.5,
+        vy: 3.5,
+        r: 30,
+        slot: gDrawn.length,
+        c1: col[0], c2: col[1], c3: col[2]
+      };
+      playTrayDropDing(gDrawn.length);
+      updGaraCount();
     }
 
-    // 底部傾斜透明出球滑軌（從閘門正下方一路往右前方傾斜延伸，讓獎球一顆接一顆滾動排隊）
-    // 起點 (260, 650) -> 終點 (665, 765)
-    const CHUTE_X1 = 230, CHUTE_Y1 = 648;
-    const CHUTE_X2 = 665, CHUTE_Y2 = 772;
-    function getChuteY(x) {
-      const t = Math.max(0, Math.min(1, (x - CHUTE_X1) / (CHUTE_X2 - CHUTE_X1)));
-      return CHUTE_Y1 + (CHUTE_Y2 - CHUTE_Y1) * t;
+    function triggerGaraSpin() {
+      if (gRollingBall || gDrawn.length >= 5) return;
+      ensureAudio();
+      gSpinGoal = 1.0; // 設定旋轉觸發，讓八角筒轉超過約 1.1 圈後自然吐出 1 顆球
+      gVel = 0.24;
     }
 
-    let hBalls = [], hFalling = null, hTray = [], hAid = null;
-    let hSpin = 0, hArmA = 0, hArmB = Math.PI * 0.5;
-    let gateState = 'closed', gateOpenProg = 0, gateCooldown = 0, hTarget = 0, hShakeOk = false;
-
-    function initHand() {
-      hBalls = []; hFalling = null; hTray = [];
-      gateState = 'closed'; gateOpenProg = 0; gateCooldown = 0; hTarget = 0; hSpin = 0;
-      for (let i = 1; i <= 39; i++) {
-        const ang = i * 2.39996, rad = 32 + Math.sqrt(i / 39) * 145, c = HCOLS[i % 5];
-        hBalls.push({
-          num: i,
-          x: Math.cos(ang) * rad,
-          y: 35 + Math.floor((i - 1) / 8) * 30,
-          z: Math.sin(ang * 2) * 42,
-          vx: (Math.random() - 0.5) * 1.2,
-          vy: 0,
-          c1: c[0], c2: c[1], c3: c[2]
-        });
-      }
-      updHandCount();
+    // 觸控畫圈轉動手搖把
+    let gDrag = false, gLastAng = null, gAccum = 0;
+    function getGaraAng(cx, cy) {
+      const r = gCvs.getBoundingClientRect();
+      return Math.atan2((cy - r.top) * (gCvs.height / r.height) - GCY, (cx - r.left) * (gCvs.width / r.width) - GCX);
     }
-    initHand();
-
-    function updHandCount() {
-      document.getElementById('handCount').textContent = Math.min(5, (hFalling ? 1 : 0) + hTray.length);
-    }
-
-    function applyHandStir(dir = 1, power = 11, withSound = true) {
-      if (withSound) playAirWhoosh();
-      hSpin = Math.max(-24, Math.min(24, hSpin + dir * power));
-    }
-
-    // 手指滑動或畫圈帶動雙向攪拌葉片
-    let hDrag = false, hLastAng = null;
-    function getPtrAng(cx, cy) {
-      const r = hCvs.getBoundingClientRect();
-      return Math.atan2((cy - r.top) * (hCvs.height / r.height) - HCY, (cx - r.left) * (hCvs.width / r.width) - HCX);
-    }
-    function startHDrag(cx, cy) { ensureAudio(); hDrag = true; hLastAng = getPtrAng(cx, cy); }
-    function moveHDrag(cx, cy) {
-      if (!hDrag || hLastAng === null) return;
-      const a = getPtrAng(cx, cy);
-      let da = a - hLastAng;
+    function startGDrag(cx, cy) { ensureAudio(); gDrag = true; gLastAng = getGaraAng(cx, cy); }
+    function moveGDrag(cx, cy) {
+      if (!gDrag || gLastAng === null) return;
+      const a = getGaraAng(cx, cy);
+      let da = a - gLastAng;
       if (da > Math.PI) da -= Math.PI * 2;
       if (da < -Math.PI) da += Math.PI * 2;
-      hLastAng = a;
-      if (Math.abs(da) > 0.01) {
-        hArmA += da;
-        hArmB -= da * 0.85; // 雙攪拌臂反向交叉撥動
-        hSpin = Math.max(-24, Math.min(24, da * 260));
-        if (Math.abs(da) > 0.07) playAirWhoosh();
-      }
-    }
-    function endHDrag() { hDrag = false; hLastAng = null; }
-
-    hCvs.addEventListener('touchstart', e => { if (e.touches[0]) startHDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    hCvs.addEventListener('touchmove', e => { if (e.touches[0]) { e.preventDefault(); moveHDrag(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
-    hCvs.addEventListener('touchend', endHDrag);
-    hCvs.addEventListener('mousedown', e => startHDrag(e.clientX, e.clientY));
-    window.addEventListener('mousemove', e => moveHDrag(e.clientX, e.clientY));
-    window.addEventListener('mouseup', endHDrag);
-
-    function drawMKBall(sx, sy, r, num, c1, c2, c3, depthNorm = 0.8, glow = false) {
-      hCtx.save();
-      hCtx.shadowColor = glow ? 'rgba(253,224,71,0.95)' : 'rgba(0,0,0,0.65)';
-      hCtx.shadowBlur = glow ? 26 : (6 + depthNorm * 10);
-      hCtx.shadowOffsetY = glow ? 0 : (3 + depthNorm * 4);
-      const g = hCtx.createRadialGradient(sx - r * 0.36, sy - r * 0.38, r * 0.05, sx, sy, r);
-      g.addColorStop(0, c1); g.addColorStop(0.58, c2); g.addColorStop(1, c3);
-      hCtx.fillStyle = g; hCtx.beginPath(); hCtx.arc(sx, sy, r, 0, Math.PI * 2); hCtx.fill();
-      hCtx.shadowBlur = 0; hCtx.shadowOffsetY = 0;
-      if (depthNorm < 0.6) {
-        hCtx.fillStyle = `rgba(3,6,12,${(0.6 - depthNorm) * 0.58})`;
-        hCtx.beginPath(); hCtx.arc(sx, sy, r, 0, Math.PI * 2); hCtx.fill();
-      }
-      hCtx.fillStyle = 'rgba(255,255,255,0.94)'; hCtx.beginPath(); hCtx.arc(sx, sy, r * 0.58, 0, Math.PI * 2); hCtx.fill();
-      hCtx.fillStyle = '#0f172a'; hCtx.font = `900 ${Math.round(r * 0.84)}px -apple-system, sans-serif`;
-      hCtx.textAlign = 'center'; hCtx.textBaseline = 'middle'; hCtx.fillText(String(num).padStart(2, '0'), sx, sy + 1.5);
-      hCtx.fillStyle = 'rgba(255,255,255,0.56)'; hCtx.beginPath(); hCtx.ellipse(sx - r * 0.38, sy - r * 0.42, r * 0.25, Math.max(1, r * 0.12), -Math.PI / 4, 0, Math.PI * 2); hCtx.fill();
-      hCtx.restore();
-    }
-
-    function closestPointOnArm(px, py, ex, ey) {
-      const len2 = ex * ex + ey * ey;
-      const t = Math.max(0.15, Math.min(1, (px * ex + py * ey) / len2));
-      return { cx: ex * t, cy: ey * t };
-    }
-
-    function tickHand() {
-      hCtx.clearRect(0, 0, 740, 900);
-      const tot = (hFalling ? 1 : 0) + hTray.length;
-      const absS = Math.abs(hSpin);
-
-      // 閘門狀態更新（開啟後只掉 1 顆立刻關閉）
-      if (gateState === 'open') {
-        gateOpenProg = Math.min(1, gateOpenProg + 0.2);
-      } else {
-        gateOpenProg = Math.max(0, gateOpenProg - 0.24);
-        if (gateState === 'cooldown') {
-          gateCooldown--;
-          if (gateCooldown <= 0) {
-            if (tot < hTarget && tot < 5) {
-              gateState = 'open';
-              playGateSnap();
-              applyHandStir(tot % 2 === 0 ? 1 : -1, 10, false);
-            } else {
-              gateState = 'closed';
-            }
-          }
+      gLastAng = a;
+      gAngle += da;
+      gVel = da * 0.9;
+      if (Math.abs(da) > 0.04) playWoodRattle();
+      if (!gRollingBall && gDrawn.length < 5) {
+        gAccum += Math.abs(da);
+        if (gAccum > Math.PI * 1.4) { // 手動轉約 0.7 圈就自然吐出 1 顆彩球
+          gAccum = 0;
+          ejectOneGaraBall();
         }
       }
+    }
+    function endGDrag() { gDrag = false; gLastAng = null; }
 
-      // 1. 繪製香港六合彩機台金屬支架與斜角透明出球滑軌（背景層）
-      const pBotGate = projMK(0, HDR, 0);
-      hCtx.save();
-      // 機台深色金屬基座
-      const baseG = hCtx.createLinearGradient(0, 560, 0, 880);
-      baseG.addColorStop(0, '#1e293b'); baseG.addColorStop(0.35, '#0f172a'); baseG.addColorStop(1, '#020617');
-      hCtx.fillStyle = baseG;
-      hCtx.beginPath(); hCtx.moveTo(65, 595); hCtx.lineTo(675, 650); hCtx.lineTo(710, 875); hCtx.lineTo(35, 875); hCtx.closePath(); hCtx.fill();
-      hCtx.strokeStyle = 'rgba(245,158,11,0.38)'; hCtx.lineWidth = 2.5; hCtx.stroke();
+    gCvs.addEventListener('touchstart', e => { if (e.touches[0]) startGDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    gCvs.addEventListener('touchmove', e => { if (e.touches[0]) { e.preventDefault(); moveGDrag(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+    gCvs.addEventListener('touchend', endGDrag);
+    gCvs.addEventListener('mousedown', e => startGDrag(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => moveGDrag(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endGDrag);
 
-      // 垂直落球導管（從球艙正下方閘門連至下方傾斜滑軌起點）
-      hCtx.fillStyle = 'rgba(56,189,248,0.16)';
-      hCtx.fillRect(pBotGate.sx - 28, pBotGate.sy, 56, (CHUTE_Y1 + 26) - pBotGate.sy);
-      hCtx.strokeStyle = 'rgba(186,230,253,0.45)'; hCtx.lineWidth = 2.5;
-      hCtx.strokeRect(pBotGate.sx - 28, pBotGate.sy, 56, (CHUTE_Y1 + 26) - pBotGate.sy);
+    function drawGaraBall(sx, sy, r, num, c1, c2, c3) {
+      gCtx.save();
+      gCtx.shadowColor = 'rgba(0,0,0,0.55)'; gCtx.shadowBlur = 10; gCtx.shadowOffsetY = 4;
+      const g = gCtx.createRadialGradient(sx - r * 0.34, sy - r * 0.36, r * 0.08, sx, sy, r);
+      g.addColorStop(0, c1); g.addColorStop(0.62, c2); g.addColorStop(1, c3);
+      gCtx.fillStyle = g; gCtx.beginPath(); gCtx.arc(sx, sy, r, 0, Math.PI * 2); gCtx.fill();
+      gCtx.shadowBlur = 0; gCtx.shadowOffsetY = 0;
+      gCtx.fillStyle = 'rgba(255,255,255,0.94)'; gCtx.beginPath(); gCtx.arc(sx, sy, r * 0.56, 0, Math.PI * 2); gCtx.fill();
+      gCtx.fillStyle = '#0f172a'; gCtx.font = `900 ${Math.round(r * 0.82)}px -apple-system, sans-serif`;
+      gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle'; gCtx.fillText(String(num).padStart(2, '0'), sx, sy + 1.5);
+      gCtx.fillStyle = 'rgba(255,255,255,0.48)'; gCtx.beginPath(); gCtx.ellipse(sx - r * 0.35, sy - r * 0.38, r * 0.22, r * 0.1, -Math.PI / 4, 0, Math.PI * 2); gCtx.fill();
+      gCtx.restore();
+    }
 
-      // 斜向透明壓克力出球滑軌（香港六合彩經典斜坡展示槽）
-      const chuteH = 78;
-      hCtx.fillStyle = 'rgba(15,23,42,0.88)';
-      hCtx.beginPath();
-      hCtx.moveTo(CHUTE_X1, CHUTE_Y1 - chuteH * 0.55);
-      hCtx.lineTo(CHUTE_X2 + 24, CHUTE_Y2 - chuteH * 0.55);
-      hCtx.lineTo(CHUTE_X2 + 24, CHUTE_Y2 + chuteH * 0.55);
-      hCtx.lineTo(CHUTE_X1, CHUTE_Y1 + chuteH * 0.55);
-      hCtx.closePath(); hCtx.fill();
+    function tickGara() {
+      gCtx.clearRect(0, 0, 740, 900);
 
-      // 滑軌雙層香檳金與透明玻璃邊框
-      hCtx.strokeStyle = '#f59e0b'; hCtx.lineWidth = 4; hCtx.stroke();
-      hCtx.strokeStyle = 'rgba(255,255,255,0.65)'; hCtx.lineWidth = 3;
-      hCtx.beginPath(); hCtx.moveTo(CHUTE_X1 + 8, CHUTE_Y1 + 34); hCtx.lineTo(CHUTE_X2 + 16, CHUTE_Y2 + 34); hCtx.stroke();
+      // 更新自動轉動動畫
+      if (!gDrag) {
+        gAngle += gVel;
+        if (Math.abs(gVel) > 0.06) playWoodRattle();
+        if (gSpinGoal > 0) {
+          gSpinGoal -= Math.abs(gVel) * 0.16;
+          if (gSpinGoal <= 0) {
+            gSpinGoal = 0;
+            ejectOneGaraBall();
+          }
+        }
+        gVel *= 0.965;
+      }
 
-      // 5 個獎球停靠位置刻痕
+      // 1. 底部原木托盤展示架（接住滾出的 5 顆福引彩球）
+      gCtx.save();
+      const trayG = gCtx.createLinearGradient(0, 710, 0, 860);
+      trayG.addColorStop(0, '#7c2d12'); trayG.addColorStop(0.5, '#431407'); trayG.addColorStop(1, '#260b03');
+      gCtx.fillStyle = trayG;
+      gCtx.fillRect(55, 725, 630, 125);
+      gCtx.strokeStyle = '#d97706'; gCtx.lineWidth = 4; gCtx.strokeRect(55, 725, 630, 125);
       for (let s = 0; s < 5; s++) {
-        const slotX = (CHUTE_X2 - 22) - s * (HTBR * 2 + 6);
-        const slotY = getChuteY(slotX);
-        hCtx.strokeStyle = 'rgba(253,224,71,0.22)'; hCtx.lineWidth = 2; hCtx.setLineDash([5, 4]);
-        hCtx.beginPath(); hCtx.arc(slotX, slotY, HTBR - 2, 0, Math.PI * 2); hCtx.stroke(); hCtx.setLineDash([]);
+        gCtx.strokeStyle = 'rgba(253,224,71,0.22)'; gCtx.lineWidth = 2; gCtx.setLineDash([5, 4]);
+        gCtx.beginPath(); gCtx.arc(135 + s * 116, 788, 38, 0, Math.PI * 2); gCtx.stroke(); gCtx.setLineDash([]);
       }
-      hCtx.fillStyle = '#fde047'; hCtx.font = '800 18px sans-serif'; hCtx.textAlign = 'center';
-      hCtx.fillText('🏆 中獎號碼斜坡滑道', 455, 838);
-      hCtx.restore();
+      gCtx.fillStyle = '#fde047'; gCtx.font = '800 18px sans-serif'; gCtx.textAlign = 'center';
+      gCtx.fillText('🏆 開獎福引托盤', 370, 878);
+      gCtx.restore();
 
-      // 2. 斜對角 3D 透明攪拌球艙
-      hCtx.save();
-      const dg = hCtx.createRadialGradient(HCX - 88, HCY - 98, 18, HCX, HCY, HDR);
-      dg.addColorStop(0, 'rgba(56,189,248,0.26)'); dg.addColorStop(0.58, 'rgba(15,23,42,0.82)'); dg.addColorStop(0.88, 'rgba(8,14,26,0.96)'); dg.addColorStop(1, 'rgba(30,41,59,1)');
-      hCtx.fillStyle = dg; hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR, 0, Math.PI * 2); hCtx.fill();
+      // 2. 後方木質 A 字支架（支撐八角木筒）
+      gCtx.save();
+      gCtx.fillStyle = '#5c2d16';
+      gCtx.fillRect(105, 675, 490, 28);
+      gCtx.strokeStyle = '#b45309'; gCtx.lineWidth = 3; gCtx.strokeRect(105, 675, 490, 28);
+      gCtx.restore();
 
-      // 3D 立體壓克力桶身厚度環（側向圓環模擬滾筒深度）
-      hCtx.strokeStyle = 'rgba(186,230,253,0.2)'; hCtx.lineWidth = 2.4;
-      drawMK3DRing(HDR - 2, 'xz');
-      drawMK3DRing(HDR - 2, 'yz');
-      hCtx.strokeStyle = 'rgba(253,224,71,0.18)'; hCtx.lineWidth = 2;
-      drawMK3DRing(HDR - 2, 'xy');
+      // 3. 黃銅出球斜槽（位於八角木筒下方，球會沿此滾進托盤）
+      gCtx.save();
+      const chG = gCtx.createLinearGradient(GCX - 20, GCY + GRAD, GCX + 120, 725);
+      chG.addColorStop(0, '#f59e0b'); chG.addColorStop(1, '#78350f');
+      gCtx.fillStyle = chG;
+      gCtx.beginPath();
+      gCtx.moveTo(GCX - 18, GCY + GRAD - 10);
+      gCtx.lineTo(GCX + 54, GCY + GRAD - 10);
+      gCtx.lineTo(GCX + 85, 728);
+      gCtx.lineTo(GCX - 10, 728);
+      gCtx.closePath(); gCtx.fill();
+      gCtx.strokeStyle = '#fef08a'; gCtx.lineWidth = 2; gCtx.stroke();
+      gCtx.restore();
 
-      // 3. 香港六合彩雙向反轉金屬攪拌臂（兩組交叉弧形撥桿，把底部球往上撈起）
-      if (!hDrag) {
-        hArmA += hSpin * 0.0085;
-        hArmB -= hSpin * 0.0072; // 反向對轉，徹底打散彩球
+      // 4. 八角木頭轉筒本體（隨 gAngle 旋轉）
+      gCtx.save();
+      gCtx.translate(GCX, GCY);
+      gCtx.rotate(gAngle);
+
+      const octGrad = gCtx.createRadialGradient(-45, -55, 20, 0, 0, GRAD);
+      octGrad.addColorStop(0, '#d97706');
+      octGrad.addColorStop(0.55, '#92400e');
+      octGrad.addColorStop(1, '#451a03');
+      gCtx.fillStyle = octGrad;
+
+      gCtx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const px = Math.cos(a) * GRAD, py = Math.sin(a) * GRAD;
+        if (i === 0) gCtx.moveTo(px, py); else gCtx.lineTo(px, py);
       }
-      // 後組攪拌臂（香檳金）
-      hCtx.strokeStyle = '#f59e0b'; hCtx.lineWidth = 14; hCtx.lineCap = 'round';
-      for (let k = 0; k < 2; k++) {
-        const ang = hArmB + k * Math.PI;
-        const p1 = projMK(Math.cos(ang) * 28, Math.sin(ang) * 28, -28);
-        const p2 = projMK(Math.cos(ang) * (HDR - 24), Math.sin(ang) * (HDR - 24), -28);
-        hCtx.beginPath(); hCtx.moveTo(p1.sx, p1.sy); hCtx.lineTo(p2.sx, p2.sy); hCtx.stroke();
+      gCtx.closePath(); gCtx.fill();
+
+      // 黃銅邊框護片與木紋分格線
+      gCtx.strokeStyle = '#fbbf24'; gCtx.lineWidth = 9; gCtx.stroke();
+      gCtx.strokeStyle = '#451a03'; gCtx.lineWidth = 4;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        gCtx.beginPath(); gCtx.moveTo(0, 0); gCtx.lineTo(Math.cos(a) * GRAD, Math.sin(a) * GRAD); gCtx.stroke();
+        // 黃銅邊角鉚釘
+        gCtx.fillStyle = '#fef08a';
+        gCtx.beginPath(); gCtx.arc(Math.cos(a) * (GRAD - 18), Math.sin(a) * (GRAD - 18), 5.5, 0, Math.PI * 2); gCtx.fill();
       }
-      // 前組攪拌臂（亮冰藍／粉紫）
-      hCtx.strokeStyle = hSpin >= 0 ? '#38bdf8' : '#f472b6'; hCtx.lineWidth = 16;
-      for (let k = 0; k < 2; k++) {
-        const ang = hArmA + k * Math.PI;
-        const p1 = projMK(Math.cos(ang) * 28, Math.sin(ang) * 28, 28);
-        const p2 = projMK(Math.cos(ang) * (HDR - 24), Math.sin(ang) * (HDR - 24), 28);
-        hCtx.beginPath(); hCtx.moveTo(p1.sx, p1.sy); hCtx.lineTo(p2.sx, p2.sy); hCtx.stroke();
-      }
-      // 中央水平傳動軸
-      const axBack = projMK(0, 0, -48), axFront = projMK(0, 0, 48);
-      hCtx.strokeStyle = '#94a3b8'; hCtx.lineWidth = 14;
-      hCtx.beginPath(); hCtx.moveTo(axBack.sx, axBack.sy); hCtx.lineTo(axFront.sx, axFront.sy); hCtx.stroke();
-      hCtx.fillStyle = '#f8fafc'; hCtx.beginPath(); hCtx.arc(axFront.sx, axFront.sy, 14, 0, Math.PI * 2); hCtx.fill();
-      hCtx.restore();
 
-      // 4. 物理更新：重力往下，雙向攪拌臂撈起撥動彩球，底部閘門開啟時自然落球
-      const holeOpen = (gateState === 'open' && gateOpenProg > 0.65);
+      // 八角木筒頂點「單一黃銅出球孔」標記
+      gCtx.fillStyle = '#0f172a';
+      gCtx.beginPath(); gCtx.arc(0, GRAD - 24, 24, 0, Math.PI * 2); gCtx.fill();
+      gCtx.strokeStyle = '#fde047'; gCtx.lineWidth = 4; gCtx.stroke();
 
-      for (let i = hBalls.length - 1; i >= 0; i--) {
-        const b = hBalls[i];
-        b.vy += 0.5;
+      // 中央「福」字金章圓盤
+      gCtx.fillStyle = '#7c2d12'; gCtx.beginPath(); gCtx.arc(0, 0, 68, 0, Math.PI * 2); gCtx.fill();
+      gCtx.strokeStyle = '#fde047'; gCtx.lineWidth = 6; gCtx.stroke();
+      gCtx.fillStyle = '#fde047'; gCtx.font = '900 58px serif'; gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle';
+      gCtx.fillText('福', 0, 4);
 
-        // 雙向攪拌臂碰撞撥動（無離心力貼壁）
-        if (absS > 0.18) {
-          const arms = [
-            { ang: hArmA, dir: hSpin >= 0 ? 1 : -1 },
-            { ang: hArmB, dir: hSpin >= 0 ? -1 : 1 }
-          ];
-          arms.forEach(arm => {
-            for (let k = 0; k < 2; k++) {
-              const a = arm.ang + k * Math.PI;
-              const ex = Math.cos(a) * (HDR - 24), ey = Math.sin(a) * (HDR - 24);
-              const { cx, cy } = closestPointOnArm(b.x, b.y, ex, ey);
-              const dx = b.x - cx, dy = b.y - cy, dist = Math.hypot(dx, dy);
-              if (dist < HBR + 10) {
-                const nx = dist > 0.01 ? dx / dist : Math.cos(a + Math.PI * 0.5 * arm.dir);
-                const ny = dist > 0.01 ? dy / dist : Math.sin(a + Math.PI * 0.5 * arm.dir);
-                b.x = cx + nx * (HBR + 10); b.y = cy + ny * (HBR + 10);
-                const tanX = -Math.sin(a) * arm.dir, tanY = Math.cos(a) * arm.dir;
-                const spd = Math.min(15, 3.8 + absS * 0.52);
-                b.vx = tanX * spd + (Math.random() - 0.5) * 2.2;
-                b.vy = tanY * spd - 1.6 + (Math.random() - 0.5) * 1.8;
-                playBallClack(Math.min(1, spd / 14));
-              }
-            }
+      gCtx.restore();
+
+      // 5. 前方木質 A 字主支架與黃銅手搖把（覆蓋在中央軸心前）
+      gCtx.save();
+      gCtx.strokeStyle = '#7c2d12'; gCtx.lineWidth = 28; gCtx.lineCap = 'round';
+      gCtx.beginPath(); gCtx.moveTo(155, 680); gCtx.lineTo(GCX, GCY); gCtx.lineTo(545, 680); gCtx.stroke();
+      gCtx.strokeStyle = '#b45309'; gCtx.lineWidth = 4;
+      gCtx.beginPath(); gCtx.moveTo(155, 680); gCtx.lineTo(GCX, GCY); gCtx.lineTo(545, 680); gCtx.stroke();
+
+      // 黃銅曲柄手搖把（跟著轉動）
+      const hx = GCX + Math.cos(gAngle) * 145;
+      const hy = GCY + Math.sin(gAngle) * 145;
+      gCtx.strokeStyle = '#fbbf24'; gCtx.lineWidth = 14; gCtx.lineCap = 'round';
+      gCtx.beginPath(); gCtx.moveTo(GCX, GCY); gCtx.lineTo(hx, hy); gCtx.stroke();
+      gCtx.fillStyle = '#dc2626'; // 紅色木質手握把
+      gCtx.beginPath(); gCtx.arc(hx, hy, 22, 0, Math.PI * 2); gCtx.fill();
+      gCtx.strokeStyle = '#fef08a'; gCtx.lineWidth = 3; gCtx.stroke();
+      gCtx.fillStyle = '#f59e0b'; gCtx.beginPath(); gCtx.arc(GCX, GCY, 18, 0, Math.PI * 2); gCtx.fill();
+      gCtx.restore();
+
+      // 6. 滾落中的福引彩球
+      if (gRollingBall) {
+        gRollingBall.vy += 1.25;
+        gRollingBall.y += gRollingBall.vy;
+        gRollingBall.x += gRollingBall.vx;
+        if (gRollingBall.y >= 788) {
+          const slot = gRollingBall.slot;
+          const tx = 135 + slot * 116;
+          gDrawn.push({
+            num: gRollingBall.num,
+            x: gRollingBall.x,
+            y: 788,
+            tx,
+            r: 38,
+            c1: gRollingBall.c1, c2: gRollingBall.c2, c3: gRollingBall.c3
           });
-        }
-
-        // 底部閘門落球判定（一次絕對只掉 1 顆，立刻關閉閘門）
-        if (holeOpen && !hFalling && Math.abs(b.x) <= GATE_HALF_W - 4 && b.y >= HDR - 32 && b.vy > -2) {
-          const cap = hBalls.splice(i, 1)[0];
-          gateState = 'cooldown';
-          gateCooldown = 28;
-          playGateSnap();
-          hFalling = {
-            num: cap.num,
-            x: pBotGate.sx,
-            y: pBotGate.sy,
-            vy: 5.5,
-            r: HBR,
-            slot: hTray.length,
-            c1: cap.c1, c2: cap.c2, c3: cap.c3
-          };
-          updHandCount();
-          continue;
-        }
-
-        b.vx *= 0.985; b.vy *= 0.985;
-        b.x += b.vx; b.y += b.vy;
-
-        const dist = Math.hypot(b.x, b.y), maxD = HDR - HBR - 4;
-        if (dist > maxD && !(holeOpen && b.y > 0 && Math.abs(b.x) <= GATE_HALF_W - 4)) {
-          const nx = b.x / dist, ny = b.y / dist;
-          b.x = nx * maxD; b.y = ny * maxD;
-          const dot = b.vx * nx + b.vy * ny;
-          if (Math.abs(dot) > 4.2) playBallClack(Math.abs(dot) / 14);
-          b.vx = (b.vx - 2 * dot * nx) * 0.62; b.vy = (b.vy - 2 * dot * ny) * 0.62;
-          // 閘門開啟時，底部兩側球微向中央凹槽滾動
-          if (holeOpen && b.y > 140 && Math.abs(b.x) < 160) b.vx += (b.x > 0 ? -0.55 : 0.55);
-        }
-      }
-
-      // 球與球彈性碰撞
-      for (let i = 0; i < hBalls.length; i++) for (let j = i + 1; j < hBalls.length; j++) {
-        const a = hBalls[i], b = hBalls[j], dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = HBR * 2;
-        if (dist > 0 && dist < minD) {
-          const nx = dx / dist, ny = dy / dist, ov = (minD - dist) * 0.5;
-          a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
-          const imp = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-          if (imp < 0) {
-            if (Math.abs(imp) > 3.8) playBallClack(Math.abs(imp) / 14);
-            a.vx += imp * nx * 0.65; a.vy += imp * ny * 0.65;
-            b.vx -= imp * nx * 0.65; b.vy -= imp * ny * 0.65;
+          gRollingBall = null;
+          if (gDrawn.length === 5) {
+            stopGaraAuto();
+            saveHist('日本福引機', gDrawn.map(k => k.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' · '));
+          } else if (gAutoRem > 0) {
+            gAutoRem--;
+            if (gAutoRem > 0) gAutoTimer = setTimeout(() => { triggerGaraSpin(); }, 950);
           }
-        }
-      }
-
-      // 依斜角 3D 深度排序渲染艙內彩球
-      hBalls.map(b => {
-        const p = projMK(b.x, b.y, b.z || 0);
-        return { b, p };
-      }).sort((u, v) => u.p.z - v.p.z).forEach(({ b, p }) => {
-        const depthNorm = Math.max(0.2, Math.min(1, (p.z + 180) / 360));
-        drawMKBall(p.sx, p.sy, HBR * p.sc, b.num, b.c1, b.c2, b.c3, depthNorm, false);
-      });
-
-      // 5. 繪製底部機械落球閘門滑塊
-      const slideOffset = gateOpenProg * (GATE_HALF_W + 8);
-      hCtx.save();
-      hCtx.fillStyle = gateState === 'open' ? '#4ade80' : '#f59e0b';
-      hCtx.fillRect(pBotGate.sx - GATE_HALF_W - 18 - slideOffset, pBotGate.sy - 6, GATE_HALF_W + 18, 13);
-      hCtx.fillRect(pBotGate.sx + slideOffset, pBotGate.sy - 6, GATE_HALF_W + 18, 13);
-      hCtx.restore();
-
-      // 6. 正在往下掉落進入傾斜滑道的獎球
-      if (hFalling) {
-        hFalling.vy += 1.25;
-        hFalling.y += hFalling.vy;
-        hFalling.r += (HTBR - hFalling.r) * 0.14;
-        const targetChuteY = getChuteY(hFalling.x);
-        if (hFalling.y >= targetChuteY) {
-          playTrayDropDing(hFalling.slot);
-          const stopX = (CHUTE_X2 - 22) - hFalling.slot * (HTBR * 2 + 6);
-          hTray.push({
-            num: hFalling.num,
-            x: hFalling.x,
-            y: targetChuteY,
-            vx: 5.5,
-            stopX,
-            r: HTBR,
-            c1: hFalling.c1, c2: hFalling.c2, c3: hFalling.c3
-          });
-          hFalling = null;
-          if (hTray.length === 5) {
-            saveHist('港式六合彩攪珠機', hTray.map(k => k.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' · '));
-          }
-          updHandCount();
+          updGaraCount();
         } else {
-          drawMKBall(hFalling.x, hFalling.y, hFalling.r, hFalling.num, hFalling.c1, hFalling.c2, hFalling.c3, 0.96, true);
+          drawGaraBall(gRollingBall.x, gRollingBall.y, gRollingBall.r, gRollingBall.num, gRollingBall.c1, gRollingBall.c2, gRollingBall.c3);
         }
       }
 
-      // 7. 沿著傾斜透明滑道往右下方滾動排隊的獎球
-      hTray.forEach(t => {
-        const dx = t.stopX - t.x;
-        t.vx += dx * 0.045;
-        t.vx *= 0.80;
-        t.x += t.vx;
-        t.y = getChuteY(t.x);
-        drawMKBall(t.x, t.y, t.r, t.num, t.c1, t.c2, t.c3, 0.94, false);
+      // 7. 已停入托盤的 5 顆福引獎球
+      gDrawn.forEach(b => {
+        b.x += (b.tx - b.x) * 0.16;
+        drawGaraBall(b.x, b.y, b.r, b.num, b.c1, b.c2, b.c3);
       });
 
-      // 8. 前景 3D 球艙外框與玻璃曲率反光
-      hCtx.save();
-      hCtx.strokeStyle = gateState === 'open' ? '#4ade80' : '#f59e0b'; hCtx.lineWidth = 7.5;
-      hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR, 0, Math.PI * 2); hCtx.stroke();
-      hCtx.strokeStyle = 'rgba(255,255,255,0.34)'; hCtx.lineWidth = 11; hCtx.lineCap = 'round';
-      hCtx.beginPath(); hCtx.arc(HCX, HCY, HDR - 18, Math.PI * 1.12, Math.PI * 1.42); hCtx.stroke();
-      hCtx.restore();
-
-      hSpin *= 0.982;
-      hAid = requestAnimationFrame(tickHand);
+      gAid = requestAnimationFrame(tickGara);
     }
 
-    function startHand() { if (!hAid) hAid = requestAnimationFrame(tickHand); }
-    function stopHand() { if (hAid) { cancelAnimationFrame(hAid); hAid = null; } }
+    function startGara() { if (!gAid) gAid = requestAnimationFrame(tickGara); }
+    function stopGara() { if (gAid) { cancelAnimationFrame(gAid); gAid = null; } }
 
-    document.getElementById('handDrawOneBtn').onclick = () => {
+    document.getElementById('garaSpinOneBtn').onclick = () => {
       ensureAudio();
-      const tot = (hFalling ? 1 : 0) + hTray.length;
-      if (tot >= 5) return alert('斜坡軌道已滿 5 顆號碼！按「🔄 重置」可重新攪珠。');
-      if (gateState !== 'closed' || hFalling) return;
-      hTarget = tot + 1;
-      gateState = 'open';
-      playGateSnap();
+      if ((gRollingBall ? 1 : 0) + gDrawn.length >= 5) return alert('托盤已滿 5 顆彩球！按「🔄 重置」可重新搖獎。');
+      if (gRollingBall || gSpinGoal > 0) return;
+      stopGaraAuto();
+      triggerGaraSpin();
     };
-    document.getElementById('handDrawAllBtn').onclick = () => {
+    document.getElementById('garaSpinAllBtn').onclick = () => {
       ensureAudio();
-      if ((hFalling ? 1 : 0) + hTray.length >= 5) initHand();
-      hTarget = 5;
-      if (gateState === 'closed') { gateState = 'open'; playGateSnap(); }
-      applyHandStir(1, 14, true);
+      if ((gRollingBall ? 1 : 0) + gDrawn.length >= 5) initGara();
+      if (gRollingBall || gSpinGoal > 0) return;
+      gAutoRem = 5 - ((gRollingBall ? 1 : 0) + gDrawn.length);
+      triggerGaraSpin();
     };
-    document.getElementById('handResetBtn').onclick = () => { ensureAudio(); initHand(); applyHandStir(-1, 8, true); };
-    document.getElementById('handCopyBtn').onclick = () => {
-      if (hTray.length !== 5) return alert('請先落滿 5 顆號碼球再複製！');
-      const f = hTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0'));
-      navigator.clipboard.writeText(`港式六合彩攪珠機 539：${f.join(', ')}`); alert(`已複製（由小到大）：${f.join(', ')}`);
-    };
-    document.getElementById('motionBtn').onclick = async () => {
-      ensureAudio();
-      if (hShakeOk) return applyHandStir(hSpin >= 0 ? -1 : 1, 14, true);
-      try {
-        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-          if (await DeviceMotionEvent.requestPermission() !== 'granted') return alert('未允許動作感應');
-        }
-        let last = 0;
-        window.addEventListener('devicemotion', e => {
-          if (document.getElementById('p2').style.display === 'none') return;
-          const acc = e.acceleration || e.accelerationIncludingGravity;
-          if (!acc) return;
-          if (Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0) > 22 && Date.now() - last > 240) {
-            last = Date.now();
-            applyHandStir((acc.x || 0) >= 0 ? 1 : -1, 14, true);
-          }
-        });
-        hShakeOk = true; document.getElementById('motionBtn').textContent = '✅ 搖手機已啟用'; applyHandStir(1, 10, true);
-      } catch (e) { alert('不支援動作感應'); }
+    document.getElementById('garaResetBtn').onclick = () => { ensureAudio(); initGara(); };
+    document.getElementById('garaCopyBtn').onclick = () => {
+      if (gDrawn.length !== 5) return alert('請先搖滿 5 顆彩球再複製！');
+      const f = gDrawn.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0'));
+      navigator.clipboard.writeText(`日本福引機 539：${f.join(', ')}`); alert(`已複製（由小到大）：${f.join(', ')}`);
     };
 
     setTab(1);
