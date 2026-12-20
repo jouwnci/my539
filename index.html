@@ -414,7 +414,7 @@
       <button type="button" class="tab-btn" id="t4">🔮 生日算號</button>
     </div>
 
-    <!-- 分頁 1：3D 透視圓柱風洞吸球機（直接切牌選號入艙，連續掉落不消失） -->
+    <!-- 分頁 1：3D 透視圓柱風洞吸球機（雙圈大球切號入艙） -->
     <div id="p1">
       <div class="card" style="padding:14px;">
         <div class="row">
@@ -428,13 +428,13 @@
         </div>
         <div class="sub-actions">
           <button type="button" class="btn-sub" id="windDrawAllBtn" disabled>⚡ 連吸 5 球（3秒）</button>
-          <button type="button" class="btn-sub" id="windResetBtn" style="color:var(--sky);border-color:rgba(143,199,232,0.45);font-weight:700;">🔍 選號切牌並入艙</button>
+          <button type="button" class="btn-sub" id="windResetBtn" style="color:var(--sky);border-color:rgba(143,199,232,0.45);font-weight:700;">🔍 選號切號並入艙</button>
           <button type="button" class="btn-sub" id="windCopyBtn">📋 複製紀錄</button>
         </div>
       </div>
     </div>
 
-    <!-- 分頁 2：日本福引機（直接切牌選號入筒） -->
+    <!-- 分頁 2：日本福引機（雙圈大球切號入筒） -->
     <div id="p2" style="display:none;">
       <div class="card" style="padding:14px;">
         <div class="row">
@@ -447,7 +447,7 @@
         </div>
         <div class="sub-actions">
           <button type="button" class="btn-sub" id="garaSpinAllBtn" disabled>⚡ 連搖 5 顆</button>
-          <button type="button" class="btn-sub" id="garaResetBtn" style="color:var(--gold);border-color:rgba(232,193,112,0.45);font-weight:700;">🔍 選號切牌並入筒</button>
+          <button type="button" class="btn-sub" id="garaResetBtn" style="color:var(--gold);border-color:rgba(232,193,112,0.45);font-weight:700;">🔍 選號切號並入筒</button>
           <button type="button" class="btn-sub" id="garaCopyBtn">📋 複製紀錄</button>
         </div>
       </div>
@@ -635,33 +635,42 @@
       }
     }
 
-    // ===== 共用：計算 39 顆切牌球座標 =====
+    // ===== 共用：雙圈大球座標（外圈 24 顆 + 內圈 15 顆 = 39 顆，球徑加大方便點選拖曳） =====
     function getCutPositions(w, h) {
-      const padX = 56, padY = 64, rw = w - padX * 2, rh = h - padY * 2, perim = (rw + rh) * 2;
+      const cx = w / 2, cy = h / 2;
       const arr = [];
-      for (let i = 1; i <= 39; i++) {
-        const dist = ((i - 1) / 39) * perim;
-        let x = padX, y = padY;
-        if (dist < rw) { x = padX + dist; y = padY; }
-        else if (dist < rw + rh) { x = padX + rw; y = padY + (dist - rw); }
-        else if (dist < rw * 2 + rh) { x = padX + rw - (dist - rw - rh); y = padY + rh; }
-        else { x = padX; y = padY + rh - (dist - rw * 2 - rh); }
-        arr.push({ num: i, x, y });
+      // 外圈：01～24 號（24 顆，每顆間隔 15°）
+      const outerCount = 24, outerR = 308;
+      for (let i = 0; i < outerCount; i++) {
+        const a = -Math.PI / 2 + (i / outerCount) * Math.PI * 2;
+        arr.push({ num: i + 1, x: cx + Math.cos(a) * outerR, y: cy + Math.sin(a) * outerR });
+      }
+      // 內圈：25～39 號（15 顆，每顆間隔 24°）
+      const innerCount = 15, innerR = 205;
+      for (let i = 0; i < innerCount; i++) {
+        const a = -Math.PI / 2 + (i / innerCount) * Math.PI * 2;
+        arr.push({ num: outerCount + i + 1, x: cx + Math.cos(a) * innerR, y: cy + Math.sin(a) * innerR });
       }
       return arr;
     }
 
-    // ===== 共用：切牌選擇與拖曳進艙覆蓋層 =====
+    // ===== 共用：切號選擇與拖曳進艙覆蓋層（雙圈大球） =====
     function drawCutDeckOverlay(ctx, w, h, dragState, drawBallFn, accentColor) {
       ctx.save();
-      ctx.fillStyle = 'rgba(10, 8, 16, 0.86)';
+      ctx.fillStyle = 'rgba(10, 8, 16, 0.88)';
       ctx.fillRect(0, 0, w, h);
+
+      // 淡色同心導引環
+      ctx.strokeStyle = 'rgba(244, 226, 190, 0.08)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, 308, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, 205, 0, Math.PI * 2); ctx.stroke();
 
       const pos = getCutPositions(w, h);
       pos.forEach(p => {
         const isPicked = dragState.num === p.num;
-        ctx.globalAlpha = isPicked ? 0.25 : 0.96;
-        drawBallFn(ctx, p.x, p.y, isPicked ? 24 : 20, p.num, false);
+        ctx.globalAlpha = isPicked ? 0.25 : 0.98;
+        drawBallFn(ctx, p.x, p.y, isPicked ? 33 : 30, p.num, false);
       });
 
       ctx.globalAlpha = 1;
@@ -670,25 +679,25 @@
       ctx.lineWidth = dragState.overCenter ? 6 : 4;
       ctx.setLineDash([12, 8]);
       ctx.beginPath();
-      ctx.arc(w / 2, h / 2, 86 * pulse, 0, Math.PI * 2);
+      ctx.arc(w / 2, h / 2, 108 * pulse, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = dragState.overCenter ? 'rgba(111, 208, 180, 0.16)' : 'rgba(255, 255, 255, 0.05)';
+      ctx.fillStyle = dragState.overCenter ? 'rgba(111, 208, 180, 0.18)' : 'rgba(255, 255, 255, 0.06)';
       ctx.beginPath();
-      ctx.arc(w / 2, h / 2, 82, 0, Math.PI * 2);
+      ctx.arc(w / 2, h / 2, 104, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = dragState.overCenter ? '#6fd0b4' : accentColor;
-      ctx.font = '800 26px -apple-system, sans-serif';
+      ctx.font = '900 28px "Noto Serif TC", -apple-system, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('✂️ 切牌進艙', w / 2, h / 2 - 12);
+      ctx.fillText('✂️ 切號進艙', w / 2, h / 2 - 14);
       ctx.fillStyle = '#f6efe3';
       ctx.font = '600 18px -apple-system, sans-serif';
-      ctx.fillText('點選或拖曳任一球至此', w / 2, h / 2 + 22);
+      ctx.fillText('點選或拖曳大球至此', w / 2, h / 2 + 24);
 
       if (dragState.active && dragState.num) {
-        drawBallFn(ctx, dragState.x, dragState.y, 34, dragState.num, true);
+        drawBallFn(ctx, dragState.x, dragState.y, 42, dragState.num, true);
       }
       ctx.restore();
     }
@@ -854,7 +863,7 @@
       finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
     };
 
-    // ==================== 共用：綁定「切牌觸控／拖曳進艙」互動 ====================
+    // ==================== 共用：綁定「切號觸控／拖曳進艙」互動 ====================
     function attachCutHandlers(cvs, isCutModeFn, dragState, onCommitStartNum) {
       function toCanvasPt(clientX, clientY) {
         const r = cvs.getBoundingClientRect();
@@ -869,13 +878,13 @@
         const pt = toCanvasPt(cx, cy);
         const pos = getCutPositions(cvs.width, cvs.height);
         for (const p of pos) {
-          if (Math.hypot(pt.x - p.x, pt.y - p.y) <= 32) {
+          if (Math.hypot(pt.x - p.x, pt.y - p.y) <= 36) {
             dragState.active = true;
             dragState.num = p.num;
             dragState.x = pt.x;
             dragState.y = pt.y;
             dragState.moved = false;
-            dragState.overCenter = Math.hypot(pt.x - cvs.width / 2, pt.y - cvs.height / 2) <= 105;
+            dragState.overCenter = Math.hypot(pt.x - cvs.width / 2, pt.y - cvs.height / 2) <= 120;
             playVerifyBeep(p.num);
             return;
           }
@@ -888,7 +897,7 @@
         if (Math.hypot(pt.x - dragState.x, pt.y - dragState.y) > 4) dragState.moved = true;
         dragState.x = pt.x;
         dragState.y = pt.y;
-        dragState.overCenter = Math.hypot(pt.x - cvs.width / 2, pt.y - cvs.height / 2) <= 105;
+        dragState.overCenter = Math.hypot(pt.x - cvs.width / 2, pt.y - cvs.height / 2) <= 120;
       }
       function onUp() {
         if (!dragState.active || !isCutModeFn()) return;
@@ -909,7 +918,7 @@
       window.addEventListener('mouseup', onUp);
     }
 
-    // ==================== 分頁 1：3D 透視圓柱風洞吸球機（直接切牌選號 -> 完整連續滑落進艙） ====================
+    // ==================== 分頁 1：3D 透視圓柱風洞吸球機（雙圈大球切號 -> 完整連續滑落進艙） ====================
     const wCvs = document.getElementById('windCanvas'), wCtx = wCvs.getContext('2d');
     const WCX = 370, CYL_RAD = 230, CYL_TOP_Y = 278, CYL_BOT_Y = 796, ELLIPSE_RY = 56;
     const TUBE_HW = 28, FUNNEL_Y = 532, TUBE_TOP_Y = 98;
@@ -985,9 +994,9 @@
       wReady = false; wLoadingActive = true; wCutMode = true;
       updateAirBtn();
       setWindControlsEnabled(false);
-      document.getElementById('windResetBtn').textContent = '🔄 重置並切牌';
+      document.getElementById('windResetBtn').textContent = '🔄 重置並切號';
       document.getElementById('windLoadBadge').style.color = '#e8c170';
-      document.getElementById('windLoadBadge').textContent = '✂️ 請切牌進艙';
+      document.getElementById('windLoadBadge').textContent = '✂️ 請切號進艙';
       updWindCount();
     }
 
@@ -1233,7 +1242,7 @@
     document.getElementById('windResetBtn').onclick = () => { ensureAudio(); initWind(); };
     document.getElementById('windCopyBtn').onclick = () => { if (wTray.length !== 5) return alert('請先抽滿 5 顆！'); const f = wTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')); navigator.clipboard.writeText(`3D風洞吸球機 539：${f.join(', ')}`); alert(`已複製：${f.join(', ')}`); };
 
-    // ==================== 分頁 2：日本福引機（直接切牌選號入筒） ====================
+    // ==================== 分頁 2：日本福引機（雙圈大球切號入筒） ====================
     const gCvs = document.getElementById('garaponCanvas'), gCtx = gCvs.getContext('2d');
     const GCX = 350, GCY = 345, GRAD = 210;
     const BALL_COLORS = [
@@ -1289,9 +1298,9 @@
       gPool = []; gLoadingBalls = [];
       gLoadCount = 0; gReady = false; gLoadingActive = true; gCutMode = true;
       setGaraControlsEnabled(false);
-      document.getElementById('garaResetBtn').textContent = '🔄 重置並切牌';
+      document.getElementById('garaResetBtn').textContent = '🔄 重置並切號';
       document.getElementById('garaLoadBadge').style.color = '#e8c170';
-      document.getElementById('garaLoadBadge').textContent = '✂️ 請切牌入筒';
+      document.getElementById('garaLoadBadge').textContent = '✂️ 請切號入筒';
       updGaraCount();
     }
 
@@ -1525,7 +1534,7 @@
     document.getElementById('garaSpinOneBtn').onclick = () => {
       if (!gReady) return;
       ensureAudio();
-      if ((gRollingBall ? 1 : 0) + gDrawn.length >= 5) return alert('托盤已滿 5 顆彩球！按「🔄 重置並切牌」可重新搖獎。');
+      if ((gRollingBall ? 1 : 0) + gDrawn.length >= 5) return alert('托盤已滿 5 顆彩球！按「🔄 重置並切號」可重新搖獎。');
       if (gRollingBall || gSpinGoal > 0) return;
       stopGaraAuto(); triggerGaraSpin();
     };
@@ -1552,7 +1561,6 @@
   (function () {
     const TAU = Math.PI * 2;
 
-    // ---------- 擬真彩球（兩台機器共用） ----------
     function realBall(ctx, x, y, r, num, c1, c2, c3, glow, depth) {
       ctx.save();
       ctx.shadowColor = glow ? 'rgba(255,225,150,0.9)' : 'rgba(0,0,0,0.55)';
@@ -1565,11 +1573,9 @@
 
       ctx.save();
       ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip();
-      // 底部反彈光
       g = ctx.createRadialGradient(x + r * .35, y + r * .8, 0, x + r * .35, y + r * .8, r * .8);
       g.addColorStop(0, 'rgba(255,240,210,.28)'); g.addColorStop(1, 'rgba(255,240,210,0)');
       ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-      // 號碼貼紙（帶弧面）
       ctx.translate(x - r * .05, y + r * .02); ctx.scale(1, .92);
       g = ctx.createRadialGradient(-r * .2, -r * .25, 0, 0, 0, r * .6);
       g.addColorStop(0, '#fffdf7'); g.addColorStop(1, '#d6cfbf');
@@ -1581,19 +1587,15 @@
       ctx.fillText(String(num).padStart(2, '0'), 0, r * .04);
       ctx.restore();
 
-      // 球面邊緣轉暗
       g = ctx.createRadialGradient(x, y, r * .6, x, y, r);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-      // 景深變暗
       if (depth < .62) { ctx.fillStyle = 'rgba(10,8,16,' + ((.62 - depth) * .6) + ')'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
-      // 柔光窗口反射
       ctx.save(); ctx.translate(x - r * .34, y - r * .42); ctx.rotate(-Math.PI / 4);
       g = ctx.createLinearGradient(0, -r * .24, 0, r * .24);
       g.addColorStop(0, 'rgba(255,255,255,.65)'); g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r * .42, r * .22, 0, 0, TAU); ctx.fill();
       ctx.restore();
-      // 銳利高光點
       ctx.fillStyle = 'rgba(255,255,255,.95)';
       ctx.beginPath(); ctx.arc(x - r * .46, y - r * .5, r * .07, 0, TAU); ctx.fill();
       ctx.restore();
@@ -1607,7 +1609,6 @@
       realBall(ctx, sx, sy, r, num, c1, c2, c3, !!glow, 1);
     };
 
-    // ---------- 風洞機：玻璃、金屬環、光線 ----------
     function ring(ctx, cx, cy, rx, ry, irx, iry) {
       ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
       ctx.moveTo(cx + irx, cy); ctx.ellipse(cx, cy, irx, iry, 0, 0, TAU);
@@ -1615,30 +1616,24 @@
     function windFX() {
       const L = WCX - CYL_RAD, R = WCX + CYL_RAD, H = CYL_BOT_Y - CYL_TOP_Y;
       wCtx.save();
-      // 玻璃弧面（兩側折射、中間透亮）
       let g = wCtx.createLinearGradient(L, 0, R, 0);
       g.addColorStop(0, 'rgba(200,225,255,.30)'); g.addColorStop(.06, 'rgba(200,225,255,.05)');
       g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(.94, 'rgba(200,225,255,.07)'); g.addColorStop(1, 'rgba(200,225,255,.32)');
       wCtx.fillStyle = g; wCtx.fillRect(L, CYL_TOP_Y, CYL_RAD * 2, H);
-      // 左側大面積窗框反光
       g = wCtx.createLinearGradient(L + 28, 0, L + 100, 0);
       g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.4, 'rgba(255,255,255,.30)'); g.addColorStop(1, 'rgba(255,255,255,0)');
       wCtx.fillStyle = g; wCtx.fillRect(L + 28, CYL_TOP_Y + 24, 72, H - 64);
-      // 右側細亮線
       wCtx.fillStyle = 'rgba(255,255,255,.45)'; wCtx.fillRect(R - 36, CYL_TOP_Y + 24, 4, H - 70);
       wCtx.fillStyle = 'rgba(255,255,255,.18)'; wCtx.fillRect(R - 52, CYL_TOP_Y + 40, 2, H - 100);
-      // 頂部金屬環（髮絲紋鋼）
       g = wCtx.createLinearGradient(L - 14, 0, R + 14, 0);
       [[0, '#5b5f68'], [.2, '#e9edf2'], [.42, '#9aa1ab'], [.6, '#f6f8fb'], [.85, '#7d848e'], [1, '#43474f']].forEach(s => g.addColorStop(s[0], s[1]));
       wCtx.fillStyle = g; ring(wCtx, WCX, CYL_TOP_Y, CYL_RAD + 14, ELLIPSE_RY + 7, CYL_RAD - 3, ELLIPSE_RY - 3);
       wCtx.fill('evenodd');
       wCtx.strokeStyle = 'rgba(255,255,255,.55)'; wCtx.lineWidth = 1.5;
       wCtx.beginPath(); wCtx.ellipse(WCX, CYL_TOP_Y, CYL_RAD + 14, ELLIPSE_RY + 7, 0, Math.PI, TAU); wCtx.stroke();
-      // 底部玻璃反光
       g = wCtx.createLinearGradient(0, CYL_BOT_Y - 70, 0, CYL_BOT_Y + ELLIPSE_RY);
       g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(180,215,255,.22)');
       wCtx.fillStyle = g; wCtx.fillRect(L, CYL_BOT_Y - 70, CYL_RAD * 2, 70);
-      // 背後攝影棚光暈（畫在所有東西後面）
       wCtx.globalCompositeOperation = 'destination-over';
       g = wCtx.createRadialGradient(WCX, 560, 40, WCX, 560, 480);
       g.addColorStop(0, 'rgba(120,150,200,.30)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1646,7 +1641,6 @@
       wCtx.restore();
     }
 
-    // ---------- 福引機：木紋、八角面打光、漆面反光 ----------
     function octPath(ctx, rad) {
       ctx.beginPath();
       for (let i = 0; i < 8; i++) {
@@ -1656,7 +1650,6 @@
       ctx.closePath();
     }
     function garaFX() {
-      // 機身投影（畫在後面）
       gCtx.save();
       gCtx.globalCompositeOperation = 'destination-over';
       gCtx.translate(GCX, GCY); gCtx.rotate(gAngle);
@@ -1666,10 +1659,8 @@
 
       gCtx.save();
       gCtx.translate(GCX, GCY); gCtx.rotate(gAngle);
-      // 只作用在木框環帶（排除中心福字圓盤）
       octPath(gCtx, GRAD); gCtx.moveTo(70, 0); gCtx.arc(0, 0, 70, 0, TAU);
       gCtx.clip('evenodd');
-      // 八個面依光源（左上）明暗不同
       for (let i = 0; i < 8; i++) {
         const a0 = i / 8 * TAU, a1 = (i + 1) / 8 * TAU, m = (a0 + a1) / 2 + gAngle;
         const lit = Math.cos(m - (-2.356));
@@ -1679,7 +1670,6 @@
         gCtx.lineTo(Math.cos(a1) * GRAD, Math.sin(a1) * GRAD); gCtx.lineTo(Math.cos(a1) * 72, Math.sin(a1) * 72);
         gCtx.closePath(); gCtx.fill();
       }
-      // 木紋
       gCtx.lineWidth = 1.6;
       for (let k = 0; k < 26; k++) {
         const y0 = -GRAD + k * (GRAD * 2 / 25);
@@ -1691,7 +1681,6 @@
         }
         gCtx.stroke();
       }
-      // 漆面斜向反光（固定在世界座標，轉動時會滑過）
       gCtx.rotate(-gAngle);
       const sg = gCtx.createLinearGradient(-GRAD, -GRAD, GRAD, GRAD);
       sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.32, 'rgba(255,245,220,.20)');
@@ -1699,7 +1688,6 @@
       gCtx.fillStyle = sg; gCtx.fillRect(-GRAD, -GRAD, GRAD * 2, GRAD * 2);
       gCtx.restore();
 
-      // 中心福字圓盤的立體感
       gCtx.save();
       gCtx.translate(GCX, GCY);
       gCtx.beginPath(); gCtx.arc(0, 0, 68, 0, TAU); gCtx.clip();
@@ -1709,7 +1697,6 @@
       gCtx.restore();
     }
 
-    // ---------- 掛進動畫迴圈 ----------
     const tw = window.tickWind, tg = window.tickGara;
     window.tickWind = function () { tw(); windFX(); };
     window.tickGara = function () { tg(); garaFX(); };
