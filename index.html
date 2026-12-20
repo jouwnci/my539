@@ -60,7 +60,7 @@
       <button type="button" class="tab-btn" id="t4">🔮 生日算號</button>
     </div>
 
-    <!-- 分頁 1：3D 透視圓柱風洞吸球機（先跑馬燈驗球一圈，再依序進艙） -->
+    <!-- 分頁 1：3D 透視圓柱風洞吸球機（跑馬燈驗球 -> 依序從頂部入口滑入進艙） -->
     <div id="p1">
       <div class="card" style="padding:14px;">
         <div class="row">
@@ -80,7 +80,7 @@
       </div>
     </div>
 
-    <!-- 分頁 2：日本福引機（先跑馬燈驗球一圈，再依序入筒） -->
+    <!-- 分頁 2：日本福引機（跑馬燈驗球 -> 依序從上方漏斗入口滑入八角筒） -->
     <div id="p2" style="display:none;">
       <div class="card" style="padding:14px;">
         <div class="row">
@@ -281,14 +281,13 @@
       }
     }
 
-    // 跑馬燈驗球繪製（在矩形四周依序排列 01~39 號球並逐顆高亮掃過）
+    // 跑馬燈驗球繪製（沿畫布四周繞一圈確認 01~39 號）
     function drawMarqueeOverlay(ctx, w, h, currentNum, drawBallFn, accentColor) {
       if (currentNum <= 0) return;
       ctx.save();
       ctx.fillStyle = 'rgba(6, 12, 24, 0.76)';
       ctx.fillRect(0, 0, w, h);
 
-      // 計算沿著畫布四周圓角矩形路徑的 39 個跑馬燈座標
       const padX = 56, padY = 64;
       const rw = w - padX * 2, rh = h - padY * 2;
       const perim = (rw + rh) * 2;
@@ -303,13 +302,10 @@
 
         const isActive = (i === currentNum);
         const isPassed = (i < currentNum);
-        const r = isActive ? 26 : 16;
-
         ctx.globalAlpha = isActive ? 1 : (isPassed ? 0.92 : 0.28);
-        drawBallFn(ctx, x, y, r, i, isActive);
+        drawBallFn(ctx, x, y, isActive ? 26 : 16, i, isActive);
       }
 
-      // 中央大顆當前驗球顯示
       ctx.globalAlpha = 1;
       ctx.fillStyle = accentColor;
       ctx.font = '800 24px -apple-system, sans-serif';
@@ -480,7 +476,7 @@
       finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
     };
 
-    // ==================== 分頁 1：3D 透視圓柱風洞吸球機（跑馬燈驗球 -> 39 球依序進艙） ====================
+    // ==================== 分頁 1：3D 透視圓柱風洞吸球機（跑馬燈驗球 -> 從頂部入口排隊滑入進艙） ====================
     const wCvs = document.getElementById('windCanvas'), wCtx = wCvs.getContext('2d');
     const WCX = 370, CYL_RAD = 230, CYL_TOP_Y = 278, CYL_BOT_Y = 796, ELLIPSE_RY = 56;
     const TUBE_HW = 28, FUNNEL_Y = 532, TUBE_TOP_Y = 98;
@@ -492,6 +488,7 @@
     let wBalls = [], suckedBall = null, wTray = [], wParticles = [];
     let airOn = false, suctionOn = false, wAutoTimer = null, wAutoRem = 0, wAid = null;
     let wVerifyTimer = null, wVerifyNum = 0, wLoadTimer = null, wLoadNext = 1, wReady = false;
+    let wEntryQueue = []; // 排隊從頂部入口滑入風洞艙的球
 
     function getRampY(x) {
       const t = Math.max(0, Math.min(1, (x - RAMP_X1) / (RAMP_X2 - RAMP_X1)));
@@ -522,39 +519,31 @@
     }
     initWindParticles();
 
+    // 階段 2：讓 01～39 依序從頂部入口滑道滑入並掉進圓柱艙
     function startWindDropSequence() {
       wVerifyNum = 0;
+      wEntryQueue = [];
       document.getElementById('windLoadBadge').textContent = '進球 0/39';
       wLoadTimer = setInterval(() => {
         if (wLoadNext > 39) {
           clearInterval(wLoadTimer); wLoadTimer = null;
-          wReady = true;
-          document.getElementById('windLoadBadge').textContent = '✅ 已就緒';
-          setWindControlsEnabled(true);
           return;
         }
-        const i = wLoadNext;
-        const ang = i * 2.39996;
-        const rad = 32 + Math.sqrt(i / 39) * (CYL_RAD - 68);
-        wBalls.push({
-          num: i,
-          x: Math.cos(ang) * rad * 0.55,
-          z: Math.sin(ang) * rad * 0.55,
-          y: CYL_TOP_Y + 26,
-          vx: (Math.random() - 0.5) * 4.5,
-          vz: (Math.random() - 0.5) * 4.5,
-          vy: 4.5
+        wEntryQueue.push({
+          num: wLoadNext,
+          x: 70, // 從左上入球滑道起點進場
+          y: 36,
+          vx: 11.5
         });
-        playBallClack(0.42);
-        document.getElementById('windLoadBadge').textContent = `進球 ${i}/39`;
+        playBallClack(0.35);
         wLoadNext++;
-      }, 75);
+      }, 95);
     }
 
-    // 階段 1：跑馬燈驗球一圈 -> 完成後自動進入階段 2 入艙
+    // 階段 1：跑馬燈驗球一圈 -> 完成後自動進入階段 2
     function initWind() {
       stopWindAuto(); stopWindTimers();
-      wBalls = []; suckedBall = null; wTray = []; suctionOn = false; airOn = false;
+      wBalls = []; suckedBall = null; wTray = []; wEntryQueue = []; suctionOn = false; airOn = false;
       wLoadNext = 1; wReady = false; wVerifyNum = 1;
       updateAirBtn();
       setWindControlsEnabled(false);
@@ -570,7 +559,7 @@
         wVerifyNum++;
         playVerifyBeep(wVerifyNum);
         document.getElementById('windLoadBadge').textContent = `驗球 ${wVerifyNum}/39`;
-      }, 58); // 跑馬燈繞一圈約 2.2 秒
+      }, 58);
     }
     initWind();
 
@@ -707,6 +696,46 @@
       wCtx.strokeStyle = 'rgba(255,255,255,0.92)'; wCtx.lineWidth = 5; wCtx.beginPath(); wCtx.moveTo(RAMP_X1, RAMP_Y1); wCtx.lineTo(RAMP_X2, RAMP_Y2); wCtx.stroke();
       wCtx.strokeStyle = 'rgba(255,255,255,0.58)'; wCtx.lineWidth = 2; wCtx.beginPath(); wCtx.ellipse(WCX, BOX_T + 14, 34, 9, 0, 0, Math.PI * 2); wCtx.stroke(); wCtx.restore();
 
+      // 入球滑道與漏斗入口（僅在進球中顯示）
+      if (!wReady && wVerifyNum === 0) {
+        wCtx.save();
+        wCtx.strokeStyle = 'rgba(125,211,252,0.85)'; wCtx.lineWidth = 10; wCtx.lineCap = 'round';
+        wCtx.beginPath(); wCtx.moveTo(45, 58); wCtx.lineTo(255, 58); wCtx.lineTo(WCX, 118); wCtx.stroke();
+        wCtx.fillStyle = 'rgba(14,165,233,0.45)';
+        wCtx.beginPath(); wCtx.moveTo(WCX - 38, 12); wCtx.lineTo(WCX + 38, 12); wCtx.lineTo(WCX + 26, 56); wCtx.lineTo(WCX - 26, 56); wCtx.closePath(); wCtx.fill();
+        wCtx.strokeStyle = '#7dd3fc'; wCtx.lineWidth = 2.5; wCtx.stroke();
+        wCtx.restore();
+
+        for (let i = wEntryQueue.length - 1; i >= 0; i--) {
+          const q = wEntryQueue[i];
+          q.x += q.vx;
+          if (q.x < 255) { q.y = 36; }
+          else { q.y = 36 + ((q.x - 255) / (WCX - 255)) * 74; }
+          draw3DBallSprite(wCtx, q.x, q.y, 19, q.num, 0.95, true);
+          if (q.x >= WCX) {
+            const ang = q.num * 2.39996;
+            const rad = 32 + Math.sqrt(q.num / 39) * (CYL_RAD - 68);
+            wBalls.push({
+              num: q.num,
+              x: Math.cos(ang) * rad * 0.55,
+              z: Math.sin(ang) * rad * 0.55,
+              y: CYL_TOP_Y + 26,
+              vx: (Math.random() - 0.5) * 4.5,
+              vz: (Math.random() - 0.5) * 4.5,
+              vy: 4.5
+            });
+            playBallClack(0.42);
+            document.getElementById('windLoadBadge').textContent = `進球 ${wBalls.length}/39`;
+            wEntryQueue.splice(i, 1);
+            if (wBalls.length >= 39) {
+              wReady = true;
+              document.getElementById('windLoadBadge').textContent = '✅ 已就緒';
+              setWindControlsEnabled(true);
+            }
+          }
+        }
+      }
+
       if (suckedBall) {
         suckedBall.y += suckedBall.vy; suckedBall.vy = Math.max(-18, suckedBall.vy - 0.5);
         draw3DBallSprite(wCtx, suckedBall.x, suckedBall.y, W_BR + 2, suckedBall.num, 0.96, true);
@@ -748,7 +777,6 @@
       draw3DVent(wCtx, WCX - CYL_RAD, BOT_VENT_Y1, BOT_VENT_Y2, true, true);
       draw3DVent(wCtx, WCX + CYL_RAD, BOT_VENT_Y1, BOT_VENT_Y2, false, true);
 
-      // 跑馬燈驗球遮罩
       if (wVerifyNum > 0) {
         drawMarqueeOverlay(wCtx, 740, 940, wVerifyNum, (c, x, y, r, n, glow) => draw3DBallSprite(c, x, y, r, n, 0.95, glow), '#7dd3fc');
       }
@@ -764,7 +792,7 @@
     document.getElementById('windResetBtn').onclick = () => { ensureAudio(); initWind(); };
     document.getElementById('windCopyBtn').onclick = () => { if (wTray.length !== 5) return alert('請先抽滿 5 顆！'); const f = wTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')); navigator.clipboard.writeText(`3D風洞吸球機 539：${f.join(', ')}`); alert(`已複製：${f.join(', ')}`); };
 
-    // ==================== 分頁 2：日本福引機（跑馬燈驗球 -> 39 球依序入筒） ====================
+    // ==================== 分頁 2：日本福引機（跑馬燈驗球 -> 依序從漏斗入口入筒） ====================
     const gCvs = document.getElementById('garaponCanvas'), gCtx = gCvs.getContext('2d');
     const GCX = 350, GCY = 345, GRAD = 210;
     const BALL_COLORS = [
@@ -789,31 +817,30 @@
       document.getElementById('garaSpinAllBtn').disabled = !ok;
     }
 
+    // 階段 2：排隊從上方入口漏斗滑進八角木筒
     function startGaraDropSequence() {
       gVerifyNum = 0;
       document.getElementById('garaLoadBadge').textContent = '入筒 0/39';
+      let nextN = 1;
       gLoadTimer = setInterval(() => {
-        if (gLoadCount >= 39) {
+        if (nextN > 39) {
           clearInterval(gLoadTimer); gLoadTimer = null;
-          gReady = true;
-          document.getElementById('garaLoadBadge').textContent = '✅ 已裝填 39 球';
-          setGaraControlsEnabled(true);
           return;
         }
-        gLoadCount++;
-        gPool.push(gLoadCount);
-        const col = BALL_COLORS[(gLoadCount - 1) % BALL_COLORS.length];
+        const col = BALL_COLORS[(nextN - 1) % BALL_COLORS.length];
         gLoadingBalls.push({
-          num: gLoadCount,
-          x: GCX + (Math.random() - 0.5) * 44,
+          num: nextN,
+          stage: 'slide',
+          x: 68,
           y: 34,
-          vy: 4.5 + Math.random() * 2,
-          r: 22,
+          vx: 11,
+          vy: 0,
+          r: 20,
           c1: col[0], c2: col[1], c3: col[2]
         });
         playWoodRattle();
-        document.getElementById('garaLoadBadge').textContent = `入筒 ${gLoadCount}/39`;
-      }, 75);
+        nextN++;
+      }, 95);
     }
 
     function initGara() {
@@ -942,11 +969,40 @@
       gCtx.strokeStyle = '#fef08a'; gCtx.lineWidth = 2; gCtx.stroke();
       gCtx.restore();
 
+      // 入筒滑道與漏斗（僅在進球時顯示）
+      if (!gReady && gVerifyNum === 0) {
+        gCtx.save();
+        gCtx.strokeStyle = 'rgba(253,224,71,0.8)'; gCtx.lineWidth = 9; gCtx.lineCap = 'round';
+        gCtx.beginPath(); gCtx.moveTo(45, 52); gCtx.lineTo(GCX, 52); gCtx.stroke();
+        gCtx.fillStyle = 'rgba(217, 119, 6, 0.9)';
+        gCtx.beginPath();
+        gCtx.moveTo(GCX - 52, 22); gCtx.lineTo(GCX + 52, 22);
+        gCtx.lineTo(GCX + 28, 76); gCtx.lineTo(GCX - 28, 76);
+        gCtx.closePath(); gCtx.fill();
+        gCtx.strokeStyle = '#fde047'; gCtx.lineWidth = 3; gCtx.stroke();
+        gCtx.restore();
+      }
+
       for (let i = gLoadingBalls.length - 1; i >= 0; i--) {
         const lb = gLoadingBalls[i];
-        lb.vy += 0.9; lb.y += lb.vy;
-        drawGaraBall(gCtx, lb.x, lb.y, lb.r, lb.num, lb.c1, lb.c2, lb.c3);
-        if (lb.y >= GCY - 60) gLoadingBalls.splice(i, 1);
+        if (lb.stage === 'slide') {
+          lb.x += lb.vx;
+          if (lb.x >= GCX) { lb.x = GCX; lb.stage = 'drop'; lb.vy = 5; }
+        } else {
+          lb.vy += 0.9; lb.y += lb.vy;
+        }
+        drawGaraBall(gCtx, lb.x, lb.y, lb.r, lb.num, lb.c1, lb.c2, lb.c3, true);
+        if (lb.stage === 'drop' && lb.y >= GCY - 60) {
+          gLoadCount++;
+          gPool.push(lb.num);
+          document.getElementById('garaLoadBadge').textContent = `入筒 ${gLoadCount}/39`;
+          gLoadingBalls.splice(i, 1);
+          if (gLoadCount >= 39) {
+            gReady = true;
+            document.getElementById('garaLoadBadge').textContent = '✅ 已裝填 39 球';
+            setGaraControlsEnabled(true);
+          }
+        }
       }
 
       gCtx.save();
@@ -982,17 +1038,6 @@
       gCtx.fillStyle = '#fde047'; gCtx.font = '900 58px serif'; gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle';
       gCtx.fillText('福', 0, 4);
       gCtx.restore();
-
-      if (!gReady && gVerifyNum === 0) {
-        gCtx.save();
-        gCtx.fillStyle = 'rgba(217, 119, 6, 0.85)';
-        gCtx.beginPath();
-        gCtx.moveTo(GCX - 58, 12); gCtx.lineTo(GCX + 58, 12);
-        gCtx.lineTo(GCX + 34, 72); gCtx.lineTo(GCX - 34, 72);
-        gCtx.closePath(); gCtx.fill();
-        gCtx.strokeStyle = '#fde047'; gCtx.lineWidth = 3; gCtx.stroke();
-        gCtx.restore();
-      }
 
       gCtx.save();
       gCtx.strokeStyle = '#7c2d12'; gCtx.lineWidth = 28; gCtx.lineCap = 'round';
@@ -1032,7 +1077,6 @@
         drawGaraBall(gCtx, b.x, b.y, b.r, b.num, b.c1, b.c2, b.c3);
       });
 
-      // 跑馬燈驗球遮罩
       if (gVerifyNum > 0) {
         drawMarqueeOverlay(gCtx, 740, 900, gVerifyNum, (c, x, y, r, n, glow) => {
           const col = BALL_COLORS[(n - 1) % BALL_COLORS.length];
