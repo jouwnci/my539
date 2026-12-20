@@ -24,7 +24,7 @@
     .badge { background:rgba(56,189,248,0.15); color:var(--accent2); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; }
     input { width:100%; padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.15); background:#0f172a; color:#fff; font-size:15px; margin:8px 0 12px; outline:none; }
     button.primary { width:100%; padding:13px; border:none; border-radius:14px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; font-size:15.5px; font-weight:700; cursor:pointer; }
-    button.primary:disabled { opacity:0.6; }
+    button.primary:disabled, button.btn-air:disabled, button.btn-sub:disabled { opacity:0.45; cursor:not-allowed; }
     .balls { display:flex; justify-content:space-between; gap:8px; margin:14px 0; }
     .ball { width:52px; height:52px; border-radius:50%; background:radial-gradient(circle at 30% 30%,#fef08a,#f59e0b 65%,#b45309); color:#0f172a; font-size:21px; font-weight:800; display:flex; align-items:center; justify-content:center; }
     .ball.empty { background:rgba(255,255,255,0.06); color:var(--muted); border:1px dashed rgba(255,255,255,0.2); }
@@ -60,40 +60,40 @@
       <button type="button" class="tab-btn" id="t4">🔮 生日算號</button>
     </div>
 
-    <!-- 分頁 1：3D 透視圓柱風洞吸球機（取滿 5 球自動關氣流） -->
+    <!-- 分頁 1：3D 透視圓柱風洞吸球機（含 39 球依序進艙儀式） -->
     <div id="p1">
       <div class="card" style="padding:14px;">
         <div class="row">
-          <span class="label">3D 風洞吸球機（<strong id="windCount" style="color:#fde047;">0</strong> / 5）</span>
+          <span class="label">3D 風洞吸球機（<strong id="windCount" style="color:#fde047;">0</strong> / 5）<span id="windLoadBadge" style="color:#38bdf8;font-size:12px;margin-left:6px;">進球 0/39</span></span>
           <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn1">🔊 音效開</button>
         </div>
         <canvas class="machine-canvas" id="windCanvas" width="740" height="940"></canvas>
         <div class="sub-actions" style="margin-top:12px;">
-          <button type="button" class="btn-air" id="airBtn">💨 氣流：關</button>
-          <button type="button" class="primary" style="flex:1.25;" id="windDrawOneBtn">🌬️ 吸球抽 1 碼</button>
+          <button type="button" class="btn-air" id="airBtn" disabled>💨 氣流：關</button>
+          <button type="button" class="primary" style="flex:1.25;" id="windDrawOneBtn" disabled>🌬️ 吸球抽 1 碼</button>
         </div>
         <div class="sub-actions">
-          <button type="button" class="btn-sub" id="windDrawAllBtn">⚡ 連吸 5 球（3秒）</button>
-          <button type="button" class="btn-sub" id="windResetBtn">🔄 重置</button>
+          <button type="button" class="btn-sub" id="windDrawAllBtn" disabled>⚡ 連吸 5 球（3秒）</button>
+          <button type="button" class="btn-sub" id="windResetBtn">🔄 重置並驗球</button>
           <button type="button" class="btn-sub" id="windCopyBtn">📋 複製紀錄</button>
         </div>
       </div>
     </div>
 
-    <!-- 分頁 2：日本福引機（ガラポン / 八角木頭手搖抽獎機） -->
+    <!-- 分頁 2：日本福引機（含 39 球依序入筒儀式） -->
     <div id="p2" style="display:none;">
       <div class="card" style="padding:14px;">
         <div class="row">
-          <span class="label">日本福引機（<strong id="garaCount" style="color:#fde047;">0</strong> / 5）</span>
+          <span class="label">日本福引機（<strong id="garaCount" style="color:#fde047;">0</strong> / 5）<span id="garaLoadBadge" style="color:#fde047;font-size:12px;margin-left:6px;">入筒 0/39</span></span>
           <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn2">🔊 音效開</button>
         </div>
         <canvas class="machine-canvas" id="garaponCanvas" width="740" height="900"></canvas>
         <div class="sub-actions" style="margin-top:12px;">
-          <button type="button" class="primary" id="garaSpinOneBtn">🏮 手搖出 1 顆彩球</button>
+          <button type="button" class="primary" id="garaSpinOneBtn" disabled>🏮 手搖出 1 顆彩球</button>
         </div>
         <div class="sub-actions">
-          <button type="button" class="btn-sub" id="garaSpinAllBtn">⚡ 連搖 5 顆</button>
-          <button type="button" class="btn-sub" id="garaResetBtn">🔄 重置</button>
+          <button type="button" class="btn-sub" id="garaSpinAllBtn" disabled>⚡ 連搖 5 顆</button>
+          <button type="button" class="btn-sub" id="garaResetBtn">🔄 重置並入筒</button>
           <button type="button" class="btn-sub" id="garaCopyBtn">📋 複製紀錄</button>
         </div>
       </div>
@@ -187,19 +187,18 @@
       osc.start(t); osc.stop(t + 0.06);
     }
 
-    // 福引機專屬：溫潤木珠滾動「ガラガラ」木敲聲
     function playWoodRattle() {
       const ctxA = ensureAudio();
       if (!ctxA) return;
       const now = performance.now();
-      if (now - lastWoodTime < 95) return;
+      if (now - lastWoodTime < 75) return;
       lastWoodTime = now;
       const t = ctxA.currentTime;
       const osc = ctxA.createOscillator(), gain = ctxA.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(290 + Math.random() * 140, t);
       osc.frequency.exponentialRampToValueAtTime(115, t + 0.06);
-      gain.gain.setValueAtTime(0.16, t);
+      gain.gain.setValueAtTime(0.15, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
       osc.connect(gain); gain.connect(ctxA.destination);
       osc.start(t); osc.stop(t + 0.07);
@@ -294,7 +293,10 @@
         document.getElementById('t' + i).classList.toggle('active', i === n);
       });
       if (n === 1) startWind(); else stopWind();
-      if (n === 2) startGara(); else stopGara();
+      if (n === 2) {
+        startGara();
+        if (!gLoadStarted) initGara();
+      } else stopGara();
       if (n === 3 && !draws.length) loadDraws();
     }
     [1,2,3,4].forEach(i => { document.getElementById('t' + i).onclick = () => setTab(i); });
@@ -419,7 +421,7 @@
       finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
     };
 
-    // ==================== 分頁 1：3D 透視圓柱風洞吸球機（取完 5 球自動關氣流） ====================
+    // ==================== 分頁 1：3D 透視圓柱風洞吸球機（含 39 球依序進艙儀式） ====================
     const wCvs = document.getElementById('windCanvas'), wCtx = wCvs.getContext('2d');
     const WCX = 370, CYL_RAD = 230, CYL_TOP_Y = 278, CYL_BOT_Y = 796, ELLIPSE_RY = 56;
     const TUBE_HW = 28, FUNNEL_Y = 532, TUBE_TOP_Y = 98;
@@ -430,6 +432,7 @@
 
     let wBalls = [], suckedBall = null, wTray = [], wParticles = [];
     let airOn = false, suctionOn = false, wAutoTimer = null, wAutoRem = 0, wAid = null;
+    let wLoadTimer = null, wLoadNext = 1, wReady = false;
 
     function getRampY(x) {
       const t = Math.max(0, Math.min(1, (x - RAMP_X1) / (RAMP_X2 - RAMP_X1)));
@@ -440,7 +443,13 @@
       b.textContent = airOn ? '💨 氣流：開' : '💨 氣流：關';
       b.classList.toggle('on', airOn);
     }
+    function setWindControlsEnabled(ok) {
+      document.getElementById('airBtn').disabled = !ok;
+      document.getElementById('windDrawOneBtn').disabled = !ok;
+      document.getElementById('windDrawAllBtn').disabled = !ok;
+    }
     function stopWindAuto() { if (wAutoTimer) { clearTimeout(wAutoTimer); wAutoTimer = null; } wAutoRem = 0; }
+    function stopWindLoad() { if (wLoadTimer) { clearInterval(wLoadTimer); wLoadTimer = null; } }
 
     function initWindParticles() {
       wParticles = [];
@@ -451,13 +460,40 @@
     }
     initWindParticles();
 
+    // 39 顆號碼球逐一掉入 3D 圓柱艙的進場儀式
     function initWind() {
-      stopWindAuto(); wBalls = []; suckedBall = null; wTray = []; suctionOn = false; airOn = false; updateAirBtn();
-      for (let i = 1; i <= 39; i++) {
-        const ang = i * 2.39996, rad = 28 + Math.sqrt(i / 39) * (CYL_RAD - 54);
-        wBalls.push({ num: i, x: Math.cos(ang) * rad, z: Math.sin(ang) * rad, y: CYL_BOT_Y - W_BR - Math.floor((i - 1) / 10) * 44, vx: (Math.random() - 0.5) * 2, vz: (Math.random() - 0.5) * 2, vy: 0 });
-      }
+      stopWindAuto(); stopWindLoad();
+      wBalls = []; suckedBall = null; wTray = []; suctionOn = false; airOn = false;
+      wLoadNext = 1; wReady = false;
+      updateAirBtn();
+      setWindControlsEnabled(false);
+      document.getElementById('windLoadBadge').textContent = '進球 0/39';
       updWindCount();
+
+      wLoadTimer = setInterval(() => {
+        if (wLoadNext > 39) {
+          stopWindLoad();
+          wReady = true;
+          document.getElementById('windLoadBadge').textContent = '✅ 已就緒';
+          setWindControlsEnabled(true);
+          return;
+        }
+        const i = wLoadNext;
+        const ang = i * 2.39996;
+        const rad = 32 + Math.sqrt(i / 39) * (CYL_RAD - 68);
+        wBalls.push({
+          num: i,
+          x: Math.cos(ang) * rad * 0.55,
+          z: Math.sin(ang) * rad * 0.55,
+          y: CYL_TOP_Y + 26,
+          vx: (Math.random() - 0.5) * 4.5,
+          vz: (Math.random() - 0.5) * 4.5,
+          vy: 4.5
+        });
+        playBallClack(0.42);
+        document.getElementById('windLoadBadge').textContent = `進球 ${i}/39`;
+        wLoadNext++;
+      }, 95); // 每 95ms 落入 1 顆，39 顆約 3.7 秒完成驗球進艙儀式
     }
     initWind();
 
@@ -500,7 +536,7 @@
       ctx.restore();
     }
 
-    function triggerWindSuction() { if (suckedBall || wTray.length >= 5) return; if (!airOn) { airOn = true; updateAirBtn(); playAirWhoosh(); } suctionOn = true; }
+    function triggerWindSuction() { if (!wReady || suckedBall || wTray.length >= 5) return; if (!airOn) { airOn = true; updateAirBtn(); playAirWhoosh(); } suctionOn = true; }
 
     function tickWind() {
       wCtx.clearRect(0, 0, 740, 940);
@@ -512,7 +548,8 @@
       const ringGrad = wCtx.createLinearGradient(WCX - CYL_RAD - 32, 0, WCX + CYL_RAD + 32, 0);
       ringGrad.addColorStop(0, '#1e293b'); ringGrad.addColorStop(0.28, '#cbd5e1'); ringGrad.addColorStop(0.5, '#ffffff'); ringGrad.addColorStop(0.72, '#94a3b8'); ringGrad.addColorStop(1, '#0f172a');
       wCtx.fillStyle = ringGrad; wCtx.beginPath(); wCtx.ellipse(WCX, CYL_BOT_Y + 14, CYL_RAD + 30, ELLIPSE_RY + 12, 0, 0, Math.PI * 2); wCtx.fill();
-      wCtx.fillStyle = airOn ? '#38bdf8' : '#ef4444'; wCtx.shadowColor = airOn ? '#38bdf8' : '#ef4444'; wCtx.shadowBlur = airOn ? 18 : 6;
+      wCtx.fillStyle = airOn ? '#38bdf8' : (wReady ? '#4ade80' : '#f59e0b');
+      wCtx.shadowColor = wCtx.fillStyle; wCtx.shadowBlur = 16;
       wCtx.beginPath(); wCtx.arc(WCX, 892, 7.5, 0, Math.PI * 2); wCtx.fill(); wCtx.shadowBlur = 0; wCtx.restore();
 
       wCtx.save();
@@ -638,43 +675,75 @@
 
     function startWind() { if (!wAid) wAid = requestAnimationFrame(tickWind); }
     function stopWind() { if (wAid) { cancelAnimationFrame(wAid); wAid = null; } }
-    document.getElementById('airBtn').onclick = () => { ensureAudio(); airOn = !airOn; updateAirBtn(); if (airOn) playAirWhoosh(); };
-    document.getElementById('windDrawOneBtn').onclick = () => { ensureAudio(); if (wTray.length + (suckedBall ? 1 : 0) >= 5) return alert('上方展示箱已經滿 5 顆號碼囉！'); if (suctionOn || suckedBall) return; stopWindAuto(); triggerWindSuction(); };
-    document.getElementById('windDrawAllBtn').onclick = () => { ensureAudio(); if ((suckedBall ? 1 : 0) + wTray.length >= 5) initWind(); if (suctionOn || suckedBall) return; wAutoRem = 5 - ((suckedBall ? 1 : 0) + wTray.length); triggerWindSuction(); };
+    document.getElementById('airBtn').onclick = () => { if (!wReady) return; ensureAudio(); airOn = !airOn; updateAirBtn(); if (airOn) playAirWhoosh(); };
+    document.getElementById('windDrawOneBtn').onclick = () => { ensureAudio(); if (!wReady) return; if (wTray.length + (suckedBall ? 1 : 0) >= 5) return alert('上方展示箱已經滿 5 顆號碼囉！'); if (suctionOn || suckedBall) return; stopWindAuto(); triggerWindSuction(); };
+    document.getElementById('windDrawAllBtn').onclick = () => { ensureAudio(); if (!wReady) return; if ((suckedBall ? 1 : 0) + wTray.length >= 5) { initWind(); return; } if (suctionOn || suckedBall) return; wAutoRem = 5 - ((suckedBall ? 1 : 0) + wTray.length); triggerWindSuction(); };
     document.getElementById('windResetBtn').onclick = () => { ensureAudio(); initWind(); };
     document.getElementById('windCopyBtn').onclick = () => { if (wTray.length !== 5) return alert('請先抽滿 5 顆！'); const f = wTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')); navigator.clipboard.writeText(`3D風洞吸球機 539：${f.join(', ')}`); alert(`已複製：${f.join(', ')}`); };
 
-    // ==================== 分頁 2：日本福引機（ガラポン 八角木頭手搖抽獎機） ====================
+    // ==================== 分頁 2：日本福引機（含 39 球依序入筒儀式） ====================
     const gCvs = document.getElementById('garaponCanvas'), gCtx = gCvs.getContext('2d');
     const GCX = 350, GCY = 345, GRAD = 210;
     const BALL_COLORS = [
-      ['#fef08a', '#f59e0b', '#78350f'], // 金黃（一等賞質感）
-      ['#fecaca', '#dc2626', '#7f1d1d'], // 朱紅
-      ['#bae6fd', '#0284c7', '#0c4a6e'], // 藍
-      ['#bbf7d0', '#16a34a', '#14532d'], // 綠
-      ['#f8fafc', '#cbd5e1', '#475569']  // 白珠
+      ['#fef08a', '#f59e0b', '#78350f'],
+      ['#fecaca', '#dc2626', '#7f1d1d'],
+      ['#bae6fd', '#0284c7', '#0c4a6e'],
+      ['#bbf7d0', '#16a34a', '#14532d'],
+      ['#f8fafc', '#cbd5e1', '#475569']
     ];
 
     let gAngle = 0, gVel = 0, gPool = [], gDrawn = [], gRollingBall = null;
     let gSpinGoal = 0, gAutoTimer = null, gAutoRem = 0, gAid = null;
+    let gLoadTimer = null, gLoadCount = 0, gReady = false, gLoadStarted = false, gLoadingBalls = [];
 
     function stopGaraAuto() { if (gAutoTimer) { clearTimeout(gAutoTimer); gAutoTimer = null; } gAutoRem = 0; }
-
-    function initGara() {
-      stopGaraAuto();
-      gAngle = 0; gVel = 0; gSpinGoal = 0; gRollingBall = null; gDrawn = [];
-      gPool = [];
-      for (let i = 1; i <= 39; i++) gPool.push(i);
-      updGaraCount();
+    function stopGaraLoad() { if (gLoadTimer) { clearInterval(gLoadTimer); gLoadTimer = null; } }
+    function setGaraControlsEnabled(ok) {
+      document.getElementById('garaSpinOneBtn').disabled = !ok;
+      document.getElementById('garaSpinAllBtn').disabled = !ok;
     }
-    initGara();
+
+    // 39 顆福引彩球依序從上方投入八角木筒的儀式
+    function initGara() {
+      stopGaraAuto(); stopGaraLoad();
+      gLoadStarted = true;
+      gAngle = 0; gVel = 0; gSpinGoal = 0; gRollingBall = null; gDrawn = [];
+      gPool = []; gLoadingBalls = [];
+      gLoadCount = 0; gReady = false;
+      setGaraControlsEnabled(false);
+      document.getElementById('garaLoadBadge').textContent = '入筒 0/39';
+      updGaraCount();
+
+      gLoadTimer = setInterval(() => {
+        if (gLoadCount >= 39) {
+          stopGaraLoad();
+          gReady = true;
+          document.getElementById('garaLoadBadge').textContent = '✅ 已裝填 39 球';
+          setGaraControlsEnabled(true);
+          return;
+        }
+        gLoadCount++;
+        gPool.push(gLoadCount);
+        const col = BALL_COLORS[(gLoadCount - 1) % BALL_COLORS.length];
+        gLoadingBalls.push({
+          num: gLoadCount,
+          x: GCX + (Math.random() - 0.5) * 44,
+          y: 34,
+          vy: 4.5 + Math.random() * 2,
+          r: 22,
+          c1: col[0], c2: col[1], c3: col[2]
+        });
+        playWoodRattle();
+        document.getElementById('garaLoadBadge').textContent = `入筒 ${gLoadCount}/39`;
+      }, 90);
+    }
 
     function updGaraCount() {
       document.getElementById('garaCount').textContent = Math.min(5, (gRollingBall ? 1 : 0) + gDrawn.length);
     }
 
     function ejectOneGaraBall() {
-      if (gRollingBall || gDrawn.length >= 5 || gPool.length === 0) return;
+      if (!gReady || gRollingBall || gDrawn.length >= 5 || gPool.length === 0) return;
       const idx = Math.floor(Math.random() * gPool.length);
       const num = gPool.splice(idx, 1)[0];
       const col = BALL_COLORS[gDrawn.length % BALL_COLORS.length];
@@ -693,21 +762,20 @@
     }
 
     function triggerGaraSpin() {
-      if (gRollingBall || gDrawn.length >= 5) return;
+      if (!gReady || gRollingBall || gDrawn.length >= 5) return;
       ensureAudio();
-      gSpinGoal = 1.0; // 設定旋轉觸發，讓八角筒轉超過約 1.1 圈後自然吐出 1 顆球
+      gSpinGoal = 1.0;
       gVel = 0.24;
     }
 
-    // 觸控畫圈轉動手搖把
     let gDrag = false, gLastAng = null, gAccum = 0;
     function getGaraAng(cx, cy) {
       const r = gCvs.getBoundingClientRect();
       return Math.atan2((cy - r.top) * (gCvs.height / r.height) - GCY, (cx - r.left) * (gCvs.width / r.width) - GCX);
     }
-    function startGDrag(cx, cy) { ensureAudio(); gDrag = true; gLastAng = getGaraAng(cx, cy); }
+    function startGDrag(cx, cy) { if (!gReady) return; ensureAudio(); gDrag = true; gLastAng = getGaraAng(cx, cy); }
     function moveGDrag(cx, cy) {
-      if (!gDrag || gLastAng === null) return;
+      if (!gDrag || !gReady || gLastAng === null) return;
       const a = getGaraAng(cx, cy);
       let da = a - gLastAng;
       if (da > Math.PI) da -= Math.PI * 2;
@@ -718,10 +786,7 @@
       if (Math.abs(da) > 0.04) playWoodRattle();
       if (!gRollingBall && gDrawn.length < 5) {
         gAccum += Math.abs(da);
-        if (gAccum > Math.PI * 1.4) { // 手動轉約 0.7 圈就自然吐出 1 顆彩球
-          gAccum = 0;
-          ejectOneGaraBall();
-        }
+        if (gAccum > Math.PI * 1.4) { gAccum = 0; ejectOneGaraBall(); }
       }
     }
     function endGDrag() { gDrag = false; gLastAng = null; }
@@ -750,26 +815,21 @@
     function tickGara() {
       gCtx.clearRect(0, 0, 740, 900);
 
-      // 更新自動轉動動畫
       if (!gDrag) {
         gAngle += gVel;
         if (Math.abs(gVel) > 0.06) playWoodRattle();
         if (gSpinGoal > 0) {
           gSpinGoal -= Math.abs(gVel) * 0.16;
-          if (gSpinGoal <= 0) {
-            gSpinGoal = 0;
-            ejectOneGaraBall();
-          }
+          if (gSpinGoal <= 0) { gSpinGoal = 0; ejectOneGaraBall(); }
         }
         gVel *= 0.965;
       }
 
-      // 1. 底部原木托盤展示架（接住滾出的 5 顆福引彩球）
+      // 1. 底部原木托盤展示架
       gCtx.save();
       const trayG = gCtx.createLinearGradient(0, 710, 0, 860);
       trayG.addColorStop(0, '#7c2d12'); trayG.addColorStop(0.5, '#431407'); trayG.addColorStop(1, '#260b03');
-      gCtx.fillStyle = trayG;
-      gCtx.fillRect(55, 725, 630, 125);
+      gCtx.fillStyle = trayG; gCtx.fillRect(55, 725, 630, 125);
       gCtx.strokeStyle = '#d97706'; gCtx.lineWidth = 4; gCtx.strokeRect(55, 725, 630, 125);
       for (let s = 0; s < 5; s++) {
         gCtx.strokeStyle = 'rgba(253,224,71,0.22)'; gCtx.lineWidth = 2; gCtx.setLineDash([5, 4]);
@@ -779,36 +839,39 @@
       gCtx.fillText('🏆 開獎福引托盤', 370, 878);
       gCtx.restore();
 
-      // 2. 後方木質 A 字支架（支撐八角木筒）
+      // 2. 後方木質 A 字底座
       gCtx.save();
-      gCtx.fillStyle = '#5c2d16';
-      gCtx.fillRect(105, 675, 490, 28);
+      gCtx.fillStyle = '#5c2d16'; gCtx.fillRect(105, 675, 490, 28);
       gCtx.strokeStyle = '#b45309'; gCtx.lineWidth = 3; gCtx.strokeRect(105, 675, 490, 28);
       gCtx.restore();
 
-      // 3. 黃銅出球斜槽（位於八角木筒下方，球會沿此滾進托盤）
+      // 3. 黃銅出球斜槽
       gCtx.save();
       const chG = gCtx.createLinearGradient(GCX - 20, GCY + GRAD, GCX + 120, 725);
       chG.addColorStop(0, '#f59e0b'); chG.addColorStop(1, '#78350f');
       gCtx.fillStyle = chG;
-      gCtx.beginPath();
-      gCtx.moveTo(GCX - 18, GCY + GRAD - 10);
-      gCtx.lineTo(GCX + 54, GCY + GRAD - 10);
-      gCtx.lineTo(GCX + 85, 728);
-      gCtx.lineTo(GCX - 10, 728);
-      gCtx.closePath(); gCtx.fill();
+      gCtx.beginPath(); gCtx.moveTo(GCX - 18, GCY + GRAD - 10); gCtx.lineTo(GCX + 54, GCY + GRAD - 10); gCtx.lineTo(GCX + 85, 728); gCtx.lineTo(GCX - 10, 728); gCtx.closePath(); gCtx.fill();
       gCtx.strokeStyle = '#fef08a'; gCtx.lineWidth = 2; gCtx.stroke();
       gCtx.restore();
 
-      // 4. 八角木頭轉筒本體（隨 gAngle 旋轉）
+      // 4. 進球儀式中的彩球（從上方入球漏斗掉落進八角木筒）
+      for (let i = gLoadingBalls.length - 1; i >= 0; i--) {
+        const lb = gLoadingBalls[i];
+        lb.vy += 0.9;
+        lb.y += lb.vy;
+        drawGaraBall(lb.x, lb.y, lb.r, lb.num, lb.c1, lb.c2, lb.c3);
+        if (lb.y >= GCY - 60) {
+          gLoadingBalls.splice(i, 1);
+        }
+      }
+
+      // 5. 八角木頭轉筒本體
       gCtx.save();
       gCtx.translate(GCX, GCY);
       gCtx.rotate(gAngle);
 
       const octGrad = gCtx.createRadialGradient(-45, -55, 20, 0, 0, GRAD);
-      octGrad.addColorStop(0, '#d97706');
-      octGrad.addColorStop(0.55, '#92400e');
-      octGrad.addColorStop(1, '#451a03');
+      octGrad.addColorStop(0, '#d97706'); octGrad.addColorStop(0.55, '#92400e'); octGrad.addColorStop(1, '#451a03');
       gCtx.fillStyle = octGrad;
 
       gCtx.beginPath();
@@ -819,64 +882,57 @@
       }
       gCtx.closePath(); gCtx.fill();
 
-      // 黃銅邊框護片與木紋分格線
       gCtx.strokeStyle = '#fbbf24'; gCtx.lineWidth = 9; gCtx.stroke();
       gCtx.strokeStyle = '#451a03'; gCtx.lineWidth = 4;
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
         gCtx.beginPath(); gCtx.moveTo(0, 0); gCtx.lineTo(Math.cos(a) * GRAD, Math.sin(a) * GRAD); gCtx.stroke();
-        // 黃銅邊角鉚釘
         gCtx.fillStyle = '#fef08a';
         gCtx.beginPath(); gCtx.arc(Math.cos(a) * (GRAD - 18), Math.sin(a) * (GRAD - 18), 5.5, 0, Math.PI * 2); gCtx.fill();
       }
 
-      // 八角木筒頂點「單一黃銅出球孔」標記
-      gCtx.fillStyle = '#0f172a';
-      gCtx.beginPath(); gCtx.arc(0, GRAD - 24, 24, 0, Math.PI * 2); gCtx.fill();
+      gCtx.fillStyle = '#0f172a'; gCtx.beginPath(); gCtx.arc(0, GRAD - 24, 24, 0, Math.PI * 2); gCtx.fill();
       gCtx.strokeStyle = '#fde047'; gCtx.lineWidth = 4; gCtx.stroke();
 
-      // 中央「福」字金章圓盤
       gCtx.fillStyle = '#7c2d12'; gCtx.beginPath(); gCtx.arc(0, 0, 68, 0, Math.PI * 2); gCtx.fill();
       gCtx.strokeStyle = '#fde047'; gCtx.lineWidth = 6; gCtx.stroke();
       gCtx.fillStyle = '#fde047'; gCtx.font = '900 58px serif'; gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle';
       gCtx.fillText('福', 0, 4);
-
       gCtx.restore();
 
-      // 5. 前方木質 A 字主支架與黃銅手搖把（覆蓋在中央軸心前）
+      // 6. 上方入球儀式提示（僅在入筒中顯示木頭漏斗）
+      if (!gReady) {
+        gCtx.save();
+        gCtx.fillStyle = 'rgba(217, 119, 6, 0.85)';
+        gCtx.beginPath();
+        gCtx.moveTo(GCX - 58, 12); gCtx.lineTo(GCX + 58, 12);
+        gCtx.lineTo(GCX + 34, 72); gCtx.lineTo(GCX - 34, 72);
+        gCtx.closePath(); gCtx.fill();
+        gCtx.strokeStyle = '#fde047'; gCtx.lineWidth = 3; gCtx.stroke();
+        gCtx.restore();
+      }
+
+      // 7. 前方木質 A 字主支架與黃銅手搖把
       gCtx.save();
       gCtx.strokeStyle = '#7c2d12'; gCtx.lineWidth = 28; gCtx.lineCap = 'round';
       gCtx.beginPath(); gCtx.moveTo(155, 680); gCtx.lineTo(GCX, GCY); gCtx.lineTo(545, 680); gCtx.stroke();
       gCtx.strokeStyle = '#b45309'; gCtx.lineWidth = 4;
       gCtx.beginPath(); gCtx.moveTo(155, 680); gCtx.lineTo(GCX, GCY); gCtx.lineTo(545, 680); gCtx.stroke();
 
-      // 黃銅曲柄手搖把（跟著轉動）
-      const hx = GCX + Math.cos(gAngle) * 145;
-      const hy = GCY + Math.sin(gAngle) * 145;
+      const hx = GCX + Math.cos(gAngle) * 145, hy = GCY + Math.sin(gAngle) * 145;
       gCtx.strokeStyle = '#fbbf24'; gCtx.lineWidth = 14; gCtx.lineCap = 'round';
       gCtx.beginPath(); gCtx.moveTo(GCX, GCY); gCtx.lineTo(hx, hy); gCtx.stroke();
-      gCtx.fillStyle = '#dc2626'; // 紅色木質手握把
-      gCtx.beginPath(); gCtx.arc(hx, hy, 22, 0, Math.PI * 2); gCtx.fill();
+      gCtx.fillStyle = '#dc2626'; gCtx.beginPath(); gCtx.arc(hx, hy, 22, 0, Math.PI * 2); gCtx.fill();
       gCtx.strokeStyle = '#fef08a'; gCtx.lineWidth = 3; gCtx.stroke();
       gCtx.fillStyle = '#f59e0b'; gCtx.beginPath(); gCtx.arc(GCX, GCY, 18, 0, Math.PI * 2); gCtx.fill();
       gCtx.restore();
 
-      // 6. 滾落中的福引彩球
+      // 8. 滾落中的福引彩球
       if (gRollingBall) {
-        gRollingBall.vy += 1.25;
-        gRollingBall.y += gRollingBall.vy;
-        gRollingBall.x += gRollingBall.vx;
+        gRollingBall.vy += 1.25; gRollingBall.y += gRollingBall.vy; gRollingBall.x += gRollingBall.vx;
         if (gRollingBall.y >= 788) {
-          const slot = gRollingBall.slot;
-          const tx = 135 + slot * 116;
-          gDrawn.push({
-            num: gRollingBall.num,
-            x: gRollingBall.x,
-            y: 788,
-            tx,
-            r: 38,
-            c1: gRollingBall.c1, c2: gRollingBall.c2, c3: gRollingBall.c3
-          });
+          const slot = gRollingBall.slot, tx = 135 + slot * 116;
+          gDrawn.push({ num: gRollingBall.num, x: gRollingBall.x, y: 788, tx, r: 38, c1: gRollingBall.c1, c2: gRollingBall.c2, c3: gRollingBall.c3 });
           gRollingBall = null;
           if (gDrawn.length === 5) {
             stopGaraAuto();
@@ -891,7 +947,7 @@
         }
       }
 
-      // 7. 已停入托盤的 5 顆福引獎球
+      // 9. 已停入托盤的 5 顆福引獎球
       gDrawn.forEach(b => {
         b.x += (b.tx - b.x) * 0.16;
         drawGaraBall(b.x, b.y, b.r, b.num, b.c1, b.c2, b.c3);
@@ -904,15 +960,16 @@
     function stopGara() { if (gAid) { cancelAnimationFrame(gAid); gAid = null; } }
 
     document.getElementById('garaSpinOneBtn').onclick = () => {
+      if (!gReady) return;
       ensureAudio();
-      if ((gRollingBall ? 1 : 0) + gDrawn.length >= 5) return alert('托盤已滿 5 顆彩球！按「🔄 重置」可重新搖獎。');
+      if ((gRollingBall ? 1 : 0) + gDrawn.length >= 5) return alert('托盤已滿 5 顆彩球！按「🔄 重置並入筒」可重新搖獎。');
       if (gRollingBall || gSpinGoal > 0) return;
-      stopGaraAuto();
-      triggerGaraSpin();
+      stopGaraAuto(); triggerGaraSpin();
     };
     document.getElementById('garaSpinAllBtn').onclick = () => {
+      if (!gReady) return;
       ensureAudio();
-      if ((gRollingBall ? 1 : 0) + gDrawn.length >= 5) initGara();
+      if ((gRollingBall ? 1 : 0) + gDrawn.length >= 5) { initGara(); return; }
       if (gRollingBall || gSpinGoal > 0) return;
       gAutoRem = 5 - ((gRollingBall ? 1 : 0) + gDrawn.length);
       triggerGaraSpin();
