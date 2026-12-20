@@ -400,12 +400,111 @@
       }
     }
   </style>
+  <meta name="theme-color" content="#4a0a10" />
+
+  <style id="fortune-theme">
+    :root{
+      --bg:#2a0508; --bg2:#4a0a10; --line:rgba(255,215,106,.28);
+      --gold:#ffd76a; --gold2:#d99a1e; --lacquer:#c4161c; --lacquer2:#7a0c12;
+      --jade:#5fe0b0; --sky:#9fd3ef; --text:#fff3d6; --muted:#e0bfa4;
+      --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+    }
+    body{
+      background:
+        radial-gradient(90% 40% at 50% -5%,rgba(255,176,60,.28),rgba(255,176,60,0) 70%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23ffd76a' stroke-opacity='.075' stroke-width='1.2'%3E%3Ccircle cx='16' cy='16' r='9'/%3E%3Crect x='13' y='13' width='6' height='6'/%3E%3Ccircle cx='48' cy='48' r='9'/%3E%3Crect x='45' y='45' width='6' height='6'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(180deg,#5a0b12,#3a070c 45%,#1f0407);
+      background-attachment:fixed;
+    }
+    /* 標題 */
+    header{position:relative;padding:22px 0 10px}
+    header .head-sub{font-size:13px;letter-spacing:.3em;color:var(--gold);opacity:.9}
+    header h1{
+      margin:4px 0 0;font-size:38px;font-weight:900;letter-spacing:.16em;padding-left:.16em;
+      background:linear-gradient(180deg,#fff6c9 0%,#ffd76a 45%,#d99a1e 100%);
+      -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+      filter:drop-shadow(0 2px 0 #5a0a10) drop-shadow(0 0 16px rgba(255,190,70,.4));
+    }
+    header p{margin-top:8px;color:var(--muted)}
+    .head-rule{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
+    .head-rule i{display:block;width:84px;height:1px;background:linear-gradient(90deg,rgba(255,215,106,0),var(--gold))}
+    .head-rule i:last-child{transform:scaleX(-1)}
+    .head-rule b{font-size:16px}
+    .lantern{position:absolute;top:-6px;font-size:40px;line-height:1;transform-origin:50% -14px;animation:sway 4.4s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+    .lantern::before{content:"";position:absolute;left:50%;top:-16px;width:2px;height:16px;background:var(--gold2)}
+    .lantern.l{left:2px}
+    .lantern.r{right:2px;animation-delay:-2.2s}
+    @keyframes sway{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-5deg)}}
+    /* 分頁 */
+    .tabs{background:linear-gradient(180deg,rgba(122,12,18,.92),rgba(70,8,14,.92));border:1px solid rgba(255,215,106,.45);box-shadow:0 6px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,230,160,.2)}
+    .tab-btn{color:#e8c9a8}
+    .tab-btn.active{background:linear-gradient(180deg,#ffe28a,#f2b134 55%,#c98614);color:#5a0a10;box-shadow:0 2px 12px rgba(255,190,70,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+    /* 卡片：描金雙框＋角飾 */
+    .card{
+      position:relative;
+      background:linear-gradient(180deg,rgba(104,13,22,.86),rgba(58,8,14,.92));
+      border:1px solid rgba(255,215,106,.4);outline:1px solid rgba(255,215,106,.16);outline-offset:-7px;
+      box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,230,160,.16);
+    }
+    .card::before,.card::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--gold);opacity:.85;pointer-events:none}
+    .card::before{top:5px;left:5px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+    .card::after{bottom:5px;right:5px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+    .label{color:var(--muted)}
+    .label strong{color:var(--gold);text-shadow:0 0 10px rgba(255,190,70,.5)}
+    .badge{background:rgba(255,215,106,.14);border-color:rgba(255,215,106,.5);color:var(--gold)}
+    input{background:rgba(30,4,8,.6);border-color:rgba(255,215,106,.25)}
+    input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,215,106,.2)}
+    details summary{color:var(--gold)!important}
+    /* 按鈕：主＝金元寶，次＝描金 */
+    button.primary{
+      background:linear-gradient(180deg,#fff0a8 0%,#ffd04d 38%,#e9a21f 70%,#b8730f 100%);
+      color:#5a0a10;font-weight:900;letter-spacing:.06em;
+      box-shadow:0 6px 0 #7a4a08,0 10px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.75);
+      margin-bottom:6px;transition:transform .1s,box-shadow .1s;
+    }
+    button.primary:active{transform:translateY(5px);box-shadow:0 1px 0 #7a4a08,0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+    button.primary:disabled{box-shadow:0 6px 0 #5a3a08;opacity:.45}
+    .btn-sub{background:rgba(255,215,106,.08);border:1px solid rgba(255,215,106,.4);color:var(--text)}
+    .btn-air{background:rgba(159,211,239,.1);border-color:rgba(159,211,239,.5);color:var(--sky)}
+    .btn-del{background:rgba(255,215,106,.1);border-color:rgba(255,215,106,.4);color:var(--gold)}
+    #clearHistBtn,.history-item .btn-del{background:rgba(0,0,0,.25);border-color:rgba(255,140,120,.5);color:#ffb4a4}
+    /* 結果球＝金幣 */
+    .ball{
+      position:relative;color:#5a0a10;font-weight:900;
+      background:radial-gradient(circle at 32% 28%,#fff6c9 0%,#ffd45a 42%,#d99a1e 78%,#a56a10 100%);
+      border:2px solid #fff0a8;
+      box-shadow:0 6px 12px rgba(0,0,0,.5),inset 0 0 0 4px rgba(150,90,10,.35),inset 0 -3px 6px rgba(120,60,0,.4);
+    }
+    .ball::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px solid rgba(120,60,0,.45);pointer-events:none}
+    .ball.empty{background:rgba(0,0,0,.2);border:1.5px dashed rgba(255,215,106,.35);color:var(--muted);box-shadow:none}
+    .ball.empty::before{display:none}
+    .ai-note{background:rgba(30,4,8,.55);border-left:3px solid var(--gold);color:#fbe9c8}
+    .pool-ball{background:rgba(30,4,8,.5);border-color:rgba(255,215,106,.25);color:var(--text)}
+    .pool-ball.selected{background:linear-gradient(180deg,#ffe28a,#e9a21f);color:#5a0a10;border-color:#fff0a8;box-shadow:0 4px 14px rgba(255,190,70,.45)}
+    .draw-row{border-bottom-color:rgba(255,215,106,.12)}
+    .draw-chip{background:rgba(255,215,106,.14);color:var(--gold)}
+    .history-item{border-bottom-color:rgba(255,215,106,.12)}
+    /* 機台外框：金邊紅木展示窗 */
+    canvas.machine-canvas{
+      border-radius:18px;border:2px solid #e9b94a;
+      background:radial-gradient(ellipse at 50% 22%,#7a1e26 0%,#3c0c13 55%,#170407 100%);
+      box-shadow:0 0 0 3px #4a0810,0 0 0 4px rgba(255,215,106,.5),0 18px 40px rgba(0,0,0,.6),0 0 34px rgba(255,170,60,.2),inset 0 2px 16px rgba(255,220,150,.16);
+    }
+    #garaponCanvas{border-color:#e9b94a;background:radial-gradient(ellipse at 50% 20%,#842020 0%,#35090b 58%,#140404 100%)}
+    /* 頁尾 */
+    .fortune-foot{text-align:center;padding:6px 0 0;color:var(--gold);font-family:var(--serif);letter-spacing:.2em;font-size:14px}
+    .fortune-foot small{display:block;margin-top:8px;font-family:-apple-system,"PingFang TC",sans-serif;letter-spacing:.04em;font-size:11px;color:var(--muted);opacity:.8}
+    @media (prefers-reduced-motion:reduce){.lantern{animation:none}}
+  </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>✨ AI 幸運 539 助手</h1>
+      <span class="lantern l">🏮</span><span class="lantern r">🏮</span>
+      <div class="head-sub">AI 幸運 539 助手</div>
+      <h1>招財進寶</h1>
       <p>3D 風洞機 × 日本福引機 × 近10期 × 生日推演</p>
+      <div class="head-rule"><i></i><b>🪙</b><i></i></div>
     </header>
     <div class="tabs">
       <button type="button" class="tab-btn active" id="t1">🌬️ 風洞機</button>
@@ -503,6 +602,7 @@
       <div class="row"><span class="label">最近運算紀錄</span><button type="button" class="btn-del" id="clearHistBtn">🗑️ 清空全部</button></div>
       <div id="histList"></div>
     </div>
+    <footer class="fortune-foot">財源廣進 · 好運連連<small>僅供娛樂參考，請理性購彩</small></footer>
   </div>
 
   <script>
@@ -1636,7 +1736,7 @@
       wCtx.fillStyle = g; wCtx.fillRect(L, CYL_BOT_Y - 70, CYL_RAD * 2, 70);
       wCtx.globalCompositeOperation = 'destination-over';
       g = wCtx.createRadialGradient(WCX, 560, 40, WCX, 560, 480);
-      g.addColorStop(0, 'rgba(120,150,200,.30)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      g.addColorStop(0, 'rgba(255,190,90,.24)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       wCtx.fillStyle = g; wCtx.fillRect(0, 0, 740, 940);
       wCtx.restore();
     }
@@ -1700,6 +1800,58 @@
     const tw = window.tickWind, tg = window.tickGara;
     window.tickWind = function () { tw(); windFX(); };
     window.tickGara = function () { tg(); garaFX(); };
+  })();
+  </script>
+
+  <script>
+  /* ===== 招財特效：開獎金幣雨（只在完成一組號碼時觸發） ===== */
+  (function () {
+    const cv = document.createElement('canvas');
+    Object.assign(cv.style, { position:'fixed', left:0, top:0, width:'100%', height:'100%', pointerEvents:'none', zIndex:60 });
+    document.body.appendChild(cv);
+    const cx = cv.getContext('2d');
+    let coins = [], raf = null, W = 0, H = 0;
+    function size() {
+      const r = window.devicePixelRatio || 1;
+      W = innerWidth; H = innerHeight;
+      cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0);
+    }
+    addEventListener('resize', size); size();
+
+    function drawCoin(c) {
+      const k = Math.abs(Math.cos(c.f)), w = Math.max(1.5, c.r * k);
+      cx.save(); cx.translate(c.x, c.y); cx.rotate(c.rot);
+      const g = cx.createLinearGradient(-c.r, -c.r, c.r, c.r);
+      g.addColorStop(0, '#fff3b8'); g.addColorStop(.5, '#f5b82e'); g.addColorStop(1, '#a8690f');
+      cx.fillStyle = g; cx.beginPath(); cx.ellipse(0, 0, w, c.r, 0, 0, Math.PI * 2); cx.fill();
+      cx.strokeStyle = '#8a5208'; cx.lineWidth = 1.2; cx.stroke();
+      if (k > .3) {
+        cx.fillStyle = '#5a0a10';
+        const s = c.r * .3; cx.fillRect(-s * k, -s, s * 2 * k, s * 2);
+      }
+      cx.restore();
+    }
+    function step() {
+      cx.clearRect(0, 0, W, H);
+      let alive = 0;
+      coins.forEach(c => {
+        c.vy += .09; c.x += c.vx; c.y += c.vy; c.rot += c.vr; c.f += c.vf;
+        if (c.y < H + 30) { alive++; drawCoin(c); }
+      });
+      if (alive) raf = requestAnimationFrame(step);
+      else { cx.clearRect(0, 0, W, H); raf = null; coins = []; }
+    }
+    window.burstCoins = function () {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      for (let i = 0; i < 56; i++) coins.push({
+        x: Math.random() * W, y: -20 - Math.random() * 360, r: 9 + Math.random() * 8,
+        vx: (Math.random() - .5) * 1.6, vy: 2 + Math.random() * 3, rot: Math.random() * 6,
+        vr: (Math.random() - .5) * .12, f: Math.random() * 6, vf: .12 + Math.random() * .16
+      });
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    const sh = window.saveHist;
+    window.saveHist = function () { const r = sh.apply(this, arguments); window.burstCoins(); return r; };
   })();
   </script>
 </body>
