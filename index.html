@@ -995,7 +995,7 @@
     function proj3D(x, y, z) { const camDist = 720, scale = camDist / (camDist - z * 0.85); return { sx: WCX + x * scale, sy: y + (z / CYL_RAD) * ELLIPSE_RY * 0.92, scale }; }
     function rrClamp(v) { return Math.max(1, v); }
 
-    function draw3DBallSprite(ctx, sx, sy, r, num, depthNorm, glow = false) {
+    window.draw3DBallSprite = function (ctx, sx, sy, r, num, depthNorm, glow = false) {
       ctx.save();
       ctx.shadowColor = glow ? 'rgba(232,193,112,0.95)' : 'rgba(0,0,0,0.62)';
       ctx.shadowBlur = glow ? 26 : (6 + depthNorm * 12);
@@ -1008,7 +1008,7 @@
       ctx.fillStyle = '#2a1a08'; ctx.font = `900 ${Math.round(r * 0.92)}px "Noto Serif TC", -apple-system, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(num).padStart(2, '0'), sx, sy + 1.2);
       ctx.fillStyle = 'rgba(255,255,255,0.62)'; ctx.beginPath(); ctx.ellipse(sx - r * 0.36, sy - r * 0.4, r * 0.28, rrClamp(r * 0.13), -Math.PI / 4, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-    }
+    };
 
     function draw3DVent(ctx, xEdge, y1, y2, isLeft, isIntake) {
       ctx.save();
@@ -1032,7 +1032,7 @@
 
     function triggerWindSuction() { if (!wReady || suckedBall || wTray.length >= 5) return; if (!airOn) { airOn = true; updateAirBtn(); playAirWhoosh(); } suctionOn = true; }
 
-    function tickWind() {
+    window.tickWind = function () {
       wCtx.clearRect(0, 0, 740, 940);
       wCtx.save();
       const baseGrad = wCtx.createLinearGradient(0, CYL_BOT_Y, 0, 934);
@@ -1107,7 +1107,7 @@
       wCtx.save();
       wBalls.forEach(b => { const p = proj3D(b.x, CYL_BOT_Y, b.z), hR = Math.max(0.22, 1 - (CYL_BOT_Y - b.y) / 500); wCtx.fillStyle = `rgba(0,0,0,${0.38 * hR})`; wCtx.beginPath(); wCtx.ellipse(p.sx, p.sy, W_BR * 0.92 * hR * p.scale, 8 * hR, 0, 0, Math.PI * 2); wCtx.fill(); });
       wCtx.restore();
-      [...wBalls].sort((a, b) => a.z - b.z).forEach(b => { const p = proj3D(b.x, b.y, b.z); draw3DBallSprite(wCtx, p.sx, p.sy, W_BR * p.scale, b.num, (b.z + CYL_RAD) / (CYL_RAD * 2), false); });
+      [...wBalls].sort((a, b) => a.z - b.z).forEach(b => { const p = proj3D(b.x, b.y, b.z); window.draw3DBallSprite(wCtx, p.sx, p.sy, W_BR * p.scale, b.num, (b.z + CYL_RAD) / (CYL_RAD * 2), false); });
 
       wCtx.save();
       const fg = wCtx.createLinearGradient(WCX - 50, FUNNEL_Y, WCX + 50, FUNNEL_Y); fg.addColorStop(0, 'rgba(203,213,225,0.86)'); fg.addColorStop(0.5, 'rgba(255,250,240,0.98)'); fg.addColorStop(1, 'rgba(148,163,184,0.86)');
@@ -1124,7 +1124,6 @@
       wCtx.strokeStyle = 'rgba(246,239,227,0.92)'; wCtx.lineWidth = 5; wCtx.beginPath(); wCtx.moveTo(RAMP_X1, RAMP_Y1); wCtx.lineTo(RAMP_X2, RAMP_Y2); wCtx.stroke();
       wCtx.strokeStyle = 'rgba(255,255,255,0.58)'; wCtx.lineWidth = 2; wCtx.beginPath(); wCtx.ellipse(WCX, BOX_T + 14, 34, 9, 0, 0, Math.PI * 2); wCtx.stroke(); wCtx.restore();
 
-      // 連續不消失的入球動畫：左上滑道 -> 漏斗入口 -> 一路垂直落進圓柱艙
       if (wLoadingActive && !wReady && !wCutMode) {
         wCtx.save();
         wCtx.strokeStyle = 'rgba(143,199,232,0.85)'; wCtx.lineWidth = 10; wCtx.lineCap = 'round';
@@ -1149,7 +1148,7 @@
             q.vy = Math.min(18, q.vy + 0.85);
             q.y += q.vy;
           }
-          draw3DBallSprite(wCtx, q.x, q.y, 20, q.num, 0.95, true);
+          window.draw3DBallSprite(wCtx, q.x, q.y, 20, q.num, 0.95, true);
 
           if (q.stage === 'drop' && q.y >= CYL_TOP_Y + 26) {
             const ang = q.num * 2.39996;
@@ -1178,7 +1177,7 @@
 
       if (suckedBall) {
         suckedBall.y += suckedBall.vy; suckedBall.vy = Math.max(-18, suckedBall.vy - 0.5);
-        draw3DBallSprite(wCtx, suckedBall.x, suckedBall.y, W_BR + 2, suckedBall.num, 0.96, true);
+        window.draw3DBallSprite(wCtx, suckedBall.x, suckedBall.y, W_BR + 2, suckedBall.num, 0.96, true);
         if (suckedBall.y <= TUBE_TOP_Y + 6) {
           const slotIdx = suckedBall.slot, targetX = (RAMP_X2 - 30) - slotIdx * (W_TBR * 2 + 2);
           wTray.push({ num: suckedBall.num, x: WCX, y: TUBE_TOP_Y + 18, vx: 4.5, vy: 2, targetX });
@@ -1199,7 +1198,7 @@
         const sy = getRampY(tb.x) - W_TBR;
         if (tb.y < sy) { tb.vy += 0.95; tb.y += tb.vy; if (tb.y >= sy) { tb.y = sy; tb.vy = -Math.abs(tb.vy) * 0.25; if (Math.abs(tb.vy) < 1.5) tb.vy = 0; } } else { tb.y = sy; tb.vy = 0; }
         tb.vx = (tb.vx + (tb.targetX - tb.x) * 0.04) * 0.82; tb.x += tb.vx;
-        draw3DBallSprite(wCtx, tb.x, tb.y, W_TBR, tb.num, 0.9, false);
+        window.draw3DBallSprite(wCtx, tb.x, tb.y, W_TBR, tb.num, 0.9, false);
       });
 
       wCtx.save();
@@ -1218,13 +1217,15 @@
       draw3DVent(wCtx, WCX + CYL_RAD, BOT_VENT_Y1, BOT_VENT_Y2, false, true);
 
       if (wCutMode) {
-        drawCutDeckOverlay(wCtx, 740, 940, wCutDrag, (c, x, y, r, n, glow) => draw3DBallSprite(c, x, y, r, n, 0.95, glow), '#8fc7e8');
+        drawCutDeckOverlay(wCtx, 740, 940, wCutDrag, (c, x, y, r, n, glow) => window.draw3DBallSprite(c, x, y, r, n, 0.95, glow), '#8fc7e8');
       }
+    };
 
-      wAid = requestAnimationFrame(tickWind);
+    function windLoop() {
+      window.tickWind();
+      wAid = requestAnimationFrame(windLoop);
     }
-
-    function startWind() { if (!wAid) wAid = requestAnimationFrame(tickWind); }
+    function startWind() { if (!wAid) wAid = requestAnimationFrame(windLoop); }
     function stopWind() { if (wAid) { cancelAnimationFrame(wAid); wAid = null; } }
     document.getElementById('airBtn').onclick = () => { if (!wReady) return; ensureAudio(); airOn = !airOn; updateAirBtn(); if (airOn) playAirWhoosh(); };
     document.getElementById('windDrawOneBtn').onclick = () => { ensureAudio(); if (!wReady) return; if (wTray.length + (suckedBall ? 1 : 0) >= 5) return alert('上方展示箱已經滿 5 顆號碼囉！'); if (suctionOn || suckedBall) return; stopWindAuto(); triggerWindSuction(); };
@@ -1344,7 +1345,7 @@
     window.addEventListener('mousemove', e => moveGDrag(e.clientX, e.clientY));
     window.addEventListener('mouseup', endGDrag);
 
-    function drawGaraBall(ctx, sx, sy, r, num, c1, c2, c3, glow = false) {
+    window.drawGaraBall = function (ctx, sx, sy, r, num, c1, c2, c3, glow = false) {
       ctx.save();
       ctx.shadowColor = glow ? 'rgba(232,193,112,0.95)' : 'rgba(0,0,0,0.55)';
       ctx.shadowBlur = glow ? 22 : 10; ctx.shadowOffsetY = glow ? 0 : 4;
@@ -1357,9 +1358,9 @@
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(num).padStart(2, '0'), sx, sy + 1.5);
       ctx.fillStyle = 'rgba(255,255,255,0.48)'; ctx.beginPath(); ctx.ellipse(sx - r * 0.35, sy - r * 0.38, r * 0.22, r * 0.1, -Math.PI / 4, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-    }
+    };
 
-    function tickGara() {
+    window.tickGara = function () {
       gCtx.clearRect(0, 0, 740, 900);
 
       if (!gDrag) {
@@ -1419,7 +1420,7 @@
         } else {
           lb.vy += 0.9; lb.y += lb.vy;
         }
-        drawGaraBall(gCtx, lb.x, lb.y, lb.r, lb.num, lb.c1, lb.c2, lb.c3, true);
+        window.drawGaraBall(gCtx, lb.x, lb.y, lb.r, lb.num, lb.c1, lb.c2, lb.c3, true);
         if (lb.stage === 'drop' && lb.y >= GCY - 60) {
           gLoadCount++;
           gPool.push(lb.num);
@@ -1497,26 +1498,28 @@
           }
           updGaraCount();
         } else {
-          drawGaraBall(gCtx, gRollingBall.x, gRollingBall.y, gRollingBall.r, gRollingBall.num, gRollingBall.c1, gRollingBall.c2, gRollingBall.c3);
+          window.drawGaraBall(gCtx, gRollingBall.x, gRollingBall.y, gRollingBall.r, gRollingBall.num, gRollingBall.c1, gRollingBall.c2, gRollingBall.c3);
         }
       }
 
       gDrawn.forEach(b => {
         b.x += (b.tx - b.x) * 0.16;
-        drawGaraBall(gCtx, b.x, b.y, b.r, b.num, b.c1, b.c2, b.c3);
+        window.drawGaraBall(gCtx, b.x, b.y, b.r, b.num, b.c1, b.c2, b.c3);
       });
 
       if (gCutMode) {
         drawCutDeckOverlay(gCtx, 740, 900, gCutDrag, (c, x, y, r, n, glow) => {
           const col = BALL_COLORS[(n - 1) % BALL_COLORS.length];
-          drawGaraBall(c, x, y, r, n, col[0], col[1], col[2], glow);
+          window.drawGaraBall(c, x, y, r, n, col[0], col[1], col[2], glow);
         }, '#e8c170');
       }
+    };
 
-      gAid = requestAnimationFrame(tickGara);
+    function garaLoop() {
+      window.tickGara();
+      gAid = requestAnimationFrame(garaLoop);
     }
-
-    function startGara() { if (!gAid) gAid = requestAnimationFrame(tickGara); }
+    function startGara() { if (!gAid) gAid = requestAnimationFrame(garaLoop); }
     function stopGara() { if (gAid) { cancelAnimationFrame(gAid); gAid = null; } }
 
     document.getElementById('garaSpinOneBtn').onclick = () => {
@@ -1542,6 +1545,175 @@
     };
 
     setTab(1);
+  </script>
+
+  <script>
+  /* ===== 擬真升級：球體、玻璃、金屬、木紋、光影 ===== */
+  (function () {
+    const TAU = Math.PI * 2;
+
+    // ---------- 擬真彩球（兩台機器共用） ----------
+    function realBall(ctx, x, y, r, num, c1, c2, c3, glow, depth) {
+      ctx.save();
+      ctx.shadowColor = glow ? 'rgba(255,225,150,0.9)' : 'rgba(0,0,0,0.55)';
+      ctx.shadowBlur = glow ? 24 : r * 0.5;
+      ctx.shadowOffsetY = glow ? 0 : r * 0.18;
+      let g = ctx.createRadialGradient(x - r * .38, y - r * .42, r * .04, x, y, r);
+      g.addColorStop(0, c1); g.addColorStop(.45, c2); g.addColorStop(1, c3);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+      ctx.save();
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip();
+      // 底部反彈光
+      g = ctx.createRadialGradient(x + r * .35, y + r * .8, 0, x + r * .35, y + r * .8, r * .8);
+      g.addColorStop(0, 'rgba(255,240,210,.28)'); g.addColorStop(1, 'rgba(255,240,210,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      // 號碼貼紙（帶弧面）
+      ctx.translate(x - r * .05, y + r * .02); ctx.scale(1, .92);
+      g = ctx.createRadialGradient(-r * .2, -r * .25, 0, 0, 0, r * .6);
+      g.addColorStop(0, '#fffdf7'); g.addColorStop(1, '#d6cfbf');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * .55, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = Math.max(1, r * .04); ctx.stroke();
+      ctx.fillStyle = '#1b1410';
+      ctx.font = '900 ' + Math.round(r * .7) + 'px "Noto Serif TC",serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(num).padStart(2, '0'), 0, r * .04);
+      ctx.restore();
+
+      // 球面邊緣轉暗
+      g = ctx.createRadialGradient(x, y, r * .6, x, y, r);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      // 景深變暗
+      if (depth < .62) { ctx.fillStyle = 'rgba(10,8,16,' + ((.62 - depth) * .6) + ')'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+      // 柔光窗口反射
+      ctx.save(); ctx.translate(x - r * .34, y - r * .42); ctx.rotate(-Math.PI / 4);
+      g = ctx.createLinearGradient(0, -r * .24, 0, r * .24);
+      g.addColorStop(0, 'rgba(255,255,255,.65)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r * .42, r * .22, 0, 0, TAU); ctx.fill();
+      ctx.restore();
+      // 銳利高光點
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.beginPath(); ctx.arc(x - r * .46, y - r * .5, r * .07, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+
+    window.draw3DBallSprite = function (ctx, sx, sy, r, num, depth, glow) {
+      const c = BALL_COLORS[(num - 1) % BALL_COLORS.length];
+      realBall(ctx, sx, sy, r, num, c[0], c[1], c[2], !!glow, depth);
+    };
+    window.drawGaraBall = function (ctx, sx, sy, r, num, c1, c2, c3, glow) {
+      realBall(ctx, sx, sy, r, num, c1, c2, c3, !!glow, 1);
+    };
+
+    // ---------- 風洞機：玻璃、金屬環、光線 ----------
+    function ring(ctx, cx, cy, rx, ry, irx, iry) {
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
+      ctx.moveTo(cx + irx, cy); ctx.ellipse(cx, cy, irx, iry, 0, 0, TAU);
+    }
+    function windFX() {
+      const L = WCX - CYL_RAD, R = WCX + CYL_RAD, H = CYL_BOT_Y - CYL_TOP_Y;
+      wCtx.save();
+      // 玻璃弧面（兩側折射、中間透亮）
+      let g = wCtx.createLinearGradient(L, 0, R, 0);
+      g.addColorStop(0, 'rgba(200,225,255,.30)'); g.addColorStop(.06, 'rgba(200,225,255,.05)');
+      g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(.94, 'rgba(200,225,255,.07)'); g.addColorStop(1, 'rgba(200,225,255,.32)');
+      wCtx.fillStyle = g; wCtx.fillRect(L, CYL_TOP_Y, CYL_RAD * 2, H);
+      // 左側大面積窗框反光
+      g = wCtx.createLinearGradient(L + 28, 0, L + 100, 0);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.4, 'rgba(255,255,255,.30)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      wCtx.fillStyle = g; wCtx.fillRect(L + 28, CYL_TOP_Y + 24, 72, H - 64);
+      // 右側細亮線
+      wCtx.fillStyle = 'rgba(255,255,255,.45)'; wCtx.fillRect(R - 36, CYL_TOP_Y + 24, 4, H - 70);
+      wCtx.fillStyle = 'rgba(255,255,255,.18)'; wCtx.fillRect(R - 52, CYL_TOP_Y + 40, 2, H - 100);
+      // 頂部金屬環（髮絲紋鋼）
+      g = wCtx.createLinearGradient(L - 14, 0, R + 14, 0);
+      [[0, '#5b5f68'], [.2, '#e9edf2'], [.42, '#9aa1ab'], [.6, '#f6f8fb'], [.85, '#7d848e'], [1, '#43474f']].forEach(s => g.addColorStop(s[0], s[1]));
+      wCtx.fillStyle = g; ring(wCtx, WCX, CYL_TOP_Y, CYL_RAD + 14, ELLIPSE_RY + 7, CYL_RAD - 3, ELLIPSE_RY - 3);
+      wCtx.fill('evenodd');
+      wCtx.strokeStyle = 'rgba(255,255,255,.55)'; wCtx.lineWidth = 1.5;
+      wCtx.beginPath(); wCtx.ellipse(WCX, CYL_TOP_Y, CYL_RAD + 14, ELLIPSE_RY + 7, 0, Math.PI, TAU); wCtx.stroke();
+      // 底部玻璃反光
+      g = wCtx.createLinearGradient(0, CYL_BOT_Y - 70, 0, CYL_BOT_Y + ELLIPSE_RY);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(180,215,255,.22)');
+      wCtx.fillStyle = g; wCtx.fillRect(L, CYL_BOT_Y - 70, CYL_RAD * 2, 70);
+      // 背後攝影棚光暈（畫在所有東西後面）
+      wCtx.globalCompositeOperation = 'destination-over';
+      g = wCtx.createRadialGradient(WCX, 560, 40, WCX, 560, 480);
+      g.addColorStop(0, 'rgba(120,150,200,.30)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      wCtx.fillStyle = g; wCtx.fillRect(0, 0, 740, 940);
+      wCtx.restore();
+    }
+
+    // ---------- 福引機：木紋、八角面打光、漆面反光 ----------
+    function octPath(ctx, rad) {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = i / 8 * TAU, px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      }
+      ctx.closePath();
+    }
+    function garaFX() {
+      // 機身投影（畫在後面）
+      gCtx.save();
+      gCtx.globalCompositeOperation = 'destination-over';
+      gCtx.translate(GCX, GCY); gCtx.rotate(gAngle);
+      gCtx.shadowColor = 'rgba(0,0,0,.65)'; gCtx.shadowBlur = 38; gCtx.shadowOffsetY = 26;
+      gCtx.fillStyle = '#000'; octPath(gCtx, GRAD); gCtx.fill();
+      gCtx.restore();
+
+      gCtx.save();
+      gCtx.translate(GCX, GCY); gCtx.rotate(gAngle);
+      // 只作用在木框環帶（排除中心福字圓盤）
+      octPath(gCtx, GRAD); gCtx.moveTo(70, 0); gCtx.arc(0, 0, 70, 0, TAU);
+      gCtx.clip('evenodd');
+      // 八個面依光源（左上）明暗不同
+      for (let i = 0; i < 8; i++) {
+        const a0 = i / 8 * TAU, a1 = (i + 1) / 8 * TAU, m = (a0 + a1) / 2 + gAngle;
+        const lit = Math.cos(m - (-2.356));
+        gCtx.fillStyle = lit > 0 ? 'rgba(255,225,170,' + (lit * .24) + ')' : 'rgba(0,0,0,' + (-lit * .34) + ')';
+        gCtx.beginPath();
+        gCtx.moveTo(Math.cos(a0) * 72, Math.sin(a0) * 72); gCtx.lineTo(Math.cos(a0) * GRAD, Math.sin(a0) * GRAD);
+        gCtx.lineTo(Math.cos(a1) * GRAD, Math.sin(a1) * GRAD); gCtx.lineTo(Math.cos(a1) * 72, Math.sin(a1) * 72);
+        gCtx.closePath(); gCtx.fill();
+      }
+      // 木紋
+      gCtx.lineWidth = 1.6;
+      for (let k = 0; k < 26; k++) {
+        const y0 = -GRAD + k * (GRAD * 2 / 25);
+        gCtx.strokeStyle = k % 2 ? 'rgba(30,12,2,.17)' : 'rgba(255,225,170,.07)';
+        gCtx.beginPath();
+        for (let x = -GRAD; x <= GRAD; x += 14) {
+          const y = y0 + Math.sin(x * .021 + k * 1.7) * 5 + Math.sin(x * .06 + k) * 1.4;
+          x === -GRAD ? gCtx.moveTo(x, y) : gCtx.lineTo(x, y);
+        }
+        gCtx.stroke();
+      }
+      // 漆面斜向反光（固定在世界座標，轉動時會滑過）
+      gCtx.rotate(-gAngle);
+      const sg = gCtx.createLinearGradient(-GRAD, -GRAD, GRAD, GRAD);
+      sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.32, 'rgba(255,245,220,.20)');
+      sg.addColorStop(.42, 'rgba(255,255,255,0)'); sg.addColorStop(1, 'rgba(0,0,0,.18)');
+      gCtx.fillStyle = sg; gCtx.fillRect(-GRAD, -GRAD, GRAD * 2, GRAD * 2);
+      gCtx.restore();
+
+      // 中心福字圓盤的立體感
+      gCtx.save();
+      gCtx.translate(GCX, GCY);
+      gCtx.beginPath(); gCtx.arc(0, 0, 68, 0, TAU); gCtx.clip();
+      let hg = gCtx.createRadialGradient(-22, -26, 4, 0, 0, 68);
+      hg.addColorStop(0, 'rgba(255,255,255,.32)'); hg.addColorStop(.5, 'rgba(255,255,255,0)'); hg.addColorStop(1, 'rgba(0,0,0,.40)');
+      gCtx.fillStyle = hg; gCtx.fillRect(-68, -68, 136, 136);
+      gCtx.restore();
+    }
+
+    // ---------- 掛進動畫迴圈 ----------
+    const tw = window.tickWind, tg = window.tickGara;
+    window.tickWind = function () { tw(); windFX(); };
+    window.tickGara = function () { tg(); garaFX(); };
+  })();
   </script>
 </body>
 </html>
