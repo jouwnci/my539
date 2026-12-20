@@ -60,11 +60,11 @@
       <button type="button" class="tab-btn" id="t4">🔮 生日算號</button>
     </div>
 
-    <!-- 分頁 1：3D 透視圓柱風洞吸球機（跑馬燈驗球 -> 依序從頂部入口滑入進艙） -->
+    <!-- 分頁 1：3D 透視圓柱風洞吸球機（待機 -> 手動點擊驗球並緩慢入艙） -->
     <div id="p1">
       <div class="card" style="padding:14px;">
         <div class="row">
-          <span class="label">3D 風洞吸球機（<strong id="windCount" style="color:#fde047;">0</strong> / 5）<span id="windLoadBadge" style="color:#38bdf8;font-size:12px;margin-left:6px;">驗球 0/39</span></span>
+          <span class="label">3D 風洞吸球機（<strong id="windCount" style="color:#fde047;">0</strong> / 5）<span id="windLoadBadge" style="color:#94a3b8;font-size:12px;margin-left:6px;">待機中</span></span>
           <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn1">🔊 音效開</button>
         </div>
         <canvas class="machine-canvas" id="windCanvas" width="740" height="940"></canvas>
@@ -74,17 +74,17 @@
         </div>
         <div class="sub-actions">
           <button type="button" class="btn-sub" id="windDrawAllBtn" disabled>⚡ 連吸 5 球（3秒）</button>
-          <button type="button" class="btn-sub" id="windResetBtn">🔄 重置並驗球</button>
+          <button type="button" class="btn-sub" id="windResetBtn" style="color:#7dd3fc;border-color:rgba(56,189,248,0.45);font-weight:700;">🔍 開始驗球並入艙</button>
           <button type="button" class="btn-sub" id="windCopyBtn">📋 複製紀錄</button>
         </div>
       </div>
     </div>
 
-    <!-- 分頁 2：日本福引機（跑馬燈驗球 -> 依序從上方漏斗入口滑入八角筒） -->
+    <!-- 分頁 2：日本福引機（待機 -> 手動點擊驗球並緩慢入筒） -->
     <div id="p2" style="display:none;">
       <div class="card" style="padding:14px;">
         <div class="row">
-          <span class="label">日本福引機（<strong id="garaCount" style="color:#fde047;">0</strong> / 5）<span id="garaLoadBadge" style="color:#fde047;font-size:12px;margin-left:6px;">驗球 0/39</span></span>
+          <span class="label">日本福引機（<strong id="garaCount" style="color:#fde047;">0</strong> / 5）<span id="garaLoadBadge" style="color:#94a3b8;font-size:12px;margin-left:6px;">待機中</span></span>
           <button type="button" class="btn-del" style="color:#fde047;border-color:rgba(253,224,71,0.45);" id="soundBtn2">🔊 音效開</button>
         </div>
         <canvas class="machine-canvas" id="garaponCanvas" width="740" height="900"></canvas>
@@ -93,7 +93,7 @@
         </div>
         <div class="sub-actions">
           <button type="button" class="btn-sub" id="garaSpinAllBtn" disabled>⚡ 連搖 5 顆</button>
-          <button type="button" class="btn-sub" id="garaResetBtn">🔄 重置並驗球</button>
+          <button type="button" class="btn-sub" id="garaResetBtn" style="color:#fde047;border-color:rgba(253,224,71,0.45);font-weight:700;">🔍 開始驗球並入筒</button>
           <button type="button" class="btn-sub" id="garaCopyBtn">📋 複製紀錄</button>
         </div>
       </div>
@@ -174,23 +174,23 @@
       const ctxA = ensureAudio();
       if (!ctxA) return;
       const now = performance.now();
-      if (now - lastBeepTime < 40) return;
+      if (now - lastBeepTime < 80) return;
       lastBeepTime = now;
       const t = ctxA.currentTime;
       const osc = ctxA.createOscillator(), gain = ctxA.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(520 + (idx % 12) * 35, t);
       gain.gain.setValueAtTime(0.06, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
       osc.connect(gain); gain.connect(ctxA.destination);
-      osc.start(t); osc.stop(t + 0.055);
+      osc.start(t); osc.stop(t + 0.07);
     }
 
     function playBallClack(intensity = 0.5) {
       const ctxA = ensureAudio();
       if (!ctxA) return;
       const now = performance.now();
-      if (now - lastClickTime < 55) return;
+      if (now - lastClickTime < 60) return;
       lastClickTime = now;
       const t = ctxA.currentTime;
       const osc = ctxA.createOscillator(), gain = ctxA.createGain();
@@ -207,7 +207,7 @@
       const ctxA = ensureAudio();
       if (!ctxA) return;
       const now = performance.now();
-      if (now - lastWoodTime < 75) return;
+      if (now - lastWoodTime < 90) return;
       lastWoodTime = now;
       const t = ctxA.currentTime;
       const osc = ctxA.createOscillator(), gain = ctxA.createGain();
@@ -281,11 +281,11 @@
       }
     }
 
-    // 跑馬燈驗球繪製（沿畫布四周繞一圈確認 01~39 號）
+    // 跑馬燈驗球繪製（慢速清晰掃過 01~39 號）
     function drawMarqueeOverlay(ctx, w, h, currentNum, drawBallFn, accentColor) {
       if (currentNum <= 0) return;
       ctx.save();
-      ctx.fillStyle = 'rgba(6, 12, 24, 0.76)';
+      ctx.fillStyle = 'rgba(6, 12, 24, 0.78)';
       ctx.fillRect(0, 0, w, h);
 
       const padX = 56, padY = 64;
@@ -302,8 +302,8 @@
 
         const isActive = (i === currentNum);
         const isPassed = (i < currentNum);
-        ctx.globalAlpha = isActive ? 1 : (isPassed ? 0.92 : 0.28);
-        drawBallFn(ctx, x, y, isActive ? 26 : 16, i, isActive);
+        ctx.globalAlpha = isActive ? 1 : (isPassed ? 0.92 : 0.25);
+        drawBallFn(ctx, x, y, isActive ? 27 : 16, i, isActive);
       }
 
       ctx.globalAlpha = 1;
@@ -312,7 +312,7 @@
       ctx.textAlign = 'center';
       ctx.fillText('🔍 號碼球驗球中', w / 2, h / 2 - 96);
 
-      drawBallFn(ctx, w / 2, h / 2, 62, currentNum, true);
+      drawBallFn(ctx, w / 2, h / 2, 64, currentNum, true);
 
       ctx.fillStyle = '#f8fafc';
       ctx.font = '700 22px -apple-system, sans-serif';
@@ -348,10 +348,7 @@
         document.getElementById('t' + i).classList.toggle('active', i === n);
       });
       if (n === 1) startWind(); else stopWind();
-      if (n === 2) {
-        startGara();
-        if (!gLoadStarted) initGara();
-      } else stopGara();
+      if (n === 2) startGara(); else stopGara();
       if (n === 3 && !draws.length) loadDraws();
     }
     [1,2,3,4].forEach(i => { document.getElementById('t' + i).onclick = () => setTab(i); });
@@ -476,7 +473,7 @@
       finally { btn.disabled = false; btn.textContent = '🧠 AI 從近10期精選 5 碼'; }
     };
 
-    // ==================== 分頁 1：3D 透視圓柱風洞吸球機（跑馬燈驗球 -> 從頂部入口排隊滑入進艙） ====================
+    // ==================== 分頁 1：3D 透視圓柱風洞吸球機（預設待機，手動點擊後慢速驗球與入艙） ====================
     const wCvs = document.getElementById('windCanvas'), wCtx = wCvs.getContext('2d');
     const WCX = 370, CYL_RAD = 230, CYL_TOP_Y = 278, CYL_BOT_Y = 796, ELLIPSE_RY = 56;
     const TUBE_HW = 28, FUNNEL_Y = 532, TUBE_TOP_Y = 98;
@@ -487,8 +484,8 @@
 
     let wBalls = [], suckedBall = null, wTray = [], wParticles = [];
     let airOn = false, suctionOn = false, wAutoTimer = null, wAutoRem = 0, wAid = null;
-    let wVerifyTimer = null, wVerifyNum = 0, wLoadTimer = null, wLoadNext = 1, wReady = false;
-    let wEntryQueue = []; // 排隊從頂部入口滑入風洞艙的球
+    let wVerifyTimer = null, wVerifyNum = 0, wLoadTimer = null, wLoadNext = 1, wReady = false, wLoadingActive = false;
+    let wEntryQueue = [];
 
     function getRampY(x) {
       const t = Math.max(0, Math.min(1, (x - RAMP_X1) / (RAMP_X2 - RAMP_X1)));
@@ -519,7 +516,7 @@
     }
     initWindParticles();
 
-    // 階段 2：讓 01～39 依序從頂部入口滑道滑入並掉進圓柱艙
+    // 階段 2：慢速依序排隊從頂部入口滑入進艙
     function startWindDropSequence() {
       wVerifyNum = 0;
       wEntryQueue = [];
@@ -531,22 +528,24 @@
         }
         wEntryQueue.push({
           num: wLoadNext,
-          x: 70, // 從左上入球滑道起點進場
+          x: 68,
           y: 36,
-          vx: 11.5
+          vx: 5.5 // 慢速平穩滑進入口
         });
-        playBallClack(0.35);
+        playBallClack(0.32);
         wLoadNext++;
-      }, 95);
+      }, 210); // 每 210ms 進 1 顆，節奏清楚優雅
     }
 
-    // 階段 1：跑馬燈驗球一圈 -> 完成後自動進入階段 2
+    // 階段 1：手動點擊後才啟動慢速跑馬燈驗球
     function initWind() {
       stopWindAuto(); stopWindTimers();
       wBalls = []; suckedBall = null; wTray = []; wEntryQueue = []; suctionOn = false; airOn = false;
-      wLoadNext = 1; wReady = false; wVerifyNum = 1;
+      wLoadNext = 1; wReady = false; wLoadingActive = true; wVerifyNum = 1;
       updateAirBtn();
       setWindControlsEnabled(false);
+      document.getElementById('windResetBtn').textContent = '🔄 重置並驗球';
+      document.getElementById('windLoadBadge').style.color = '#38bdf8';
       document.getElementById('windLoadBadge').textContent = '驗球 1/39';
       updWindCount();
 
@@ -559,9 +558,8 @@
         wVerifyNum++;
         playVerifyBeep(wVerifyNum);
         document.getElementById('windLoadBadge').textContent = `驗球 ${wVerifyNum}/39`;
-      }, 58);
+      }, 155); // 慢速跑馬燈：39 顆約 6 秒繞一圈
     }
-    initWind();
 
     function updWindCount() { document.getElementById('windCount').textContent = Math.min(5, (suckedBall ? 1 : 0) + wTray.length); }
     function proj3D(x, y, z) { const camDist = 720, scale = camDist / (camDist - z * 0.85); return { sx: WCX + x * scale, sy: y + (z / CYL_RAD) * ELLIPSE_RY * 0.92, scale }; }
@@ -696,8 +694,8 @@
       wCtx.strokeStyle = 'rgba(255,255,255,0.92)'; wCtx.lineWidth = 5; wCtx.beginPath(); wCtx.moveTo(RAMP_X1, RAMP_Y1); wCtx.lineTo(RAMP_X2, RAMP_Y2); wCtx.stroke();
       wCtx.strokeStyle = 'rgba(255,255,255,0.58)'; wCtx.lineWidth = 2; wCtx.beginPath(); wCtx.ellipse(WCX, BOX_T + 14, 34, 9, 0, 0, Math.PI * 2); wCtx.stroke(); wCtx.restore();
 
-      // 入球滑道與漏斗入口（僅在進球中顯示）
-      if (!wReady && wVerifyNum === 0) {
+      // 入球滑道與漏斗入口（僅在進球階段顯示）
+      if (wLoadingActive && !wReady && wVerifyNum === 0) {
         wCtx.save();
         wCtx.strokeStyle = 'rgba(125,211,252,0.85)'; wCtx.lineWidth = 10; wCtx.lineCap = 'round';
         wCtx.beginPath(); wCtx.moveTo(45, 58); wCtx.lineTo(255, 58); wCtx.lineTo(WCX, 118); wCtx.stroke();
@@ -728,7 +726,8 @@
             document.getElementById('windLoadBadge').textContent = `進球 ${wBalls.length}/39`;
             wEntryQueue.splice(i, 1);
             if (wBalls.length >= 39) {
-              wReady = true;
+              wReady = true; wLoadingActive = false;
+              document.getElementById('windLoadBadge').style.color = '#4ade80';
               document.getElementById('windLoadBadge').textContent = '✅ 已就緒';
               setWindControlsEnabled(true);
             }
@@ -792,7 +791,7 @@
     document.getElementById('windResetBtn').onclick = () => { ensureAudio(); initWind(); };
     document.getElementById('windCopyBtn').onclick = () => { if (wTray.length !== 5) return alert('請先抽滿 5 顆！'); const f = wTray.map(b => b.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')); navigator.clipboard.writeText(`3D風洞吸球機 539：${f.join(', ')}`); alert(`已複製：${f.join(', ')}`); };
 
-    // ==================== 分頁 2：日本福引機（跑馬燈驗球 -> 依序從漏斗入口入筒） ====================
+    // ==================== 分頁 2：日本福引機（預設待機，手動點擊後慢速驗球與入筒） ====================
     const gCvs = document.getElementById('garaponCanvas'), gCtx = gCvs.getContext('2d');
     const GCX = 350, GCY = 345, GRAD = 210;
     const BALL_COLORS = [
@@ -805,7 +804,7 @@
 
     let gAngle = 0, gVel = 0, gPool = [], gDrawn = [], gRollingBall = null;
     let gSpinGoal = 0, gAutoTimer = null, gAutoRem = 0, gAid = null;
-    let gVerifyTimer = null, gVerifyNum = 0, gLoadTimer = null, gLoadCount = 0, gReady = false, gLoadStarted = false, gLoadingBalls = [];
+    let gVerifyTimer = null, gVerifyNum = 0, gLoadTimer = null, gLoadCount = 0, gReady = false, gLoadingActive = false, gLoadingBalls = [];
 
     function stopGaraAuto() { if (gAutoTimer) { clearTimeout(gAutoTimer); gAutoTimer = null; } gAutoRem = 0; }
     function stopGaraTimers() {
@@ -817,7 +816,6 @@
       document.getElementById('garaSpinAllBtn').disabled = !ok;
     }
 
-    // 階段 2：排隊從上方入口漏斗滑進八角木筒
     function startGaraDropSequence() {
       gVerifyNum = 0;
       document.getElementById('garaLoadBadge').textContent = '入筒 0/39';
@@ -833,23 +831,24 @@
           stage: 'slide',
           x: 68,
           y: 34,
-          vx: 11,
+          vx: 5.5, // 慢速平穩滑進漏斗入口
           vy: 0,
           r: 20,
           c1: col[0], c2: col[1], c3: col[2]
         });
         playWoodRattle();
         nextN++;
-      }, 95);
+      }, 210);
     }
 
     function initGara() {
       stopGaraAuto(); stopGaraTimers();
-      gLoadStarted = true;
       gAngle = 0; gVel = 0; gSpinGoal = 0; gRollingBall = null; gDrawn = [];
       gPool = []; gLoadingBalls = [];
-      gLoadCount = 0; gReady = false; gVerifyNum = 1;
+      gLoadCount = 0; gReady = false; gLoadingActive = true; gVerifyNum = 1;
       setGaraControlsEnabled(false);
+      document.getElementById('garaResetBtn').textContent = '🔄 重置並驗球';
+      document.getElementById('garaLoadBadge').style.color = '#fde047';
       document.getElementById('garaLoadBadge').textContent = '驗球 1/39';
       updGaraCount();
 
@@ -862,7 +861,7 @@
         gVerifyNum++;
         playVerifyBeep(gVerifyNum);
         document.getElementById('garaLoadBadge').textContent = `驗球 ${gVerifyNum}/39`;
-      }, 58);
+      }, 155);
     }
 
     function updGaraCount() {
@@ -969,8 +968,7 @@
       gCtx.strokeStyle = '#fef08a'; gCtx.lineWidth = 2; gCtx.stroke();
       gCtx.restore();
 
-      // 入筒滑道與漏斗（僅在進球時顯示）
-      if (!gReady && gVerifyNum === 0) {
+      if (gLoadingActive && !gReady && gVerifyNum === 0) {
         gCtx.save();
         gCtx.strokeStyle = 'rgba(253,224,71,0.8)'; gCtx.lineWidth = 9; gCtx.lineCap = 'round';
         gCtx.beginPath(); gCtx.moveTo(45, 52); gCtx.lineTo(GCX, 52); gCtx.stroke();
@@ -998,7 +996,8 @@
           document.getElementById('garaLoadBadge').textContent = `入筒 ${gLoadCount}/39`;
           gLoadingBalls.splice(i, 1);
           if (gLoadCount >= 39) {
-            gReady = true;
+            gReady = true; gLoadingActive = false;
+            document.getElementById('garaLoadBadge').style.color = '#4ade80';
             document.getElementById('garaLoadBadge').textContent = '✅ 已裝填 39 球';
             setGaraControlsEnabled(true);
           }
