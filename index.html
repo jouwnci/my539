@@ -1069,7 +1069,7 @@
       wLoadIdx = 0; wSettle = 0; wLastBadge = -1;
       document.getElementById('windLoadBadge').style.color = '#8fc7e8';
       document.getElementById('windLoadBadge').textContent = `從 ${String(startNum).padStart(2,'0')} 進球 0/39`;
-      playSuctionPop();
+      windStartTone();
 
       wLoadTimer = setInterval(() => {
         if (wLoadIdx >= wLoadOrder.length) {
@@ -1077,7 +1077,7 @@
           return;
         }
         wBalls.push({ num: wLoadOrder[wLoadIdx], chute: true, entering: true, s: 0, sv: 1.2, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 });
-        playBallClack(0.32);
+        windChuteRoll();
         wLoadIdx++;
       }, 170);
     }
@@ -1210,7 +1210,7 @@
           const distF = Math.hypot(b.x, FUNNEL_Y - b.y, b.z);
           if (distF < 250) { b.vx += (-b.x / (distF + 1)) * 1.65; b.vz += (-b.z / (distF + 1)) * 1.65; b.vy += ((FUNNEL_Y - b.y) / (distF + 1)) * 1.8; }
           if (Math.hypot(b.x, b.z) < 42 && Math.abs(b.y - FUNNEL_Y) < 38) {
-            const cap = wBalls.splice(i, 1)[0]; suctionOn = false; playSuctionPop();
+            const cap = wBalls.splice(i, 1)[0]; suctionOn = false; windSuck();
             suckedBall = { num: cap.num, x: WCX, y: FUNNEL_Y, vy: -15, slot: wTray.length }; updWindCount(); continue;
           }
         }
@@ -1219,7 +1219,7 @@
         if (r > maxR && !b.entering) { const nx = b.x / r, nz = b.z / r; b.x = nx * maxR; b.z = nz * maxR; const dot = b.vx * nx + b.vz * nz; b.vx = (b.vx - 2 * dot * nx) * 0.8; b.vz = (b.vz - 2 * dot * nz) * 0.8; }
         if (b.entering && b.y > CYL_TOP_Y + W_BR + 8) b.entering = false;
         if (!b.entering && b.y < CYL_TOP_Y + W_BR + 8) { b.y = CYL_TOP_Y + W_BR + 8; b.vy = Math.abs(b.vy) * 0.65; }
-        if (b.y > CYL_BOT_Y - W_BR) { b.y = CYL_BOT_Y - W_BR; if (Math.abs(b.vy) > 4.5) playBallClack(Math.abs(b.vy) / 16); b.vy = -Math.abs(b.vy) * (airOn ? 0.72 : 0.35); if (!airOn) { b.vx *= 0.9; b.vz *= 0.9; if (Math.abs(b.vy) < 1.1) b.vy = 0; } }
+        if (b.y > CYL_BOT_Y - W_BR) { b.y = CYL_BOT_Y - W_BR; if (Math.abs(b.vy) > 4.5) windClack(Math.abs(b.vy) / 16); b.vy = -Math.abs(b.vy) * (airOn ? 0.72 : 0.35); if (!airOn) { b.vx *= 0.9; b.vz *= 0.9; if (Math.abs(b.vy) < 1.1) b.vy = 0; } }
       }
 
       for (let pass = 0; pass < 2; pass++) for (let i = 0; i < wBalls.length; i++) for (let j = i + 1; j < wBalls.length; j++) {
@@ -1229,7 +1229,7 @@
           const nx = dx / dist, ny = dy / dist, nz = dz / dist, ov = (minD - dist) * 0.5;
           a.x -= nx * ov; a.y -= ny * ov; a.z -= nz * ov; b.x += nx * ov; b.y += ny * ov; b.z += nz * ov;
           const imp = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz;
-          if (imp < 0) { if (Math.abs(imp) > 4.8) playBallClack(Math.abs(imp) / 16); a.vx += imp * nx * 0.68; a.vy += imp * ny * 0.68; a.vz += imp * nz * 0.68; b.vx -= imp * nx * 0.68; b.vy -= imp * ny * 0.68; b.vz -= imp * nz * 0.68; }
+          if (imp < 0) { if (Math.abs(imp) > 4.8) windClack(Math.abs(imp) / 16); a.vx += imp * nx * 0.68; a.vy += imp * ny * 0.68; a.vz += imp * nz * 0.68; b.vx -= imp * nx * 0.68; b.vy -= imp * ny * 0.68; b.vz -= imp * nz * 0.68; }
         }
       }
 
@@ -1274,7 +1274,7 @@
         if (suckedBall.y <= TUBE_TOP_Y + 6) {
           const slotIdx = suckedBall.slot, targetX = (RAMP_X2 - 30) - slotIdx * (W_TBR * 2 + 2);
           wTray.push({ num: suckedBall.num, x: WCX, y: TUBE_TOP_Y + 18, vx: 4.5, vy: 2, targetX });
-          playTrayDropDing(slotIdx); suckedBall = null;
+          windChime(slotIdx); suckedBall = null;
           if (wTray.length === 5) {
             stopWindAuto();
             airOn = false; suctionOn = false; updateAirBtn();
@@ -1290,7 +1290,7 @@
       wTray.forEach(tb => {
         const sy = getRampY(tb.x) - W_TBR;
         if (tb.y < sy) { tb.vy += 0.95; tb.y += tb.vy; if (tb.y >= sy) { tb.y = sy; tb.vy = -Math.abs(tb.vy) * 0.25; if (Math.abs(tb.vy) < 1.5) tb.vy = 0; } } else { tb.y = sy; tb.vy = 0; }
-        tb.vx = (tb.vx + 0.24) * 0.995; tb.x += tb.vx; if (tb.x >= tb.targetX) { tb.x = tb.targetX; if (tb.vx > 1.4) playBallClack(0.25); tb.vx = -tb.vx * 0.28; if (Math.abs(tb.vx) < 0.5) tb.vx = 0; }
+        tb.vx = (tb.vx + 0.24) * 0.995; tb.x += tb.vx; if (tb.x >= tb.targetX) { tb.x = tb.targetX; if (tb.vx > 1.4) windClack(0.3); tb.vx = -tb.vx * 0.28; if (Math.abs(tb.vx) < 0.5) tb.vx = 0; }
         window.draw3DBallSprite(wCtx, tb.x, tb.y, W_TBR, tb.num, 0.9, false);
       });
 
@@ -1319,7 +1319,7 @@
       wAid = requestAnimationFrame(windLoop);
     }
     function startWind() { if (!wAid) wAid = requestAnimationFrame(windLoop); }
-    function stopWind() { if (wAid) { cancelAnimationFrame(wAid); wAid = null; } }
+    function stopWind() { if (wAid) { cancelAnimationFrame(wAid); wAid = null; } if (typeof windFanOff === 'function') windFanOff(); }
     document.getElementById('airBtn').onclick = () => { if (!wReady) return; ensureAudio(); airOn = !airOn; updateAirBtn(); if (airOn) playAirWhoosh(); };
     document.getElementById('windDrawOneBtn').onclick = () => { ensureAudio(); if (!wReady) return; if (wTray.length + (suckedBall ? 1 : 0) >= 5) return alert('上方展示箱已經滿 5 顆號碼囉！'); if (suctionOn || suckedBall) return; stopWindAuto(); triggerWindSuction(); };
     document.getElementById('windDrawAllBtn').onclick = () => { ensureAudio(); if (!wReady) return; if ((suckedBall ? 1 : 0) + wTray.length >= 5) { initWind(); return; } if (suctionOn || suckedBall) return; wAutoRem = 5 - ((suckedBall ? 1 : 0) + wTray.length); triggerWindSuction(); };
@@ -1362,14 +1362,14 @@
       gLoadIdx = 0; gSettle = 0;
       document.getElementById('garaLoadBadge').style.color = '#e8c170';
       document.getElementById('garaLoadBadge').textContent = `從 ${String(startNum).padStart(2,'0')} 入筒 0/39`;
-      playSuctionPop();
+      garaOpenLid();
 
       gLoadTimer = setInterval(() => {
         if (gLoadIdx >= gLoadOrder.length) { clearInterval(gLoadTimer); gLoadTimer = null; return; }
         const n = gLoadOrder[gLoadIdx];
         const col = BALL_COLORS[(n - 1) % BALL_COLORS.length];
         gSim.push({ num: n, stage: 'rail', x: 34, y: garaRailY(34) - GBR - 4, vx: 1.2, vy: 0, c1: col[0], c2: col[1], c3: col[2] });
-        playWoodRattle();
+        garaRailRoll();
         gLoadIdx++;
       }, 160);
     }
@@ -1407,7 +1407,7 @@
         c1: ball.c1, c2: ball.c2, c3: ball.c3
       };
       gSpinGoal = 0; gArmRot = 0; gArmedFrames = 0;
-      playWoodRattle(); updGaraCount();
+      garaPop(); updGaraCount();
     }
 
     let gDrag = false, gLastAng = null, gAccum = 0;
@@ -1423,7 +1423,6 @@
       if (da > Math.PI) da -= Math.PI * 2;
       if (da < -Math.PI) da += Math.PI * 2;
       gLastAng = a; gAngle += da; gVel = da * 0.9;
-      if (Math.abs(da) > 0.04) playWoodRattle();
       if (!gRollingBall && gDrawn.length < 5) {
         gAccum += Math.abs(da);
         if (gAccum > Math.PI * 1.4) { gAccum = 0; ejectOneGaraBall(); }
@@ -1474,7 +1473,7 @@
             const tx = -ny, ty = nx, vt = rvx * tx + rvy * ty;
             rvx -= tx * vt * 0.2; rvy -= ty * vt * 0.2;
             b.vx = rvx + wx; b.vy = rvy + wy;
-            if (vn > 5) playBallClack(Math.min(0.6, vn / 18));
+            if (vn > 5) garaKnock(Math.min(0.6, vn / 18));
           }
         }
       }
@@ -1496,7 +1495,7 @@
             if (b.y >= G_HOP_Y1 + 24) {
               b.stage = 'in'; gLoadCount++;
               document.getElementById('garaLoadBadge').textContent = `入筒 ${gLoadCount}/39`;
-              playBallClack(0.4);
+              garaKnock(0.5);
             }
             continue;
           }
@@ -1514,7 +1513,7 @@
               if (vn < 0) {
                 const J = -(1 + 0.4) * vn * 0.5;
                 a.vx -= J * nx; a.vy -= J * ny; c.vx += J * nx; c.vy += J * ny;
-                if (vn < -4) playBallClack(Math.min(0.5, -vn / 16));
+                if (vn < -4) garaKnock(Math.min(0.5, -vn / 16));
               }
             }
           }
@@ -1597,19 +1596,18 @@
         gAngle += gVel;
       }
       const omega = Math.max(-0.12, Math.min(0.12, gAngle - gAnglePrev)); gAnglePrev = gAngle;
-      if (gReady && Math.abs(omega) > 0.03) playWoodRattle();
 
       // 筒蓋與入筒進度
       if (gLid < gLidTarget) gLid = Math.min(gLidTarget, gLid + 0.026); else if (gLid > gLidTarget) gLid = Math.max(gLidTarget, gLid - 0.05);
       if (gLoadingActive && !gReady && !gCutMode && gLoadCount >= 39) {
         gSettle++;
         if (gSettle === 1) { document.getElementById('garaLoadBadge').textContent = '👀 39 顆球已全數入筒'; }
-        if (gSettle === 100) { gLidTarget = 1; document.getElementById('garaLoadBadge').textContent = '🔒 蓋上筒蓋…'; playSuctionPop(); }
+        if (gSettle === 100) { gLidTarget = 1; document.getElementById('garaLoadBadge').textContent = '🔒 蓋上筒蓋…'; garaLidClose(); }
         if (gLidTarget === 1 && gLid >= 1) {
           gReady = true; gLoadingActive = false;
           document.getElementById('garaLoadBadge').style.color = '#6fd0b4';
           document.getElementById('garaLoadBadge').textContent = '✅ 已裝填 39 球';
-          setGaraControlsEnabled(true); playWoodRattle();
+          setGaraControlsEnabled(true); garaLatch();
         }
       }
       if (gSim.length) { garaSim(omega); garaCheckEject(omega); }
@@ -1671,15 +1669,20 @@
         for (const b of gSim) if (b.stage !== 'in') window.drawGaraBall(gCtx, b.x, b.y, GBR, b.num, b.c1, b.c2, b.c3, true);
       }
 
-      // 手搖把手（蓋好之後才出現）
+      // 手搖把手（蓋好之後才出現）：從福字圓盤外緣伸出，不遮住福字
       if (gLid > 0.98) {
         gCtx.save();
-        const hx = GCX + Math.cos(gAngle) * 145, hy = GCY + Math.sin(gAngle) * 145;
-        gCtx.strokeStyle = '#e8c170'; gCtx.lineWidth = 14; gCtx.lineCap = 'round';
-        gCtx.beginPath(); gCtx.moveTo(GCX, GCY); gCtx.lineTo(hx, hy); gCtx.stroke();
-        gCtx.fillStyle = '#c8402f'; gCtx.beginPath(); gCtx.arc(hx, hy, 22, 0, Math.PI * 2); gCtx.fill();
+        const ca = Math.cos(gAngle), sa = Math.sin(gAngle);
+        const bx = GCX + ca * 78, by = GCY + sa * 78, hx = GCX + ca * 150, hy = GCY + sa * 150;
+        gCtx.lineCap = 'round';
+        gCtx.strokeStyle = 'rgba(0,0,0,0.45)'; gCtx.lineWidth = 16; gCtx.beginPath(); gCtx.moveTo(bx + 2, by + 4); gCtx.lineTo(hx + 2, hy + 4); gCtx.stroke();
+        gCtx.strokeStyle = '#e8c170'; gCtx.lineWidth = 12; gCtx.beginPath(); gCtx.moveTo(bx, by); gCtx.lineTo(hx, hy); gCtx.stroke();
+        gCtx.strokeStyle = 'rgba(255,255,255,0.45)'; gCtx.lineWidth = 3; gCtx.beginPath(); gCtx.moveTo(bx - sa * 3, by + ca * 3); gCtx.lineTo(hx - sa * 3, hy + ca * 3); gCtx.stroke();
+        gCtx.fillStyle = '#c9953a'; gCtx.beginPath(); gCtx.arc(bx, by, 11, 0, Math.PI * 2); gCtx.fill();
+        gCtx.strokeStyle = '#fff1c9'; gCtx.lineWidth = 2.5; gCtx.stroke();
+        const kg = gCtx.createRadialGradient(hx - 7, hy - 8, 2, hx, hy, 22); kg.addColorStop(0, '#ff8a76'); kg.addColorStop(0.5, '#c8402f'); kg.addColorStop(1, '#7a1f16');
+        gCtx.fillStyle = kg; gCtx.beginPath(); gCtx.arc(hx, hy, 21, 0, Math.PI * 2); gCtx.fill();
         gCtx.strokeStyle = '#fff1c9'; gCtx.lineWidth = 3; gCtx.stroke();
-        gCtx.fillStyle = '#e8c170'; gCtx.beginPath(); gCtx.arc(GCX, GCY, 18, 0, Math.PI * 2); gCtx.fill();
         gCtx.restore();
       }
 
@@ -1689,12 +1692,12 @@
         rb.vy = Math.min(24, rb.vy + 0.9); rb.x += rb.vx; rb.y += rb.vy; rb.r = Math.min(32, rb.r + 0.8);
         if (rb.y > 541 && rb.y < 735) {
           const hw = 78 - (rb.y - 541) * (44 / 189), lim = Math.max(2, hw - rb.r * 0.7), off = rb.x - GCX;
-          if (Math.abs(off) > lim) { rb.x = GCX + Math.sign(off) * lim; rb.vx = -rb.vx * 0.35; playBallClack(0.3); }
+          if (Math.abs(off) > lim) { rb.x = GCX + Math.sign(off) * lim; rb.vx = -rb.vx * 0.35; garaKnock(0.35); }
         }
         if (rb.y >= 788) {
           const slot = rb.slot, tx = 135 + slot * 116;
           gDrawn.push({ num: rb.num, x: rb.x, y: 788, vy: -Math.abs(rb.vy) * 0.38, tx, r: rb.r, c1: rb.c1, c2: rb.c2, c3: rb.c3 });
-          gRollingBall = null; playTrayDropDing(slot);
+          gRollingBall = null; garaLand(slot);
           if (gDrawn.length === 5) {
             stopGaraAuto();
             saveHist('日本福引機', gDrawn.map(k => k.num).sort((x, y) => x - y).map(n => String(n).padStart(2, '0')).join(' · '));
@@ -1710,7 +1713,7 @@
 
       gDrawn.forEach(b => {
         b.vy += 0.9; b.y += b.vy;
-        if (b.y >= 788) { b.y = 788; if (Math.abs(b.vy) > 2.5) playWoodRattle(); b.vy = -b.vy * 0.35; if (Math.abs(b.vy) < 1.2) b.vy = 0; }
+        if (b.y >= 788) { b.y = 788; if (Math.abs(b.vy) > 2.5) garaKnock(0.5); b.vy = -b.vy * 0.35; if (Math.abs(b.vy) < 1.2) b.vy = 0; }
         b.r += (38 - b.r) * 0.2; b.x += (b.tx - b.x) * 0.12;
         window.drawGaraBall(gCtx, b.x, b.y, b.r, b.num, b.c1, b.c2, b.c3);
       });
@@ -1728,7 +1731,7 @@
       gAid = requestAnimationFrame(garaLoop);
     }
     function startGara() { if (!gAid) gAid = requestAnimationFrame(garaLoop); }
-    function stopGara() { if (gAid) { cancelAnimationFrame(gAid); gAid = null; } }
+    function stopGara() { if (gAid) { cancelAnimationFrame(gAid); gAid = null; } if (typeof garaRumbleOff === 'function') garaRumbleOff(); }
 
     document.getElementById('garaSpinOneBtn').onclick = () => {
       if (!gReady) return;
@@ -1899,6 +1902,181 @@
     const tw = window.tickWind, tg = window.tickGara;
     window.tickWind = function () { tw(); windFX(); };
     window.tickGara = tg;
+  })();
+  </script>
+
+  <script>
+  /* ===== 專屬音效：風洞機（壓克力球＋風扇）／福引機（木筒＋木球＋手搖鈴）===== */
+  (function () {
+    const AU = { tk: 0, gk: 0, cr: 0, ro: 0 };
+    function noiseBuf(a) {
+      if (AU.nb && AU.nbRate === a.sampleRate) return AU.nb;
+      const len = Math.floor(a.sampleRate * 2), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      AU.nb = buf; AU.nbRate = a.sampleRate; return buf;
+    }
+    function env(a, g, t, peak, dur) { g.gain.setValueAtTime(Math.max(0.0002, peak), t); g.gain.exponentialRampToValueAtTime(0.0005, t + dur); }
+    function noiseHit(a, t, type, f, q, peak, dur, f2) {
+      const s = a.createBufferSource(); s.buffer = noiseBuf(a);
+      const fl = a.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); fl.Q.value = q;
+      const g = a.createGain(); env(a, g, t, peak, dur);
+      s.connect(fl); fl.connect(g); g.connect(a.destination); s.start(t, Math.random() * 1.5, dur + 0.02);
+    }
+    function tone(a, t, type, f, f2, peak, dur) {
+      const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); env(a, g, t, peak, dur);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+    }
+    function bell(a, t, f, vol, dec) {
+      [[1, 1, 1], [2.0, 0.45, 0.7], [2.76, 0.32, 0.5], [5.4, 0.12, 0.3]].forEach(([r, gn, dm]) => tone(a, t, 'sine', f * r, 0, vol * gn, dec * dm));
+    }
+    const rate = (key, ms) => { const n = performance.now(); if (n - AU[key] < ms) return false; AU[key] = n; return true; };
+
+    // ---------- 風洞機：硬質壓克力球、金屬溜槽、氣動吸球 ----------
+    window.windClack = function (i) {           // 壓克力球互撞／落地：清脆短促的「喀」
+      const a = ensureAudio(); if (!a || !rate('tk', 40)) return;
+      const t = a.currentTime, v = Math.min(0.2, Math.max(0.03, (i || 0.4) * 0.18));
+      noiseHit(a, t, 'bandpass', 2600 + Math.random() * 1800, 2.2, v, 0.03);
+      tone(a, t, 'sine', 1500 + Math.random() * 900, 900, v * 0.7, 0.045);
+    };
+    window.windChuteRoll = function () {        // 球沿金屬溜槽滾下：連續細碎的滾動聲
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime, s = a.createBufferSource(); s.buffer = noiseBuf(a);
+      const fl = a.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 1900; fl.Q.value = 1.3;
+      const g = a.createGain();
+      for (let k = 0; k < 20; k++) g.gain.setValueAtTime(k % 2 ? 0.015 : 0.06, t + k * 0.01);
+      g.gain.linearRampToValueAtTime(0.0005, t + 0.26);
+      s.connect(fl); fl.connect(g); g.connect(a.destination); s.start(t, Math.random() * 1.5, 0.28);
+    };
+    window.windSuck = function () {             // 氣動吸球：氣流急速上升 + 悶響
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime;
+      noiseHit(a, t, 'bandpass', 400, 3, 0.26, 0.34, 2400);
+      tone(a, t, 'sine', 190, 80, 0.22, 0.14);
+    };
+    window.windChime = function (slot) {        // 進展示箱：清亮的玻璃感提示音
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime, n = [784, 880, 987.77, 1174.66, 1318.51];
+      tone(a, t, 'sine', n[slot] || 880, 0, 0.16, 0.55); tone(a, t, 'sine', (n[slot] || 880) * 3, 0, 0.03, 0.25);
+      noiseHit(a, t, 'bandpass', 3800, 3, 0.05, 0.04);
+      if (slot === 4) [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, k) => tone(a, t + 0.15 + k * 0.07, 'triangle', f, 0, 0.09, 0.5));
+    };
+    window.windStartTone = function () {        // 機器啟動：兩聲電子提示
+      const a = ensureAudio(); if (!a) return; const t = a.currentTime;
+      tone(a, t, 'sine', 660, 0, 0.09, 0.12); tone(a, t + 0.1, 'sine', 990, 0, 0.09, 0.2);
+    };
+    function fanCreate(a) {
+      const src = a.createBufferSource(); src.buffer = noiseBuf(a); src.loop = true;
+      const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.7;
+      const g = a.createGain(); g.gain.value = 0.0001;
+      const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 96;
+      const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240;
+      const og = a.createGain(); og.gain.value = 0.3;
+      src.connect(bp); bp.connect(g); o.connect(lp); lp.connect(og); og.connect(g); g.connect(a.destination);
+      src.start(); o.start();
+      AU.fan = { src, bp, g, o, lp, og };
+    }
+    function fanKill() {
+      const f = AU.fan; if (!f) return; AU.fan = null;
+      try { f.src.stop(); f.o.stop(); f.g.disconnect(); } catch (e) {}
+    }
+    window.windFanOff = function () { fanKill(); };
+    window.windAudioTick = function () {        // 氣流開啟時持續的風扇聲；吸球時音調升高
+      const a = ensureAudio(), want = !!(a && airOn);
+      if (!a) { fanKill(); return; }
+      if (want && !AU.fan) fanCreate(a);
+      const f = AU.fan; if (!f) return;
+      const t = a.currentTime;
+      f.g.gain.setTargetAtTime(want ? (suctionOn ? 0.3 : 0.2) : 0.0001, t, want ? 0.25 : 0.12);
+      f.bp.frequency.setTargetAtTime(suctionOn ? 1300 : 520, t, 0.2);
+      f.o.frequency.setTargetAtTime(suctionOn ? 140 : 96, t, 0.3);
+      if (!want) { AU.fanOff = (AU.fanOff || 0) + 1; if (AU.fanOff > 50) { fanKill(); AU.fanOff = 0; } } else AU.fanOff = 0;
+    };
+
+    // ---------- 福引機：木筒、木球、鈴鐺 ----------
+    window.garaKnock = function (i) {           // 木球撞木壁：低沉厚實的「叩」
+      const a = ensureAudio(); if (!a || !rate('gk', 45)) return;
+      const t = a.currentTime, v = Math.min(0.24, Math.max(0.04, (i || 0.4) * 0.2));
+      tone(a, t, 'triangle', 300 + Math.random() * 420, 180, v, 0.07);
+      tone(a, t, 'sine', 150, 100, v * 0.7, 0.1);
+      noiseHit(a, t, 'lowpass', 1800, 0.7, v * 0.5, 0.025);
+    };
+    window.garaRailRoll = function () {         // 球在木頭滑軌上滾動
+      const a = ensureAudio(); if (!a) return;
+      const t = a.currentTime, s = a.createBufferSource(); s.buffer = noiseBuf(a);
+      const fl = a.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 650; fl.Q.value = 1;
+      const g = a.createGain();
+      for (let k = 0; k < 12; k++) g.gain.setValueAtTime(k % 2 ? 0.02 : 0.08, t + k * 0.014);
+      g.gain.linearRampToValueAtTime(0.0005, t + 0.2);
+      s.connect(fl); fl.connect(g); g.connect(a.destination); s.start(t, Math.random() * 1.5, 0.22);
+    };
+    window.garaOpenLid = function () {          // 打開木筒蓋：木頭嘎吱 + 鉸鏈聲
+      const a = ensureAudio(); if (!a) return; const t = a.currentTime;
+      const o = a.createOscillator(), lp = a.createBiquadFilter(), g = a.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(130, t); o.frequency.linearRampToValueAtTime(80, t + 0.35);
+      lp.type = 'lowpass'; lp.frequency.value = 520; g.gain.setValueAtTime(0.0002, t); g.gain.linearRampToValueAtTime(0.07, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.4);
+      o.connect(lp); lp.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.42);
+      tone(a, t + 0.36, 'sine', 120, 70, 0.22, 0.12);
+    };
+    window.garaLidClose = function () {         // 蓋上筒蓋：風切聲，最後「咚」一聲
+      const a = ensureAudio(); if (!a) return; const t = a.currentTime;
+      noiseHit(a, t, 'bandpass', 700, 0.8, 0.1, 0.55, 300);
+      tone(a, t + 0.62, 'sine', 115, 55, 0.34, 0.18); noiseHit(a, t + 0.62, 'lowpass', 900, 0.7, 0.22, 0.08);
+    };
+    window.garaLatch = function () {            // 扣上：金屬卡榫兩下
+      const a = ensureAudio(); if (!a) return; const t = a.currentTime;
+      tone(a, t, 'square', 2400, 1800, 0.05, 0.012); tone(a, t + 0.06, 'square', 1500, 1200, 0.06, 0.018);
+      tone(a, t + 0.06, 'sine', 220, 140, 0.12, 0.06);
+    };
+    window.garaCrank = function () {            // 轉動手把：棘輪「喀啦」
+      const a = ensureAudio(); if (!a || !rate('cr', 60)) return; const t = a.currentTime;
+      noiseHit(a, t, 'bandpass', 2800, 4, 0.06, 0.014); tone(a, t, 'sine', 1100, 800, 0.04, 0.02);
+    };
+    window.garaPop = function () {              // 球從洞口掉出
+      const a = ensureAudio(); if (!a) return; const t = a.currentTime;
+      tone(a, t, 'sine', 560, 300, 0.2, 0.09); noiseHit(a, t, 'lowpass', 1400, 0.7, 0.1, 0.05);
+    };
+    window.garaLand = function (slot) {         // 落到托盤：木頭「叩」＋手搖鈴
+      const a = ensureAudio(); if (!a) return; const t = a.currentTime;
+      tone(a, t, 'triangle', 380, 200, 0.22, 0.09); tone(a, t, 'sine', 130, 90, 0.2, 0.12);
+      const n = [1046.5, 1174.7, 1318.5, 1568, 1760];
+      bell(a, t + 0.05, n[slot] || 1318.5, 0.12, 1.5);
+      if (slot === 4) [1318.5, 1568, 1975.5, 2637].forEach((f, k) => bell(a, t + 0.3 + k * 0.1, f, 0.08, 1.2));
+    };
+    function rumbleCreate(a) {
+      const src = a.createBufferSource(); src.buffer = noiseBuf(a); src.loop = true;
+      const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 480; lp.Q.value = 1;
+      const am = a.createGain(); am.gain.value = 0.6;
+      const lfo = a.createOscillator(), ld = a.createGain(); lfo.type = 'sine'; lfo.frequency.value = 7; ld.gain.value = 0.4; lfo.connect(ld); ld.connect(am.gain);
+      const lv = a.createGain(); lv.gain.value = 0.0001;
+      src.connect(lp); lp.connect(am); am.connect(lv); lv.connect(a.destination);
+      src.start(); lfo.start();
+      AU.rum = { src, lfo, lv, lp };
+    }
+    function rumbleKill() { const r = AU.rum; if (!r) return; AU.rum = null; try { r.src.stop(); r.lfo.stop(); r.lv.disconnect(); } catch (e) {} }
+    window.garaRumbleOff = function () { rumbleKill(); };
+    let lastGA = null, crankAcc = 0, quiet = 0;
+    window.garaAudioTick = function () {        // 筒內滾球的隆隆聲（跟轉速連動）＋手把棘輪聲
+      const a = ensureAudio();
+      const om = lastGA === null ? 0 : Math.max(-0.2, Math.min(0.2, gAngle - lastGA)); lastGA = gAngle;
+      if (!a) { rumbleKill(); return; }
+      const hasBalls = gSim.some(b => b.stage === 'in');
+      const lvl = gReady && hasBalls ? Math.min(1, Math.abs(om) / 0.05) : 0;
+      if (lvl > 0.03 && !AU.rum) rumbleCreate(a);
+      const r = AU.rum;
+      if (r) {
+        const t = a.currentTime;
+        r.lv.gain.setTargetAtTime(lvl * 0.34, t, 0.12);
+        r.lp.frequency.setTargetAtTime(380 + lvl * 420, t, 0.15);
+        r.lfo.frequency.setTargetAtTime(4 + lvl * 8, t, 0.2);
+        if (lvl <= 0.03) { quiet++; if (quiet > 40) { rumbleKill(); quiet = 0; } } else quiet = 0;
+      }
+      if (gReady) { crankAcc += Math.abs(om); if (crankAcc > 0.4) { crankAcc = 0; garaCrank(); } }
+    };
+
+    const _tw = window.tickWind, _tg = window.tickGara;
+    window.tickWind = function () { _tw(); windAudioTick(); };
+    window.tickGara = function () { _tg(); garaAudioTick(); };
   })();
   </script>
 
