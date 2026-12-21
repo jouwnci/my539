@@ -1032,6 +1032,9 @@
     let wLoadTimer = null, wReady = false, wLoadingActive = false;
     let wCutMode = false, wCutDrag = { active:false, num:0, x:0, y:0, overCenter:false, moved:false };
     let wEntryQueue = [], wLoadOrder = [], wLoadIdx = 0;
+    let wSettle = 0, wLastBadge = -1;
+    const CH_SX = 12, CH_SY = 142, CH_EX = 132, CH_EY = 262;
+    const CH_LEN = Math.hypot(CH_EX - CH_SX, CH_EY - CH_SY), CH_DX = (CH_EX - CH_SX) / CH_LEN, CH_DY = (CH_EY - CH_SY) / CH_LEN, CH_NX = CH_DY, CH_NY = -CH_DX;
 
     function getRampY(x) {
       const t = Math.max(0, Math.min(1, (x - RAMP_X1) / (RAMP_X2 - RAMP_X1)));
@@ -1063,7 +1066,7 @@
       wCutMode = false;
       wEntryQueue = [];
       wLoadOrder = buildCutOrder(startNum);
-      wLoadIdx = 0;
+      wLoadIdx = 0; wSettle = 0; wLastBadge = -1;
       document.getElementById('windLoadBadge').style.color = '#8fc7e8';
       document.getElementById('windLoadBadge').textContent = `從 ${String(startNum).padStart(2,'0')} 進球 0/39`;
       playSuctionPop();
@@ -1073,17 +1076,10 @@
           clearInterval(wLoadTimer); wLoadTimer = null;
           return;
         }
-        wEntryQueue.push({
-          num: wLoadOrder[wLoadIdx],
-          stage: 'slide',
-          x: 68,
-          y: 36,
-          vx: 5.5,
-          vy: 0
-        });
+        wBalls.push({ num: wLoadOrder[wLoadIdx], chute: true, entering: true, s: 0, sv: 1.2, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 });
         playBallClack(0.32);
         wLoadIdx++;
-      }, 210);
+      }, 170);
     }
 
     attachCutHandlers(wCvs, () => wCutMode, wCutDrag, startWindDropSequence);
@@ -1091,7 +1087,7 @@
     function initWind() {
       stopWindAuto(); stopWindTimers();
       wBalls = []; suckedBall = null; wTray = []; wEntryQueue = []; suctionOn = false; airOn = false;
-      wReady = false; wLoadingActive = true; wCutMode = true;
+      wReady = false; wLoadingActive = true; wCutMode = true; wSettle = 0; wLastBadge = -1;
       updateAirBtn();
       setWindControlsEnabled(false);
       document.getElementById('windResetBtn').textContent = '🔄 重置並切號';
@@ -1141,6 +1137,20 @@
 
     function triggerWindSuction() { if (!wReady || suckedBall || wTray.length >= 5) return; if (!airOn) { airOn = true; updateAirBtn(); playAirWhoosh(); } suctionOn = true; }
 
+    function drawWindChute() {
+      if (!wLoadingActive || wReady) return;
+      wCtx.save();
+      wCtx.fillStyle = 'rgba(203,213,225,0.35)'; wCtx.strokeStyle = 'rgba(255,255,255,0.8)'; wCtx.lineWidth = 3;
+      wCtx.beginPath(); wCtx.moveTo(-4, 84); wCtx.lineTo(70, 84); wCtx.lineTo(48, 140); wCtx.lineTo(4, 140); wCtx.closePath(); wCtx.fill(); wCtx.stroke();
+      wCtx.lineCap = 'round';
+      wCtx.strokeStyle = 'rgba(10,8,16,0.55)'; wCtx.lineWidth = 14;
+      wCtx.beginPath(); wCtx.moveTo(CH_SX, CH_SY + 3); wCtx.lineTo(CH_EX, CH_EY + 3); wCtx.stroke();
+      const cg = wCtx.createLinearGradient(CH_SX, CH_SY, CH_EX, CH_EY); cg.addColorStop(0, '#9aa1ab'); cg.addColorStop(.5, '#f2f5f9'); cg.addColorStop(1, '#8b929c');
+      wCtx.strokeStyle = cg; wCtx.lineWidth = 9;
+      wCtx.beginPath(); wCtx.moveTo(CH_SX, CH_SY); wCtx.lineTo(CH_EX, CH_EY); wCtx.stroke();
+      wCtx.restore();
+    }
+
     window.tickWind = function () {
       wCtx.clearRect(0, 0, 740, 940);
       wCtx.save();
@@ -1180,7 +1190,15 @@
       wCtx.strokeStyle = suctionOn ? 'rgba(232,193,112,0.95)' : 'rgba(244,226,190,0.48)'; wCtx.lineWidth = 2.8; wCtx.strokeRect(WCX - TUBE_HW, TUBE_TOP_Y, TUBE_HW * 2, FUNNEL_Y - TUBE_TOP_Y); wCtx.restore();
 
       for (let i = wBalls.length - 1; i >= 0; i--) {
-        const b = wBalls[i]; b.vy += 0.46;
+        const b = wBalls[i];
+        if (b.chute) {
+          b.sv = Math.min(11, b.sv + 0.232); b.s += b.sv;
+          const tt = Math.min(b.s, CH_LEN);
+          b.x = CH_SX + CH_DX * tt + CH_NX * W_BR - WCX; b.y = CH_SY + CH_DY * tt + CH_NY * W_BR; b.z = 0;
+          if (b.s >= CH_LEN) { b.chute = false; b.vx = b.sv * CH_DX; b.vy = b.sv * CH_DY; b.vz = (Math.random() - 0.5) * 3; b.z = (Math.random() - 0.5) * 40; }
+          continue;
+        }
+        b.vy += 0.46;
         if (airOn) {
           const rHoriz = Math.hypot(b.x, b.z);
           if (rHoriz < CYL_RAD * 0.72) { if (b.y > CYL_BOT_Y - 210) b.vy -= (1.58 + Math.random() * 0.9); else if (b.y > CYL_TOP_Y + 135) b.vy -= (0.68 + Math.random() * 0.42); }
@@ -1196,25 +1214,28 @@
             suckedBall = { num: cap.num, x: WCX, y: FUNNEL_Y, vy: -15, slot: wTray.length }; updWindCount(); continue;
           }
         }
-        b.vx *= 0.985; b.vz *= 0.985; b.vy *= 0.985; b.x += b.vx; b.z += b.vz; b.y += b.vy;
+        const dragK = airOn ? 0.985 : 0.996; b.vx *= dragK; b.vz *= dragK; b.vy *= dragK; b.x += b.vx; b.z += b.vz; b.y += b.vy;
         const r = Math.hypot(b.x, b.z), maxR = CYL_RAD - W_BR - 4;
-        if (r > maxR) { const nx = b.x / r, nz = b.z / r; b.x = nx * maxR; b.z = nz * maxR; const dot = b.vx * nx + b.vz * nz; b.vx = (b.vx - 2 * dot * nx) * 0.8; b.vz = (b.vz - 2 * dot * nz) * 0.8; }
-        if (b.y < CYL_TOP_Y + W_BR + 8) { b.y = CYL_TOP_Y + W_BR + 8; b.vy = Math.abs(b.vy) * 0.65; }
-        if (b.y > CYL_BOT_Y - W_BR) { b.y = CYL_BOT_Y - W_BR; if (Math.abs(b.vy) > 4.5 && airOn) playBallClack(Math.abs(b.vy) / 16); b.vy = -Math.abs(b.vy) * (airOn ? 0.72 : 0.35); }
+        if (r > maxR && !b.entering) { const nx = b.x / r, nz = b.z / r; b.x = nx * maxR; b.z = nz * maxR; const dot = b.vx * nx + b.vz * nz; b.vx = (b.vx - 2 * dot * nx) * 0.8; b.vz = (b.vz - 2 * dot * nz) * 0.8; }
+        if (b.entering && b.y > CYL_TOP_Y + W_BR + 8) b.entering = false;
+        if (!b.entering && b.y < CYL_TOP_Y + W_BR + 8) { b.y = CYL_TOP_Y + W_BR + 8; b.vy = Math.abs(b.vy) * 0.65; }
+        if (b.y > CYL_BOT_Y - W_BR) { b.y = CYL_BOT_Y - W_BR; if (Math.abs(b.vy) > 4.5) playBallClack(Math.abs(b.vy) / 16); b.vy = -Math.abs(b.vy) * (airOn ? 0.72 : 0.35); if (!airOn) { b.vx *= 0.9; b.vz *= 0.9; if (Math.abs(b.vy) < 1.1) b.vy = 0; } }
       }
 
-      for (let i = 0; i < wBalls.length; i++) for (let j = i + 1; j < wBalls.length; j++) {
+      for (let pass = 0; pass < 2; pass++) for (let i = 0; i < wBalls.length; i++) for (let j = i + 1; j < wBalls.length; j++) {
         const a = wBalls[i], b = wBalls[j], dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, dist = Math.hypot(dx, dy, dz), minD = W_BR * 2;
+        if (a.chute || b.chute) continue;
         if (dist > 0 && dist < minD) {
           const nx = dx / dist, ny = dy / dist, nz = dz / dist, ov = (minD - dist) * 0.5;
           a.x -= nx * ov; a.y -= ny * ov; a.z -= nz * ov; b.x += nx * ov; b.y += ny * ov; b.z += nz * ov;
           const imp = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz;
-          if (imp < 0) { if (Math.abs(imp) > 4.8 && airOn) playBallClack(Math.abs(imp) / 16); a.vx += imp * nx * 0.82; a.vy += imp * ny * 0.82; a.vz += imp * nz * 0.82; b.vx -= imp * nx * 0.82; b.vy -= imp * ny * 0.82; b.vz -= imp * nz * 0.82; }
+          if (imp < 0) { if (Math.abs(imp) > 4.8) playBallClack(Math.abs(imp) / 16); a.vx += imp * nx * 0.68; a.vy += imp * ny * 0.68; a.vz += imp * nz * 0.68; b.vx -= imp * nx * 0.68; b.vy -= imp * ny * 0.68; b.vz -= imp * nz * 0.68; }
         }
       }
 
+      drawWindChute();
       wCtx.save();
-      wBalls.forEach(b => { const p = proj3D(b.x, CYL_BOT_Y, b.z), hR = Math.max(0.22, 1 - (CYL_BOT_Y - b.y) / 500); wCtx.fillStyle = `rgba(0,0,0,${0.38 * hR})`; wCtx.beginPath(); wCtx.ellipse(p.sx, p.sy, W_BR * 0.92 * hR * p.scale, 8 * hR, 0, 0, Math.PI * 2); wCtx.fill(); });
+      wBalls.forEach(b => { if (b.chute || b.entering) return; const p = proj3D(b.x, CYL_BOT_Y, b.z), hR = Math.max(0.22, 1 - (CYL_BOT_Y - b.y) / 500); wCtx.fillStyle = `rgba(0,0,0,${0.38 * hR})`; wCtx.beginPath(); wCtx.ellipse(p.sx, p.sy, W_BR * 0.92 * hR * p.scale, 8 * hR, 0, 0, Math.PI * 2); wCtx.fill(); });
       wCtx.restore();
       [...wBalls].sort((a, b) => a.z - b.z).forEach(b => { const p = proj3D(b.x, b.y, b.z); window.draw3DBallSprite(wCtx, p.sx, p.sy, W_BR * p.scale, b.num, (b.z + CYL_RAD) / (CYL_RAD * 2), false); });
 
@@ -1234,52 +1255,15 @@
       wCtx.strokeStyle = 'rgba(255,255,255,0.58)'; wCtx.lineWidth = 2; wCtx.beginPath(); wCtx.ellipse(WCX, BOX_T + 14, 34, 9, 0, 0, Math.PI * 2); wCtx.stroke(); wCtx.restore();
 
       if (wLoadingActive && !wReady && !wCutMode) {
-        wCtx.save();
-        wCtx.strokeStyle = 'rgba(143,199,232,0.85)'; wCtx.lineWidth = 10; wCtx.lineCap = 'round';
-        wCtx.beginPath(); wCtx.moveTo(45, 58); wCtx.lineTo(255, 58); wCtx.lineTo(WCX, 118); wCtx.stroke();
-        wCtx.fillStyle = 'rgba(143,199,232,0.38)';
-        wCtx.beginPath(); wCtx.moveTo(WCX - 38, 12); wCtx.lineTo(WCX + 38, 12); wCtx.lineTo(WCX + 26, 56); wCtx.lineTo(WCX - 26, 56); wCtx.closePath(); wCtx.fill();
-        wCtx.strokeStyle = '#8fc7e8'; wCtx.lineWidth = 2.5; wCtx.stroke();
-        wCtx.restore();
-
-        for (let i = wEntryQueue.length - 1; i >= 0; i--) {
-          const q = wEntryQueue[i];
-          if (q.stage === 'slide') {
-            q.x += q.vx;
-            if (q.x < 255) { q.y = 36; }
-            else { q.y = 36 + ((q.x - 255) / (WCX - 255)) * 74; }
-            if (q.x >= WCX) {
-              q.x = WCX;
-              q.stage = 'drop';
-              q.vy = 5.5;
-            }
-          } else {
-            q.vy = Math.min(18, q.vy + 0.85);
-            q.y += q.vy;
-          }
-          window.draw3DBallSprite(wCtx, q.x, q.y, 20, q.num, 0.95, true);
-
-          if (q.stage === 'drop' && q.y >= CYL_TOP_Y + 26) {
-            const ang = q.num * 2.39996;
-            const rad = 32 + Math.sqrt(q.num / 39) * (CYL_RAD - 68);
-            wBalls.push({
-              num: q.num,
-              x: Math.cos(ang) * rad * 0.55,
-              z: Math.sin(ang) * rad * 0.55,
-              y: CYL_TOP_Y + 26,
-              vx: (Math.random() - 0.5) * 4.5,
-              vz: (Math.random() - 0.5) * 4.5,
-              vy: 4.5
-            });
-            playBallClack(0.42);
-            document.getElementById('windLoadBadge').textContent = `進球 ${wBalls.length}/39`;
-            wEntryQueue.splice(i, 1);
-            if (wBalls.length >= 39) {
-              wReady = true; wLoadingActive = false;
-              document.getElementById('windLoadBadge').style.color = '#6fd0b4';
-              document.getElementById('windLoadBadge').textContent = '✅ 已就緒';
-              setWindControlsEnabled(true);
-            }
+        const inN = wBalls.reduce((n, b) => n + ((b.chute || b.entering) ? 0 : 1), 0);
+        if (inN !== wLastBadge) { wLastBadge = inN; document.getElementById('windLoadBadge').textContent = `進球 ${inN}/39`; }
+        if (inN >= 39 && wLoadIdx >= 39) {
+          wSettle++;
+          if (wSettle > 80) {
+            wReady = true; wLoadingActive = false;
+            document.getElementById('windLoadBadge').style.color = '#6fd0b4';
+            document.getElementById('windLoadBadge').textContent = '✅ 已就緒';
+            setWindControlsEnabled(true);
           }
         }
       }
@@ -1306,7 +1290,7 @@
       wTray.forEach(tb => {
         const sy = getRampY(tb.x) - W_TBR;
         if (tb.y < sy) { tb.vy += 0.95; tb.y += tb.vy; if (tb.y >= sy) { tb.y = sy; tb.vy = -Math.abs(tb.vy) * 0.25; if (Math.abs(tb.vy) < 1.5) tb.vy = 0; } } else { tb.y = sy; tb.vy = 0; }
-        tb.vx = (tb.vx + (tb.targetX - tb.x) * 0.04) * 0.82; tb.x += tb.vx;
+        tb.vx = (tb.vx + 0.24) * 0.995; tb.x += tb.vx; if (tb.x >= tb.targetX) { tb.x = tb.targetX; if (tb.vx > 1.4) playBallClack(0.25); tb.vx = -tb.vx * 0.28; if (Math.abs(tb.vx) < 0.5) tb.vx = 0; }
         window.draw3DBallSprite(wCtx, tb.x, tb.y, W_TBR, tb.num, 0.9, false);
       });
 
@@ -1353,11 +1337,16 @@
       ['#f6efe3', '#cbd5e1', '#475569']
     ];
 
-    let gAngle = 0, gVel = 0, gPool = [], gDrawn = [], gRollingBall = null;
+    let gAngle = 0, gAnglePrev = 0, gVel = 0, gPool = [], gDrawn = [], gRollingBall = null;
     let gSpinGoal = 0, gAutoTimer = null, gAutoRem = 0, gAid = null;
     let gLoadTimer = null, gLoadCount = 0, gReady = false, gLoadingActive = false, gLoadingBalls = [];
     let gCutMode = false, gCutDrag = { active:false, num:0, x:0, y:0, overCenter:false, moved:false };
     let gLoadOrder = [], gLoadIdx = 0;
+    let gSim = [], gLid = 1, gLidTarget = 1, gSettle = 0, gArmRot = 0, gArmedFrames = 0;
+    const GBR = 18, G_APO = 180, G_HOLE_R = 178, G_GRAV = 1.0;
+    const G_RIN = G_APO / Math.cos(Math.PI / 8);
+    const G_HOP_Y0 = 22, G_HOP_Y1 = 150;
+    function garaRailY(x) { return 60 + (x - 30) * (14 / (GCX - 30)); }
 
     function stopGaraAuto() { if (gAutoTimer) { clearTimeout(gAutoTimer); gAutoTimer = null; } gAutoRem = 0; }
     function stopGaraTimers() { if (gLoadTimer) { clearInterval(gLoadTimer); gLoadTimer = null; } }
@@ -1366,37 +1355,33 @@
       document.getElementById('garaSpinAllBtn').disabled = !ok;
     }
 
+    // 切號後：打開筒蓋 -> 球沿滑軌進料斗 -> 掉進筒內堆疊（全程看得見）-> 全部入筒後才蓋上筒蓋
     function startGaraDropSequence(startNum) {
       gCutMode = false;
       gLoadOrder = buildCutOrder(startNum);
-      gLoadIdx = 0;
+      gLoadIdx = 0; gSettle = 0;
       document.getElementById('garaLoadBadge').style.color = '#e8c170';
       document.getElementById('garaLoadBadge').textContent = `從 ${String(startNum).padStart(2,'0')} 入筒 0/39`;
       playSuctionPop();
 
       gLoadTimer = setInterval(() => {
-        if (gLoadIdx >= gLoadOrder.length) {
-          clearInterval(gLoadTimer); gLoadTimer = null;
-          return;
-        }
+        if (gLoadIdx >= gLoadOrder.length) { clearInterval(gLoadTimer); gLoadTimer = null; return; }
         const n = gLoadOrder[gLoadIdx];
         const col = BALL_COLORS[(n - 1) % BALL_COLORS.length];
-        gLoadingBalls.push({
-          num: n, stage: 'slide', x: 68, y: 34, vx: 5.5, vy: 0, r: 20,
-          c1: col[0], c2: col[1], c3: col[2]
-        });
+        gSim.push({ num: n, stage: 'rail', x: 34, y: garaRailY(34) - GBR - 4, vx: 1.2, vy: 0, c1: col[0], c2: col[1], c3: col[2] });
         playWoodRattle();
         gLoadIdx++;
-      }, 210);
+      }, 160);
     }
 
     attachCutHandlers(gCvs, () => gCutMode, gCutDrag, startGaraDropSequence);
 
     function initGara() {
       stopGaraAuto(); stopGaraTimers();
-      gAngle = 0; gVel = 0; gSpinGoal = 0; gRollingBall = null; gDrawn = [];
-      gPool = []; gLoadingBalls = [];
+      gAngle = 0; gAnglePrev = 0; gVel = 0; gSpinGoal = 0; gRollingBall = null; gDrawn = [];
+      gPool = []; gLoadingBalls = []; gSim = []; gSettle = 0; gArmRot = 0; gArmedFrames = 0;
       gLoadCount = 0; gReady = false; gLoadingActive = true; gCutMode = true;
+      gLidTarget = 0;
       setGaraControlsEnabled(false);
       document.getElementById('garaResetBtn').textContent = '🔄 重置並切號';
       document.getElementById('garaLoadBadge').style.color = '#e8c170';
@@ -1408,22 +1393,21 @@
       document.getElementById('garaCount').textContent = Math.min(5, (gRollingBall ? 1 : 0) + gDrawn.length);
     }
 
-    function ejectOneGaraBall() {
-      if (!gReady || gRollingBall || gDrawn.length >= 5 || gPool.length === 0) return;
-      const idx = Math.floor(Math.random() * gPool.length);
-      const num = gPool.splice(idx, 1)[0];
-      const col = BALL_COLORS[gDrawn.length % BALL_COLORS.length];
-      gRollingBall = {
-        num, x: GCX + 18, y: GCY + GRAD + 12, vx: 4.5, vy: 3.5, r: 30, slot: gDrawn.length,
-        c1: col[0], c2: col[1], c3: col[2]
-      };
-      playTrayDropDing(gDrawn.length);
-      updGaraCount();
-    }
+    // 搖動只是「啟動」：真正出球要等黑色洞口轉到正下方、且有球卡在洞口
+    function armGara() { if (!gReady || gRollingBall || gDrawn.length >= 5) return; gSpinGoal = 1.0; gArmRot = 0; gArmedFrames = 0; }
+    function ejectOneGaraBall() { armGara(); }
+    function triggerGaraSpin() { if (!gReady || gRollingBall || gDrawn.length >= 5) return; ensureAudio(); armGara(); }
 
-    function triggerGaraSpin() {
-      if (!gReady || gRollingBall || gDrawn.length >= 5) return;
-      ensureAudio(); gSpinGoal = 1.0; gVel = 0.24;
+    function garaEjectBall(ball, hAng, omega) {
+      const i = gSim.indexOf(ball); if (i < 0) return;
+      gSim.splice(i, 1);
+      const hx = GCX + G_HOLE_R * Math.cos(hAng), hy = GCY + G_HOLE_R * Math.sin(hAng);
+      gRollingBall = {
+        num: ball.num, x: hx, y: hy, vx: -omega * G_HOLE_R * Math.sin(hAng) * 0.6, vy: Math.max(1.5, ball.vy * 0.5), r: GBR, slot: gDrawn.length,
+        c1: ball.c1, c2: ball.c2, c3: ball.c3
+      };
+      gSpinGoal = 0; gArmRot = 0; gArmedFrames = 0;
+      playWoodRattle(); updGaraCount();
     }
 
     let gDrag = false, gLastAng = null, gAccum = 0;
@@ -1469,27 +1453,176 @@
       ctx.restore();
     };
 
+    function gOct(ctx, rad) {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const an = i / 8 * Math.PI * 2, px = Math.cos(an) * rad, py = Math.sin(an) * rad; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.closePath();
+    }
+
+    // ---- 物理：旋轉八角筒壁 + 球球碰撞 ----
+    function garaWall(b, ang, omega) {
+      for (let k = 0; k < 8; k++) {
+        const phi = ang + Math.PI / 8 + k * Math.PI / 4, nx = Math.cos(phi), ny = Math.sin(phi);
+        const d = (b.x - GCX) * nx + (b.y - GCY) * ny, lim = G_APO - GBR;
+        if (d > lim) {
+          const pen = d - lim; b.x -= nx * pen; b.y -= ny * pen;
+          const wx = -omega * (b.y - GCY), wy = omega * (b.x - GCX);
+          let rvx = b.vx - wx, rvy = b.vy - wy;
+          const vn = rvx * nx + rvy * ny;
+          if (vn > 0) {
+            rvx -= 1.28 * vn * nx; rvy -= 1.28 * vn * ny;
+            const tx = -ny, ty = nx, vt = rvx * tx + rvy * ty;
+            rvx -= tx * vt * 0.2; rvy -= ty * vt * 0.2;
+            b.vx = rvx + wx; b.vy = rvy + wy;
+            if (vn > 5) playBallClack(Math.min(0.6, vn / 18));
+          }
+        }
+      }
+    }
+    function garaSim(omega) {
+      const N = 3, dt = 1 / N;
+      for (let st = 0; st < N; st++) {
+        const ang = gAngle - omega * (N - 1 - st) / N;
+        for (const b of gSim) {
+          if (b.stage === 'rail') {
+            b.vx = Math.min(7, b.vx + 0.11 * dt); b.x += b.vx * dt; b.y = garaRailY(b.x) - GBR - 4;
+            if (b.x >= GCX) { b.stage = 'fall'; b.vy = 1.5; b.vx = (Math.random() - 0.5) * 2; }
+            continue;
+          }
+          b.vy += G_GRAV * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+          if (b.stage === 'fall') {
+            const hw = 56 - (b.y - G_HOP_Y0) * (26 / (G_HOP_Y1 - G_HOP_Y0)), lim = Math.max(2, hw - GBR * 0.9);
+            if (b.y > G_HOP_Y0 && b.y < G_HOP_Y1 && Math.abs(b.x - GCX) > lim) { b.x = GCX + Math.sign(b.x - GCX) * lim; b.vx *= -0.3; }
+            if (b.y >= G_HOP_Y1 + 24) {
+              b.stage = 'in'; gLoadCount++;
+              document.getElementById('garaLoadBadge').textContent = `入筒 ${gLoadCount}/39`;
+              playBallClack(0.4);
+            }
+            continue;
+          }
+          garaWall(b, ang, omega);
+        }
+        for (let i = 0; i < gSim.length; i++) {
+          const a = gSim[i]; if (a.stage !== 'in') continue;
+          for (let j = i + 1; j < gSim.length; j++) {
+            const c = gSim[j]; if (c.stage !== 'in') continue;
+            const dx = c.x - a.x, dy = c.y - a.y, d2 = dx * dx + dy * dy, md = GBR * 2;
+            if (d2 < md * md && d2 > 0.0001) {
+              const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ov = (md - d) * 0.5;
+              a.x -= nx * ov; a.y -= ny * ov; c.x += nx * ov; c.y += ny * ov;
+              const vn = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+              if (vn < 0) {
+                const J = -(1 + 0.4) * vn * 0.5;
+                a.vx -= J * nx; a.vy -= J * ny; c.vx += J * nx; c.vy += J * ny;
+                if (vn < -4) playBallClack(Math.min(0.5, -vn / 16));
+              }
+            }
+          }
+        }
+      }
+    }
+    // 只有「洞口轉到正下方」而且「有球在洞口」才會出球
+    function garaCheckEject(omega) {
+      if (!gReady || gSpinGoal <= 0 || gRollingBall || gDrawn.length >= 5) return;
+      gArmRot += Math.abs(omega); gArmedFrames++;
+      if (gArmRot < Math.PI * 1.2) return;
+      const down = Math.atan2(Math.sin(gAngle), Math.cos(gAngle));
+      if (Math.abs(down) > 0.12) return;
+      const hAng = gAngle + Math.PI / 2, hx = GCX + G_HOLE_R * Math.cos(hAng), hy = GCY + G_HOLE_R * Math.sin(hAng);
+      let best = null, bd = 1e9;
+      for (const b of gSim) { if (b.stage !== 'in') continue; const d = Math.hypot(b.x - hx, b.y - hy); if (d < bd) { bd = d; best = b; } }
+      if (best && (bd < 22 || gArmedFrames > 540)) garaEjectBall(best, hAng, omega);
+    }
+
+    // ---- 繪製 ----
+    function drawGaraLid(ctx, p) {
+      const k = p * p * (3 - 2 * p);
+      if (k < 0.03) return;
+      ctx.save();
+      ctx.translate(-GRAD, 0); ctx.scale(k, 1); ctx.translate(GRAD, 0);
+      const og = ctx.createRadialGradient(-45, -55, 20, 0, 0, GRAD);
+      og.addColorStop(0, '#c9953a'); og.addColorStop(0.55, '#8a5a18'); og.addColorStop(1, '#3d2508');
+      ctx.fillStyle = og; gOct(ctx, GRAD); ctx.fill();
+      ctx.save(); gOct(ctx, GRAD); ctx.clip();
+      for (let i = 0; i < 8; i++) {
+        const a0 = i / 8 * Math.PI * 2, a1 = (i + 1) / 8 * Math.PI * 2, m = (a0 + a1) / 2 + gAngle, lit = Math.cos(m + 2.356);
+        ctx.fillStyle = lit > 0 ? 'rgba(255,225,170,' + (lit * 0.24) + ')' : 'rgba(0,0,0,' + (-lit * 0.34) + ')';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a0) * GRAD, Math.sin(a0) * GRAD); ctx.lineTo(Math.cos(a1) * GRAD, Math.sin(a1) * GRAD); ctx.closePath(); ctx.fill();
+      }
+      ctx.lineWidth = 1.6;
+      for (let kk = 0; kk < 26; kk++) {
+        const y0 = -GRAD + kk * (GRAD * 2 / 25);
+        ctx.strokeStyle = kk % 2 ? 'rgba(30,12,2,.17)' : 'rgba(255,225,170,.07)';
+        ctx.beginPath();
+        for (let x = -GRAD; x <= GRAD; x += 14) { const y = y0 + Math.sin(x * 0.021 + kk * 1.7) * 5 + Math.sin(x * 0.06 + kk) * 1.4; x === -GRAD ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = '#e8c170'; ctx.lineWidth = 9; gOct(ctx, GRAD); ctx.stroke();
+      ctx.strokeStyle = '#3d2508'; ctx.lineWidth = 4;
+      for (let i = 0; i < 8; i++) {
+        const an = i / 8 * Math.PI * 2;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(an) * GRAD, Math.sin(an) * GRAD); ctx.stroke();
+        ctx.fillStyle = '#fff1c9'; ctx.beginPath(); ctx.arc(Math.cos(an) * (GRAD - 18), Math.sin(an) * (GRAD - 18), 5.5, 0, Math.PI * 2); ctx.fill();
+      }
+      // 出球洞口（與物理洞口同位置）
+      const hg = ctx.createRadialGradient(0, G_HOLE_R - 4, 2, 0, G_HOLE_R, 28); hg.addColorStop(0, '#000'); hg.addColorStop(1, '#1a0606');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, G_HOLE_R, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#e8c170'; ctx.lineWidth = 4; ctx.stroke();
+      // 中央福字圓盤
+      ctx.fillStyle = '#7a1f16'; ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#e8c170'; ctx.lineWidth = 6; ctx.stroke();
+      ctx.fillStyle = '#fff1c9'; ctx.font = '900 58px "Noto Serif TC", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('福', 0, 4);
+      const dg = ctx.createRadialGradient(-22, -26, 4, 0, 0, 68); dg.addColorStop(0, 'rgba(255,255,255,.3)'); dg.addColorStop(0.5, 'rgba(255,255,255,0)'); dg.addColorStop(1, 'rgba(0,0,0,.4)');
+      ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.fill();
+      if (k < 1) { ctx.fillStyle = 'rgba(0,0,0,' + ((1 - k) * 0.5) + ')'; gOct(ctx, GRAD); ctx.fill(); }
+      ctx.restore();
+    }
+    function drawGaraHopper() {
+      gCtx.save();
+      gCtx.lineCap = 'round';
+      gCtx.strokeStyle = 'rgba(10,4,4,0.5)'; gCtx.lineWidth = 12; gCtx.beginPath(); gCtx.moveTo(18, garaRailY(18) + 3); gCtx.lineTo(GCX - 6, garaRailY(GCX - 6) + 3); gCtx.stroke();
+      gCtx.strokeStyle = '#e8c170'; gCtx.lineWidth = 8; gCtx.beginPath(); gCtx.moveTo(18, garaRailY(18)); gCtx.lineTo(GCX - 6, garaRailY(GCX - 6)); gCtx.stroke();
+      gCtx.fillStyle = 'rgba(201,149,58,0.5)'; gCtx.strokeStyle = '#fff1c9'; gCtx.lineWidth = 3;
+      gCtx.beginPath(); gCtx.moveTo(GCX - 60, G_HOP_Y0); gCtx.lineTo(GCX + 60, G_HOP_Y0); gCtx.lineTo(GCX + 30, G_HOP_Y1); gCtx.lineTo(GCX - 30, G_HOP_Y1); gCtx.closePath(); gCtx.fill(); gCtx.stroke();
+      gCtx.restore();
+    }
+
     window.tickGara = function () {
       gCtx.clearRect(0, 0, 740, 900);
 
+      // 旋轉（搖動中會平順加速到固定轉速，洞口才有機會轉到正下方）
       if (!gDrag) {
+        if (gSpinGoal > 0 && gReady) gVel += (0.058 - gVel) * 0.06; else gVel *= 0.965;
         gAngle += gVel;
-        if (Math.abs(gVel) > 0.06) playWoodRattle();
-        if (gSpinGoal > 0) {
-          gSpinGoal -= Math.abs(gVel) * 0.16;
-          if (gSpinGoal <= 0) { gSpinGoal = 0; ejectOneGaraBall(); }
-        }
-        gVel *= 0.965;
       }
+      const omega = Math.max(-0.12, Math.min(0.12, gAngle - gAnglePrev)); gAnglePrev = gAngle;
+      if (gReady && Math.abs(omega) > 0.03) playWoodRattle();
 
+      // 筒蓋與入筒進度
+      if (gLid < gLidTarget) gLid = Math.min(gLidTarget, gLid + 0.026); else if (gLid > gLidTarget) gLid = Math.max(gLidTarget, gLid - 0.05);
+      if (gLoadingActive && !gReady && !gCutMode && gLoadCount >= 39) {
+        gSettle++;
+        if (gSettle === 1) { document.getElementById('garaLoadBadge').textContent = '👀 39 顆球已全數入筒'; }
+        if (gSettle === 100) { gLidTarget = 1; document.getElementById('garaLoadBadge').textContent = '🔒 蓋上筒蓋…'; playSuctionPop(); }
+        if (gLidTarget === 1 && gLid >= 1) {
+          gReady = true; gLoadingActive = false;
+          document.getElementById('garaLoadBadge').style.color = '#6fd0b4';
+          document.getElementById('garaLoadBadge').textContent = '✅ 已裝填 39 球';
+          setGaraControlsEnabled(true); playWoodRattle();
+        }
+      }
+      if (gSim.length) { garaSim(omega); garaCheckEject(omega); }
+
+      // 底座、托盤
       gCtx.save();
       const trayG = gCtx.createLinearGradient(0, 710, 0, 860);
       trayG.addColorStop(0, '#7c2d12'); trayG.addColorStop(0.5, '#431407'); trayG.addColorStop(1, '#260b03');
       gCtx.fillStyle = trayG; gCtx.fillRect(55, 725, 630, 125);
       gCtx.strokeStyle = '#e8c170'; gCtx.lineWidth = 4; gCtx.strokeRect(55, 725, 630, 125);
-      for (let s = 0; s < 5; s++) {
+      for (let sl = 0; sl < 5; sl++) {
         gCtx.strokeStyle = 'rgba(232,193,112,0.28)'; gCtx.lineWidth = 2; gCtx.setLineDash([5, 4]);
-        gCtx.beginPath(); gCtx.arc(135 + s * 116, 788, 38, 0, Math.PI * 2); gCtx.stroke(); gCtx.setLineDash([]);
+        gCtx.beginPath(); gCtx.arc(135 + sl * 116, 788, 38, 0, Math.PI * 2); gCtx.stroke(); gCtx.setLineDash([]);
       }
       gCtx.fillStyle = '#e8c170'; gCtx.font = '800 18px "Noto Serif TC", sans-serif'; gCtx.textAlign = 'center';
       gCtx.fillText('🏆 開獎福引托盤', 370, 878);
@@ -1498,121 +1631,87 @@
       gCtx.save();
       gCtx.fillStyle = '#5c2d16'; gCtx.fillRect(105, 675, 490, 28);
       gCtx.strokeStyle = '#c9953a'; gCtx.lineWidth = 3; gCtx.strokeRect(105, 675, 490, 28);
-      gCtx.restore();
-
-      gCtx.save();
-      const chG = gCtx.createLinearGradient(GCX - 20, GCY + GRAD, GCX + 120, 725);
-      chG.addColorStop(0, '#e8c170'); chG.addColorStop(1, '#78350f');
-      gCtx.fillStyle = chG;
-      gCtx.beginPath(); gCtx.moveTo(GCX - 18, GCY + GRAD - 10); gCtx.lineTo(GCX + 54, GCY + GRAD - 10); gCtx.lineTo(GCX + 85, 728); gCtx.lineTo(GCX - 10, 728); gCtx.closePath(); gCtx.fill();
-      gCtx.strokeStyle = '#fff1c9'; gCtx.lineWidth = 2; gCtx.stroke();
-      gCtx.restore();
-
-      if (gLoadingActive && !gReady && !gCutMode) {
-        gCtx.save();
-        gCtx.strokeStyle = 'rgba(232,193,112,0.85)'; gCtx.lineWidth = 9; gCtx.lineCap = 'round';
-        gCtx.beginPath(); gCtx.moveTo(45, 52); gCtx.lineTo(GCX, 52); gCtx.stroke();
-        gCtx.fillStyle = 'rgba(201, 149, 58, 0.9)';
-        gCtx.beginPath();
-        gCtx.moveTo(GCX - 52, 22); gCtx.lineTo(GCX + 52, 22);
-        gCtx.lineTo(GCX + 28, 76); gCtx.lineTo(GCX - 28, 76);
-        gCtx.closePath(); gCtx.fill();
-        gCtx.strokeStyle = '#fff1c9'; gCtx.lineWidth = 3; gCtx.stroke();
-        gCtx.restore();
-      }
-
-      for (let i = gLoadingBalls.length - 1; i >= 0; i--) {
-        const lb = gLoadingBalls[i];
-        if (lb.stage === 'slide') {
-          lb.x += lb.vx;
-          if (lb.x >= GCX) { lb.x = GCX; lb.stage = 'drop'; lb.vy = 5; }
-        } else {
-          lb.vy += 0.9; lb.y += lb.vy;
-        }
-        window.drawGaraBall(gCtx, lb.x, lb.y, lb.r, lb.num, lb.c1, lb.c2, lb.c3, true);
-        if (lb.stage === 'drop' && lb.y >= GCY - 60) {
-          gLoadCount++;
-          gPool.push(lb.num);
-          document.getElementById('garaLoadBadge').textContent = `入筒 ${gLoadCount}/39`;
-          gLoadingBalls.splice(i, 1);
-          if (gLoadCount >= 39) {
-            gReady = true; gLoadingActive = false;
-            document.getElementById('garaLoadBadge').style.color = '#6fd0b4';
-            document.getElementById('garaLoadBadge').textContent = '✅ 已裝填 39 球';
-            setGaraControlsEnabled(true);
-          }
-        }
-      }
-
-      gCtx.save();
-      gCtx.translate(GCX, GCY);
-      gCtx.rotate(gAngle);
-
-      const octGrad = gCtx.createRadialGradient(-45, -55, 20, 0, 0, GRAD);
-      octGrad.addColorStop(0, '#c9953a'); octGrad.addColorStop(0.55, '#8a5a18'); octGrad.addColorStop(1, '#3d2508');
-      gCtx.fillStyle = octGrad;
-
-      gCtx.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        const px = Math.cos(a) * GRAD, py = Math.sin(a) * GRAD;
-        if (i === 0) gCtx.moveTo(px, py); else gCtx.lineTo(px, py);
-      }
-      gCtx.closePath(); gCtx.fill();
-
-      gCtx.strokeStyle = '#e8c170'; gCtx.lineWidth = 9; gCtx.stroke();
-      gCtx.strokeStyle = '#3d2508'; gCtx.lineWidth = 4;
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        gCtx.beginPath(); gCtx.moveTo(0, 0); gCtx.lineTo(Math.cos(a) * GRAD, Math.sin(a) * GRAD); gCtx.stroke();
-        gCtx.fillStyle = '#fff1c9';
-        gCtx.beginPath(); gCtx.arc(Math.cos(a) * (GRAD - 18), Math.sin(a) * (GRAD - 18), 5.5, 0, Math.PI * 2); gCtx.fill();
-      }
-
-      gCtx.fillStyle = '#16121f'; gCtx.beginPath(); gCtx.arc(0, GRAD - 24, 24, 0, Math.PI * 2); gCtx.fill();
-      gCtx.strokeStyle = '#e8c170'; gCtx.lineWidth = 4; gCtx.stroke();
-
-      gCtx.fillStyle = '#7a1f16'; gCtx.beginPath(); gCtx.arc(0, 0, 68, 0, Math.PI * 2); gCtx.fill();
-      gCtx.strokeStyle = '#e8c170'; gCtx.lineWidth = 6; gCtx.stroke();
-      gCtx.fillStyle = '#fff1c9'; gCtx.font = '900 58px "Noto Serif TC", serif'; gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle';
-      gCtx.fillText('福', 0, 4);
-      gCtx.restore();
-
-      gCtx.save();
+      // 支架（在筒身後面）
       gCtx.strokeStyle = '#5c2d16'; gCtx.lineWidth = 28; gCtx.lineCap = 'round';
       gCtx.beginPath(); gCtx.moveTo(155, 680); gCtx.lineTo(GCX, GCY); gCtx.lineTo(545, 680); gCtx.stroke();
       gCtx.strokeStyle = '#c9953a'; gCtx.lineWidth = 4;
       gCtx.beginPath(); gCtx.moveTo(155, 680); gCtx.lineTo(GCX, GCY); gCtx.lineTo(545, 680); gCtx.stroke();
-
-      const hx = GCX + Math.cos(gAngle) * 145, hy = GCY + Math.sin(gAngle) * 145;
-      gCtx.strokeStyle = '#e8c170'; gCtx.lineWidth = 14; gCtx.lineCap = 'round';
-      gCtx.beginPath(); gCtx.moveTo(GCX, GCY); gCtx.lineTo(hx, hy); gCtx.stroke();
-      gCtx.fillStyle = '#c8402f'; gCtx.beginPath(); gCtx.arc(hx, hy, 22, 0, Math.PI * 2); gCtx.fill();
-      gCtx.strokeStyle = '#fff1c9'; gCtx.lineWidth = 3; gCtx.stroke();
-      gCtx.fillStyle = '#e8c170'; gCtx.beginPath(); gCtx.arc(GCX, GCY, 18, 0, Math.PI * 2); gCtx.fill();
       gCtx.restore();
 
+      // 出球滑槽
+      gCtx.save();
+      const cg = gCtx.createLinearGradient(GCX - 92, 0, GCX + 92, 0); cg.addColorStop(0, '#7a4a10'); cg.addColorStop(0.5, '#e8c170'); cg.addColorStop(1, '#7a4a10');
+      gCtx.fillStyle = cg; gCtx.beginPath(); gCtx.moveTo(GCX - 92, 541); gCtx.lineTo(GCX + 92, 541); gCtx.lineTo(GCX + 44, 730); gCtx.lineTo(GCX - 44, 730); gCtx.closePath(); gCtx.fill();
+      gCtx.fillStyle = 'rgba(20,4,6,0.6)'; gCtx.beginPath(); gCtx.moveTo(GCX - 78, 541); gCtx.lineTo(GCX + 78, 541); gCtx.lineTo(GCX + 34, 730); gCtx.lineTo(GCX - 34, 730); gCtx.closePath(); gCtx.fill();
+      gCtx.strokeStyle = '#fff1c9'; gCtx.lineWidth = 2; gCtx.beginPath(); gCtx.moveTo(GCX - 92, 541); gCtx.lineTo(GCX - 44, 730); gCtx.moveTo(GCX + 92, 541); gCtx.lineTo(GCX + 44, 730); gCtx.stroke();
+      gCtx.restore();
+
+      // 筒身 + 筒內空腔
+      gCtx.save();
+      gCtx.translate(GCX, GCY); gCtx.rotate(gAngle);
+      gCtx.shadowColor = 'rgba(0,0,0,0.6)'; gCtx.shadowBlur = 36; gCtx.shadowOffsetY = 22;
+      const bg = gCtx.createRadialGradient(-45, -55, 20, 0, 0, GRAD); bg.addColorStop(0, '#c9953a'); bg.addColorStop(0.55, '#8a5a18'); bg.addColorStop(1, '#3d2508');
+      gCtx.fillStyle = bg; gOct(gCtx, GRAD); gCtx.fill();
+      gCtx.shadowColor = 'transparent'; gCtx.shadowBlur = 0; gCtx.shadowOffsetY = 0;
+      gCtx.strokeStyle = '#e8c170'; gCtx.lineWidth = 7; gOct(gCtx, GRAD); gCtx.stroke();
+      const cav = gCtx.createRadialGradient(0, -20, 20, 0, 0, G_RIN); cav.addColorStop(0, '#5a1c14'); cav.addColorStop(1, '#1a0605');
+      gCtx.fillStyle = cav; gOct(gCtx, G_RIN); gCtx.fill();
+      gCtx.strokeStyle = 'rgba(0,0,0,0.55)'; gCtx.lineWidth = 14; gOct(gCtx, G_RIN - 5); gCtx.stroke();
+      gCtx.restore();
+
+      // 筒內的球（打開筒蓋時看得見）
+      for (const b of gSim) if (b.stage === 'in') window.drawGaraBall(gCtx, b.x, b.y, GBR, b.num, b.c1, b.c2, b.c3);
+
+      // 筒蓋（由左側鉸鏈蓋上）
+      gCtx.save(); gCtx.translate(GCX, GCY); gCtx.rotate(gAngle); drawGaraLid(gCtx, gLid); gCtx.restore();
+
+      // 進料斗與滑軌（只在裝球時出現）
+      if (gLoadingActive && !gReady && gLidTarget === 0) {
+        drawGaraHopper();
+        for (const b of gSim) if (b.stage !== 'in') window.drawGaraBall(gCtx, b.x, b.y, GBR, b.num, b.c1, b.c2, b.c3, true);
+      }
+
+      // 手搖把手（蓋好之後才出現）
+      if (gLid > 0.98) {
+        gCtx.save();
+        const hx = GCX + Math.cos(gAngle) * 145, hy = GCY + Math.sin(gAngle) * 145;
+        gCtx.strokeStyle = '#e8c170'; gCtx.lineWidth = 14; gCtx.lineCap = 'round';
+        gCtx.beginPath(); gCtx.moveTo(GCX, GCY); gCtx.lineTo(hx, hy); gCtx.stroke();
+        gCtx.fillStyle = '#c8402f'; gCtx.beginPath(); gCtx.arc(hx, hy, 22, 0, Math.PI * 2); gCtx.fill();
+        gCtx.strokeStyle = '#fff1c9'; gCtx.lineWidth = 3; gCtx.stroke();
+        gCtx.fillStyle = '#e8c170'; gCtx.beginPath(); gCtx.arc(GCX, GCY, 18, 0, Math.PI * 2); gCtx.fill();
+        gCtx.restore();
+      }
+
+      // 出球：從洞口掉出 -> 沿滑槽滑落 -> 掉到托盤彈跳
       if (gRollingBall) {
-        gRollingBall.vy += 1.25; gRollingBall.y += gRollingBall.vy; gRollingBall.x += gRollingBall.vx;
-        if (gRollingBall.y >= 788) {
-          const slot = gRollingBall.slot, tx = 135 + slot * 116;
-          gDrawn.push({ num: gRollingBall.num, x: gRollingBall.x, y: 788, tx, r: 38, c1: gRollingBall.c1, c2: gRollingBall.c2, c3: gRollingBall.c3 });
-          gRollingBall = null;
+        const rb = gRollingBall;
+        rb.vy = Math.min(24, rb.vy + 0.9); rb.x += rb.vx; rb.y += rb.vy; rb.r = Math.min(32, rb.r + 0.8);
+        if (rb.y > 541 && rb.y < 735) {
+          const hw = 78 - (rb.y - 541) * (44 / 189), lim = Math.max(2, hw - rb.r * 0.7), off = rb.x - GCX;
+          if (Math.abs(off) > lim) { rb.x = GCX + Math.sign(off) * lim; rb.vx = -rb.vx * 0.35; playBallClack(0.3); }
+        }
+        if (rb.y >= 788) {
+          const slot = rb.slot, tx = 135 + slot * 116;
+          gDrawn.push({ num: rb.num, x: rb.x, y: 788, vy: -Math.abs(rb.vy) * 0.38, tx, r: rb.r, c1: rb.c1, c2: rb.c2, c3: rb.c3 });
+          gRollingBall = null; playTrayDropDing(slot);
           if (gDrawn.length === 5) {
             stopGaraAuto();
-            saveHist('日本福引機', gDrawn.map(k => k.num).sort((a, b) => a - b).map(n => String(n).padStart(2, '0')).join(' · '));
+            saveHist('日本福引機', gDrawn.map(k => k.num).sort((x, y) => x - y).map(n => String(n).padStart(2, '0')).join(' · '));
           } else if (gAutoRem > 0) {
             gAutoRem--;
             if (gAutoRem > 0) gAutoTimer = setTimeout(() => { triggerGaraSpin(); }, 950);
           }
           updGaraCount();
         } else {
-          window.drawGaraBall(gCtx, gRollingBall.x, gRollingBall.y, gRollingBall.r, gRollingBall.num, gRollingBall.c1, gRollingBall.c2, gRollingBall.c3);
+          window.drawGaraBall(gCtx, rb.x, rb.y, rb.r, rb.num, rb.c1, rb.c2, rb.c3);
         }
       }
 
       gDrawn.forEach(b => {
-        b.x += (b.tx - b.x) * 0.16;
+        b.vy += 0.9; b.y += b.vy;
+        if (b.y >= 788) { b.y = 788; if (Math.abs(b.vy) > 2.5) playWoodRattle(); b.vy = -b.vy * 0.35; if (Math.abs(b.vy) < 1.2) b.vy = 0; }
+        b.r += (38 - b.r) * 0.2; b.x += (b.tx - b.x) * 0.12;
         window.drawGaraBall(gCtx, b.x, b.y, b.r, b.num, b.c1, b.c2, b.c3);
       });
 
@@ -1799,7 +1898,7 @@
 
     const tw = window.tickWind, tg = window.tickGara;
     window.tickWind = function () { tw(); windFX(); };
-    window.tickGara = function () { tg(); garaFX(); };
+    window.tickGara = tg;
   })();
   </script>
 
